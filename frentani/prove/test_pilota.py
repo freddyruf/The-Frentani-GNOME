@@ -1,5 +1,7 @@
+import os
 import time
 
+import finta_casa
 import pilota
 from PIL import Image, ImageChops
 
@@ -47,3 +49,23 @@ def test_incolla_da_tastiera_in_una_cartella_vuota_appena_aperta(tmp_path):
         manda('clic 1076 281; attendi 1; tasto Control_L+c; clic 782 281; clic 782 281; attendi 2')
         manda('tasto Control_L+v; attendi 3')
     assert (tmp_path / 'home/Documenti/Progetti/conti.csv').exists()
+
+
+def test_i_pulsanti_di_un_gioco_in_libreria_rispondono_al_puntatore(tmp_path, monkeypatch):
+    lanci = tmp_path / 'lanci.txt'
+    (tmp_path / 'bin').mkdir()
+    (tmp_path / 'bin/steam').write_text(f'#!/bin/sh\necho "$*" >> {lanci}\n')
+    (tmp_path / 'bin/steam').chmod(0o755)
+    monkeypatch.setenv('PATH', f'{tmp_path}/bin:{os.environ["PATH"]}')
+    pannello = (1000, 330, 1500, 700)  # titolo, numeri e pulsanti del gioco venuto davanti
+    with pilota.acceso(tmp_path, secondi=90) as manda:
+        manda('attendi 1')  # La casa finta c'è quando il desktop risponde.
+        finta_casa.steam(tmp_path / 'home')
+        # Libreria › Cerca i miei giochi › Vai alla libreria, poi il gioco cercato per nome.
+        manda('clic 1178 1026; attendi 8; clic 800 576; attendi 6; clic 788 820; attendi 1')
+        davanti = Image.open(manda('clic 963 61; scrivi Cima; tasto Return; attendi 3')).convert('RGB').crop(pannello)
+        manda('clic 1100 380; attendi 2')  # Un clic sulle scritte non rimette a posto il gioco.
+        manda('clic 1116 671; attendi 3')  # Gioca
+        assert lanci.exists() and 'steam://rungameid/10' in lanci.read_text()
+        dopo = Image.open(manda('clic 1394 671; attendi 3')).convert('RGB').crop(pannello)  # Rimetti a posto
+    assert ImageChops.difference(davanti, dopo).getbbox()

@@ -199,8 +199,14 @@ def prova(app, b):
     # 06 in esecuzione, vero processo innocuo creato qui
     f.apri(mio.id)
     yield lambda: d.t == 1
+    animazioni = f.get_settings().get_property('gtk-enable-animations')
+    f.get_settings().set_property('gtk-enable-animations', True)
     b.premi('Gioca', d)
     e['06 avvio'] = d.riga.get_text()
+    e['disco parte'] = d.parte is not None
+    yield lambda: d.parte is None
+    e['disco finito'] = d.lancio is None and d.aperto
+    f.get_settings().set_property('gtk-enable-animations', animazioni)
     yield lambda: d.b_gioca.get_label() == 'Interrompi'
     e['06'] = d.riga.get_text()
     yield .15

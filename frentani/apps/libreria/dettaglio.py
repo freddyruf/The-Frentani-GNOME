@@ -5,8 +5,9 @@ from gi.repository import Adw, GLib, Graphene, Gtk, Pango
 
 from comune import scatola, tasto, testo
 
+from . import disco
 from .disposizione import VISTA, assi
-from .scaffale import BARRA, arrotondato, colore, disegna_scatola, rettangolo
+from .scaffale import BARRA, arrotondato, colore, disegna_copertina, disegna_scatola, rettangolo
 from .sorgenti import NOMI
 from testi import _
 
@@ -51,6 +52,7 @@ class Dettaglio(Gtk.Widget):
         super().__init__(visible=False, focusable=True, accessible_role=Gtk.AccessibleRole.GROUP)
         self.scaffale, self.chiuso = scaffale, chiuso
         self.gioco, self.pezzo, self.file, self.t, self.vola = None, None, '', 0.0, True
+        self.lancio, self.parte, self.in_attesa = None, None, False   # millisecondi del disco che parte
         self.titolo = testo('', 'titolo-gioco', wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, lines=3,
                             accessible_role=Gtk.AccessibleRole.HEADING)
         self.riga = testo('', 'riga-gioco', wrap=True)
@@ -76,12 +78,15 @@ class Dettaglio(Gtk.Widget):
         self.info.add_css_class('davanti')
         self.info.set_parent(self)
         clic = Gtk.GestureClick()
-        clic.connect('released', lambda *_: self.chiudi())
+        # Un clic sulle info non rimette a posto il gioco. Si guarda dove cade: un gesto che
+        # «prende» il clic sulle info lo toglierebbe anche ai loro pulsanti.
+        def fuori(_gesto, _n, x, y):
+            sotto = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+            if not (sotto and (sotto == dentro or sotto.is_ancestor(dentro))):
+                self.chiudi()
+
+        clic.connect('released', fuori)
         self.add_controller(clic)
-        # Un clic sulle info non rimette a posto il gioco.
-        ferma = Gtk.GestureClick()
-        ferma.connect('pressed', lambda g, *_: g.set_state(Gtk.EventSequenceState.CLAIMED))
-        dentro.add_controller(ferma)
         self.moto = None
         self.connect('destroy', lambda *_: self.info.unparent())
 
@@ -106,6 +111,8 @@ class Dettaglio(Gtk.Widget):
         self.queue_draw()
 
     def _arrivato(self, *_):
+        if self.t > .99 and self.in_attesa:
+            self.lancia()
         if self.t < .01:
             pezzo, self.pezzo, self.gioco = self.pezzo, None, None
             self.set_visible(False)
@@ -129,7 +136,35 @@ class Dettaglio(Gtk.Widget):
 
     def chiudi(self):
         if self.pezzo:
+            self.ferma_lancio()
             self._anima(0)
+
+    # ---- il disco ----
+
+    def lancia(self):
+        """Il disco esce dalla custodia e il lettore, al bordo destro, se lo prende."""
+        if not self.pezzo or not self.get_settings().get_property('gtk-enable-animations'):
+            return
+        if self.t < 1:          # la custodia è ancora in volo: parte quando arriva
+            self.in_attesa = True
+            return
+        self.ferma_lancio()
+
+        def passo(ms):
+            self.lancio = ms
+            self.queue_draw()
+        self.parte = Adw.TimedAnimation.new(self, 0, disco.DURATA, disco.DURATA, Adw.CallbackAnimationTarget.new(passo))
+        self.parte.set_easing(Adw.Easing.LINEAR)   # i tempi li dà disco.moto
+        self.parte.connect('done', lambda *_: self.ferma_lancio())
+        self.parte.play()
+
+    def ferma_lancio(self):
+        self.in_attesa = False
+        parte, self.parte = self.parte, None
+        if parte:
+            parte.pause()
+        self.lancio = None
+        self.queue_draw()
 
     # ---- dati ----
 
@@ -172,6 +207,13 @@ class Dettaglio(Gtk.Widget):
         fine = (DAVANTI[0] * k.scala + k.ox, (DAVANTI[1] - BARRA) * k.scala + k.oy, DAVANTI[2] / alta * k.scala, *DAVANTI[3:])
         inizio = (*k.dove(posto), k.scala, VISTA, *posto.angoli) if self.vola else fine
         x, y, scala, vista, *angoli = (a + (b - a) * t for a, b in zip(inizio, fine))
+        self.snapshot_child(self.info, s)     # sotto il disco, che le passa davanti
+        d = larga * scala * .9
+        cx = fessura = None
+        if self.lancio is not None:
+            cx, fessura = disco.moto(self.lancio, x, w, d, larga * scala)
+            if self.lancio <= disco.ESCE:      # sta ancora uscendo: la custodia lo copre
+                self._disco(s, cx, y, d, w)
         s.save()
         if not self.vola:
             s.push_opacity(t)
@@ -185,7 +227,38 @@ class Dettaglio(Gtk.Widget):
         if not self.vola:
             s.pop()
         s.restore()
-        self.snapshot_child(self.info, s)
+        if cx is not None:
+            if self.lancio > disco.ESCE:
+                self._disco(s, cx, y, d, w)
+            # La bocca del lettore, sul bordo destro.
+            r = rettangolo(w - 13, y - d * .55, 13, d * 1.1)
+            s.push_rounded_clip(arrotondato(r, 6))
+            s.append_color(colore('#0B0B0A', fessura), r)
+            s.append_color(colore('#EFEADC', .5 * fessura), rettangolo(w - 13, y - d * .55, 2, d * 1.1))
+            s.pop()
+
+    def _disco(self, s, cx, cy, d, bordo):
+        """Il CD con la copertina stampata sopra: bordo d'argento, anello chiaro e foro al centro.
+        Oltre la fessura non si vede più."""
+        def cerchio(diametro, pieno):
+            s.push_rounded_clip(arrotondato(rettangolo((d - diametro) / 2, (d - diametro) / 2, diametro, diametro), diametro / 2))
+            pieno()
+            s.pop()
+
+        def tinta(testo, diametro):
+            cerchio(diametro, lambda: s.append_color(colore(testo), rettangolo(0, 0, d, d)))
+
+        s.push_clip(rettangolo(0, 0, bordo - 7, self.get_height()))
+        s.save()
+        s.translate(Graphene.Point().init(cx - d / 2, cy - d / 2))
+        s.append_outset_shadow(arrotondato(rettangolo(0, 0, d, d), d / 2), colore('#000000', .45), 0, 13, 0, 34)
+        tinta('#C9C9C4', d)
+        cerchio(d * .96, lambda: disegna_copertina(s, self, self.gioco, self.file, d, d))
+        tinta('#D8D7D0', d * .30)
+        tinta('#8D8A83', d * .17)
+        tinta('#1D1D1B', d * .125)         # il foro, sul nero del pannello
+        s.restore()
+        s.pop()
 
 
 def _quadro(x, y, w, h):

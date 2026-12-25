@@ -36,7 +36,8 @@ def test_niente_rete_e_nessun_launcher(esito):
 @pytest.mark.parametrize('nome', ['frecce', 'freccia muove il fuoco', 'fuoco su Gioca', 'resta ferma', 'posa cambiata', '13 senza nome',
                                   '13 senza programma', 'annulla lo lascia vivo', 'frecce spostano', 'resta il fuoco', 'trascina', 'posato',
                                   'orso tolto', 'orso rimesso', 'mia copertina', 'tolto', 'rimesso dalle impostazioni', 'stesso posto',
-                                  'disinstallato', 'targa in vista', 'fuoco allo scaffale', 'targa neutra o del sistema'])
+                                  'disinstallato', 'targa in vista', 'fuoco allo scaffale', 'targa neutra o del sistema',
+                                  'disco parte', 'disco finito'])
 def test_funziona(esito, nome):
     assert esito[nome] is True
 

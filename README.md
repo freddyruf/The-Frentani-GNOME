@@ -27,7 +27,7 @@ The interface is in Italian for Italian users and in English for everybody else.
 | Turntable (`Giradischi`) | Controls whatever is playing through MPRIS; the record spins with the cover art on it |
 | Settings (`Impostazioni`) | Replacement for the GNOME Settings pages |
 | Resources (`Risorse`) | Apps, processes, CPU, memory, disks, network, GPU |
-| My library (`Libreria`) | Installed Steam, Lutris and Heroic games as 3D boxes on a shelf, shown as a full screen with no window bar |
+| My library (`Libreria`) | Installed Steam, Lutris and Heroic games as 3D boxes on a shelf, shown as a full screen with no window bar. On Play, the game's disc leaves its case and a slot drive at the screen edge takes it |
 | Network login | Window for captive portals |
 
 The GNOME originals of Files, Settings and Resources stay installed and reachable.

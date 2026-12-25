@@ -93,6 +93,21 @@ Con le animazioni ridotte di sistema (`gtk-enable-animations` spento) niente vol
 
 Il prototipo mostra il volo per Cairn e Big Walk; nell’app vale per tutti i giochi, anche per quelli di costa o di piatto (la scatola si gira mentre arriva). I fotogrammi "· galleggia" nella pagina "99 · Archivio" sono scartati: non seguirli.
 
+## Il disco parte (Gioca)
+
+Al clic su **Gioca** il gioco parte subito; l'animazione gli va accanto e non lo ritarda. Il disco è il CD del gioco: la copertina stampata sopra, bordo d'argento, anello chiaro e foro al centro, diametro 0,9 volte la larghezza della custodia. A destra dello schermo compare la bocca di un lettore a fessura. In tutto 2,15 s.
+
+| Tempo | Cosa succede |
+|---|---|
+| 0–450 ms | il disco scorre fuori dal lato destro della custodia, che lo copre |
+| 450–1250 ms | vola al bordo destro: parte da fermo, accelera e **frena a lungo** fino a fermarsi con il 35% del diametro già nella fessura |
+| 1250–1400 ms | il lettore lo aggancia: fermo, con un piccolo strattone indietro (1% del diametro) |
+| 1400–2150 ms | il motore lo tira dentro a **velocità costante**, circa un diametro al secondo, senza rallentare; poi la fessura sfuma |
+
+I tempi vengono da un lettore a fessura vero, guardato ogni 0,2 s ([video](https://www.youtube.com/watch?v=mG1cpi03PMs)). Con le animazioni di sistema spente non si vede niente di tutto questo. «Rimetti a posto» lo interrompe. Se il launcher non si avvia, il disco sparisce e compare l'avviso 18.
+
+Attenzione ai clic sul pannello del gioco: per non chiuderlo cliccando sulle scritte si controlla **dove** cade il clic. Un gesto che «prende» il clic sul contenitore lo toglie anche ai suoi pulsanti (è il motivo per cui «Gioca» non rispondeva).
+
 ## Pose di un gioco
 
 Ogni gioco è una **scatola in 3D** (deciso dall'utente il 25/12/2026): copertina larga 128–150 in proporzione 2:3, spessa 36. La misura resta sua in ogni posa. Si guarda un po' dall'alto, senza punto di fuga: ciò che viene avanti di 4 scende di 1 sullo schermo. Se ne vedono due o tre facce: copertina, costa con il titolo, plastica `#3A3A36` con la riga dove la custodia si apre. La luce viene da sinistra, dall'alto e da davanti; le facce in ombra si scuriscono fino al 40%.

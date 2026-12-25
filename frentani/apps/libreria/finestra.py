@@ -594,6 +594,8 @@ class Finestra(Adw.ApplicationWindow):
         self.note.pop(gioco.id, None)
         self.partenze[gioco.id] = None, time.monotonic()
         self._racconta()
+        if self.dettaglio.aperto and self.dettaglio.gioco.id == gioco.id:
+            self.dettaglio.lancia()   # intanto il gioco parte davvero: l'animazione non lo ritarda
 
         def lavora():
             try:
@@ -607,6 +609,7 @@ class Finestra(Adw.ApplicationWindow):
                 self._guarda_giochi()
                 return
             self.partenze.pop(gioco.id, None)
+            self.dettaglio.ferma_lancio()
             self._racconta()
             if gioco.sorgente in ('mano', 'cartelle'):
                 self.avviso(_('Programma non trovato'), _('Non riesco ad avviare «{}».').format(gioco.comando[0]), [(_('Ho capito'), None)])
