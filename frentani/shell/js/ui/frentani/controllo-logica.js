@@ -59,8 +59,3 @@ export function comandoImporta(percorso, contenuto) {
         : /^\s*(client|remote|dev)\b/m.test(contenuto) ? 'openvpn' : null;
     return tipo && ['nmcli', 'connection', 'import', 'type', tipo, 'file', percorso];
 }
-
-// La scritta POWER sta 25 px sopra: senza la riga della luminosità finirebbe sulle schede.
-export function dopoLaLuminosita(prima, dopo) {
-    return dopo > prima ? dopo : prima + 30;
-}

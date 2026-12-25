@@ -1,5 +1,4 @@
 """Smontare e formattare. Il disco del sistema non si formatta mai da qui."""
-import os
 import re
 from pathlib import Path
 

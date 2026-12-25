@@ -86,6 +86,34 @@ def test_cerca(tmp_path):
     assert trova(tmp_path, 'relazione', giorni=7) == ['Relazione città.txt']
 
 
+def test_cerca_salta_i_nomi_nascosti_dalla_cartella_e_le_copie(tmp_path):
+    for nome in ('.hidden', 'nota segreta', 'nota~', 'nota'):
+        (tmp_path / nome).write_text('nota segreta\n')
+    assert trova(tmp_path, 'nota') == ['nota']
+    assert trova(tmp_path, 'nota', nascosti=True) == ['nota', 'nota segreta', 'nota~']
+
+
+def test_cerca_apre_solo_i_file_trovati_e_ogni_cartella_una_volta(tmp_path, monkeypatch):
+    casa = tmp_path / 'casa'
+    casa.mkdir()
+    for n in range(300):
+        (casa / f'altro {n}.txt').touch()
+    (casa / 'nota.txt').touch()
+    guardati, gruppi, info_di = [], [], m.info_di
+    monkeypatch.setattr(m, 'info_di', lambda file, *altro: guardati.append(file.get_basename()) or info_di(file, *altro))
+    m.cerca([Gio.File.new_for_path(str(p)) for p in (casa, tmp_path)], 'nota', gruppi.append, Gio.Cancellable())
+    assert guardati == ['nota.txt']
+    assert [i.get_name() for g in gruppi for i in g] == ['nota.txt']
+
+
+def test_cerca_si_ferma_se_annullata(tmp_path):
+    (tmp_path / 'nota').touch()
+    fuori, annulla = [], Gio.Cancellable()
+    annulla.cancel()
+    m.cerca([Gio.File.new_for_path(str(tmp_path))], 'nota', fuori.extend, annulla)
+    assert fuori == []
+
+
 def test_catena_delle_colonne_parte_da_casa():
     casa = Gio.File.new_for_path('/home/x')
     def catena(p):

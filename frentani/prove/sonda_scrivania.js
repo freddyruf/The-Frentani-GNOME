@@ -17,30 +17,14 @@ import {luoghi} from '../frentani/luoghi.js';
 import {ShellMountOperation} from '../shellMountOperation.js';
 import {SwitchMonitorPopup} from '../switchMonitor.js';
 import {WelcomeDialog} from '../welcomeDialog.js';
-import {classe, fingiAppInBackground, finestre, pausa, puntatore, rettangolo, tutti} from './sonda.js';
+import {centro, classe, finche, finestre, giraProve, pausa, rettangolo, scatta as scattaIn, tutti} from './sonda.js';
 
 const cartella = GLib.getenv('FRENTANI_SONDA');
 const posto = `${GLib.get_home_dir()}/Desktop`;
 const mouse = {};
 
-async function scatta(nome) {
-    const flusso = Gio.File.new_for_path(`${cartella}/${nome}.png`)
-        .replace(null, false, Gio.FileCreateFlags.NONE, null);
-    await new Shell.Screenshot().screenshot(false, flusso);
-    flusso.close(null);
-}
-
-async function finche(vero, volte = 60) {
-    for (let i = 0; i < volte && !vero(); i++)
-        await pausa(100);
-    return vero();
-}
-
+const scatta = nome => scattaIn(`${cartella}/${nome}.png`);
 const testi = radice => tutti(radice, a => a instanceof St.Label && a.mapped).map(a => a.text);
-const centro = actor => {
-    const [x, y, l, a] = rettangolo(actor);
-    return [x + l / 2, y + a / 2];
-};
 const messaggio = () => tutti(Main.uiGroup, a => a.name === 'frentani-messaggio')[0];
 const cE = nome => GLib.file_test(`${posto}/${nome}`, GLib.FileTest.EXISTS);
 // Le finestrelle di ding: menu e riquadri.
@@ -664,24 +648,4 @@ async function provaAffianca() {
 
 const PROVE = {affianca: provaAffianca, icone: provaIcone, portale: provaPortale, richieste: provaRichieste, schermi: provaSchermi, finestre: provaFinestreShell, dialoghi: provaDialoghi, trascina: provaTrascina, file: provaFile, menu: provaMenu};
 
-async function tutto() {
-    Object.assign(mouse, puntatore());
-    Main.overview.hide();
-    await pausa(500);
-    const stato = {};
-    for (const nome of GLib.getenv('FRENTANI_PARTI').split(',')) {
-        try {
-            stato[nome] = await PROVE[nome]();
-        } catch (errore) {
-            console.error(`JS ERROR nella prova ${nome}: ${errore}\n${errore?.stack}`);
-        }
-        console.log(`fatta ${nome}`);
-        GLib.file_set_contents(`${cartella}/scrivania.json`, JSON.stringify(stato));
-    }
-    global.context.terminate();
-}
-
-export function avvia() {
-    fingiAppInBackground();
-    GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 5000, tutto);
-}
+export const avvia = () => giraProve(PROVE, mouse);

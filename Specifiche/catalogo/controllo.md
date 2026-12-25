@@ -34,30 +34,28 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Pannello · Centro di controllo `1350,45,557,720`
+- Pannello · Centro di controllo `1507,45,400,486`
 
 **Testi**
 
 - Controllo
-- mercoledì 23 dicembre
-- Profilo energetico: Prestazioni | più veloce, più consumo | Bilanciato | la scelta di tutti i giorni | Risparmio | silenzioso, consuma meno
+- ven 25 dicembre
 - [comando] Interruttore · Wi-Fi: Wi-Fi | Attivo
 - [comando] Interruttore · Bluetooth: Bluetooth | Disattivo
+- Rete | Ethernet
+- Audio | Attivo
+- Prestazioni | Bilanciato
 - [comando] Interruttore · Non disturbare: Non disturbare | Disattivo
 - [comando] Interruttore · Luce notturna: Luce notturna | Attivo
 - [comando] Interruttore · Tema scuro: Tema scuro | Disattivo
 - [comando] Interruttore · Modalità aereo: Modalità aereo | Disattivo
-- Luminosità
-- 80%
-- POWER
 
 **Uscite**
 
-- Impostazioni → Impostazioni · Wi-Fi `43:2784`
 - Schermata → Shell · Schermata `41:1927`
+- Impostazioni → Impostazioni · Wi-Fi `43:2784`
 - Blocca → Shell · Schermata di blocco `42:2031`
 - ‹Pulsante · Spegni› → Controllo · Spegnimento `41:1846`
-- 2 app in background  › → Controllo · App in background `41:1828`
 - Audio → Controllo · Audio · Cavi `87:86544`
 - Rete → Controllo · Rete cablata `41:1716`
 
@@ -67,7 +65,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · Wi-Fi `1487,45,420,483`
+- Menu · Wi-Fi `1507,45,400,483`
 
 **Testi**
 
@@ -90,7 +88,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · Password `1487,45,420,258`
+- Menu · Password `1507,45,400,258`
 
 **Testi**
 
@@ -110,7 +108,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · Bluetooth `1487,45,420,374`
+- Menu · Bluetooth `1507,45,400,374`
 
 **Testi**
 
@@ -131,7 +129,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · Rete `1487,45,420,312`
+- Menu · Rete `1507,45,400,312`
 
 **Testi**
 
@@ -151,7 +149,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · VPN `1487,45,420,301`
+- Menu · VPN `1507,45,400,301`
 
 **Testi**
 
@@ -198,7 +196,7 @@ Per sapere se una schermata li contiene guardala in Figma.
 
 **Riquadri**
 
-- Menu · In background `1487,45,420,252`
+- Menu · In background `1507,45,400,252`
 
 **Testi**
 

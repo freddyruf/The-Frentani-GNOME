@@ -9,7 +9,7 @@ import * as SystemActions from '../../misc/systemActions.js';
 import {fondoMetallo, Levetta, metti, pulsante, ruoloInterruttore, testo} from './pezzi.js';
 import {_} from './testi.js';
 
-const LARGA = 420;
+const LARGA = 400;
 
 function etichetta(actor) {
     if (actor instanceof St.Label && actor.text)
@@ -33,33 +33,33 @@ function voci(menu) {
     });
 }
 
-// Riga larga 394: alta 44, o 55 col sottotitolo. A destra una levetta (acceso), l'anello di
+// Riga larga 376: alta 44, o 55 col sottotitolo. A destra una levetta (acceso), l'anello di
 // quella scelta, una freccia, una scritta o un tasto suo.
 export function riga({nome, sotto, icona, gicon, acceso, scelta, freccia, destra, tasto, fai, detto, chiave}) {
     const alta = sotto ? 55 : 44;
     const casa = new St.Button({name: 'frentani-voce', style_class: 'frentani-riga', can_focus: !!fai, reactive: !!fai,
-        accessible_name: detto ?? [nome, sotto].filter(x => x).join(', '), width: 394, height: alta});
-    const dentro = new St.Widget({width: 394, height: alta});
+        accessible_name: detto ?? [nome, sotto].filter(x => x).join(', '), width: 376, height: alta});
+    const dentro = new St.Widget({width: 376, height: alta});
     casa.set_child(dentro);
     const x = icona || gicon ? 44 : 13;
     if (x === 44)
         metti(dentro, new St.Icon({icon_size: 18, ...gicon ? {gicon} : {icon_name: icona}}), 13, alta / 2 - 9, 18, 18);
-    const lunga = (tasto ? 240 : 330) - x;
+    const lunga = (tasto ? 222 : 312) - x;
     metti(dentro, testo('frentani-nome-riga', nome), x, sotto ? 10 : 13, lunga, 18);
     if (sotto)
         metti(dentro, testo('frentani-stato-testo', sotto), x, 30, lunga, 16);
     if (acceso !== undefined) {
         const leva = new Levetta(36, 44);
         leva.porta(acceso ? 'su' : 'giu');
-        metti(dentro, leva.actor, 345, alta / 2 - 22, 36, 44);
+        metti(dentro, leva.actor, 327, alta / 2 - 22, 36, 44);
         ruoloInterruttore(casa);
         casa.checked = acceso;
         casa.connect('notify::checked', () => leva.porta(casa.checked ? 'su' : 'giu'));
     }
     if (scelta)
-        metti(dentro, new St.Widget({style_class: 'frentani-anello'}), 360, alta / 2 - 10.5, 21, 21);
+        metti(dentro, new St.Widget({style_class: 'frentani-anello'}), 342, alta / 2 - 10.5, 21, 21);
     if (freccia || destra) {
-        const scritta = metti(dentro, testo('frentani-destra', freccia ? '›' : destra), 281, alta / 2 - 9, 100, 18);
+        const scritta = metti(dentro, testo('frentani-destra', freccia ? '›' : destra), 263, alta / 2 - 9, 100, 18);
         scritta.clutter_text.x_align = Clutter.ActorAlign.END;
     }
     if (fai)
@@ -68,10 +68,10 @@ export function riga({nome, sotto, icona, gicon, acceso, scelta, freccia, destra
     if (!tasto)
         return casa;
     // Due comandi nella stessa riga: stanno affiancati, così Tab li raggiunge entrambi.
-    const doppia = new St.Widget({width: 394, height: alta});
-    metti(doppia, casa, 0, 0, 394, alta);
+    const doppia = new St.Widget({width: 376, height: alta});
+    metti(doppia, casa, 0, 0, 376, alta);
     const azione = metti(doppia, pulsante('frentani-azione frentani-tasto-riga', tasto.nome, () => tasto.fai?.()),
-        254, alta / 2 - 15, 127, 30);
+        236, alta / 2 - 15, 127, 30);
     azione.accessible_name = `${tasto.nome} ${nome}`;
     azione.reactive = azione.can_focus = !!tasto.fai;
     azione.chiave = `${casa.chiave} tasto`;
@@ -126,12 +126,12 @@ export function pagina(titolo, azioni, {testa, righe, nota, collegamento}) {
     metti(contenitore, testo('frentani-titolo-piccolo', titolo), 21, 14, LARGA - 42, 34);
     let y = 64;
     if (testa) {
-        metti(contenitore, testa, 13, y, 394, 44);
-        metti(contenitore, new St.Widget({style_class: 'frentani-linea'}), 21, y + 53, 378, 1);
+        metti(contenitore, testa, 12, y, 376, 44);
+        metti(contenitore, new St.Widget({style_class: 'frentani-linea'}), 20, y + 53, 360, 1);
         y += 62;
     }
     if (nota) {
-        metti(contenitore, testo('frentani-spiega', nota), 21, y + 5, 378, 18);
+        metti(contenitore, testo('frentani-spiega', nota), 20, y + 5, 360, 18);
         y += 34;
     }
     if (righe.length) {
@@ -141,7 +141,7 @@ export function pagina(titolo, azioni, {testa, righe, nota, collegamento}) {
             overlay_scrollbars: true, child: elenco});
         // Oltre otto righe l'elenco scorre.
         const alto = righe.slice(0, 8).reduce((somma, r) => somma + r.height + 5, -5);
-        metti(contenitore, scorri, 13, y, 394, alto);
+        metti(contenitore, scorri, 12, y, 376, alto);
         for (const r of righe) {
             r.connect('key-focus-in', () => {
                 const barra = scorri.vadjustment;
@@ -152,10 +152,10 @@ export function pagina(titolo, azioni, {testa, righe, nota, collegamento}) {
     }
     const indietro = pulsante('frentani-azione frentani-basso', _('‹ Indietro'), azioni.precedente);
     indietro.name = 'frentani-indietro';
-    metti(contenitore, indietro, 21, y + 10, 185, 40);
+    metti(contenitore, indietro, 12, y + 10, 184, 40);
     if (collegamento && Main.sessionMode.allowSettings) {
         metti(contenitore, pulsante('frentani-azione frentani-basso', collegamento[0],
-            () => azioni.impostazioni(collegamento[1])), 214, y + 10, 185, 40);
+            () => azioni.impostazioni(collegamento[1])), 204, y + 10, 184, 40);
     }
     fondo.set_size(LARGA, y + 73);
     contenitore.set_size(LARGA, y + 73);

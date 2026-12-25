@@ -4,27 +4,26 @@ Schermata `30:557`. Testi e uscite: [catalogo Controllo](catalogo/controllo.md).
 
 ## Pannello
 
-`1350,45 557×720`, metallo nero opaco, raggio 21, ombra 0 21 55 `#000` 50%. Margine destro 13. Esce sotto le icone di stato.
+`1507,45 400×486`, nero metallico quasi grigio (sfumatura verticale `#38393C` in alto, `#2D2E31` a 45%, `#27282A` in basso, senza texture), raggio 21, ombra 0 21 55 `#000` 50%. Margine destro 13. Lo stesso fondo vale per Centro audio, sottomenu, menu Spegni, finestrella del volume e barra della cattura.
+
+In testa ci sono il titolo e la data. Sotto, misure delle impostazioni rapide di Ubuntu (margini 18, spazi 12) e schede tutte uguali, con la levetta; il pulsante di accensione è in basso a destra, senza scritta. Il cursore del volume e la riga delle app in background non ci sono.
 
 Si apre con un clic sulle icone di stato o con Super+S. Si chiude con Esc, un clic fuori, un secondo clic sulle icone, o aprendo un'app.
 
 | Elemento | Posizione | Dettagli |
 |---|---|---|
-| titolo "Controllo" | 21,17 | Allerta Stencil 34 |
-| pulsante Audio | 228,26 64×28 | `#000` 45%, raggio 8 → [Centro audio](06-centro-audio.md) |
-| pulsante Rete | 298,26 64×28 | → sottomenu Rete |
-| data | allineata a destra, y 31 | Inter 13 `#C9C4B8`, "mercoledì 23 dicembre" |
-| sei schede | x 21 e 285; y 76, 178, 280 | 251×89 |
-| profilo energetico | 21,382 515×130 | |
-| luminosità | y 538 | icona a 34, testo a 71, traccia 170,544 310×5, valore a destra |
-| Impostazioni, Schermata, Blocca | 21, 149, 277; y 627 | 120×44, `#000` 45% |
-| app in background | 21,680 420×30 | "2 app in background ›" |
-| scritta POWER | 468,575 | |
-| pulsante di accensione | 461,598 75×101 | fotografia |
+| titolo «Controllo» | 14,11 | Allerta Stencil 24 |
+| data | a destra, y 19 | Inter 13 `#C9C4B8` |
+| Schermata, Impostazioni, Blocca | y 54; x 18, 66, 346 | 36×36, `#000` 45%, raggio 8 |
+| luminosità | y 102 | solo con uno schermo regolabile; con più schermi `›` apre l'elenco. Sposta in giù di 48 quello che segue |
+| griglia | x 18 e 206; y 102, 162, 222, 282, 342 | schede 176×48 |
+| accensione | 342,414 40×54 | fotografia; da sola in basso a destra, con 24 di vuoto sopra e niente a sinistra |
+
+Ordine della griglia: Wi‑Fi, Bluetooth, Rete, Audio, Prestazioni, Non disturbare, Luce notturna, Tema scuro, Modalità aereo, poi le schede che compaiono solo quando servono.
 
 ## Scheda con levetta
 
-251×89, `#000` 55%, contorno `#FFF` 10% 1 px, raggio 13. Icona 21 a 16,34. Nome Inter Bold 14 a 50,27. Stato Inter 12 a 50,48. Levetta 40×49 a 195,20.
+176×48, `#000` 55%, contorno `#FFF` 10% 1 px, raggio 8. Icona 16 a 12,16. Nome Inter Bold 14 a 34,7. Stato Inter 11 a 34,27, su una riga sola. Levetta 22×28 a 144,10.
 
 Scheda accesa: luce calda che scende dall'alto, **solo dentro la scheda**, senza bordo aggiuntivo. È una sfumatura radiale `#FFB55C` 55% → 20% a metà → 0%, con il centro sul bordo superiore. In St usa un'immagine preparata.
 
@@ -45,33 +44,27 @@ Altre funzioni che GNOME mostra solo quando servono (rotazione automatica, retro
 
 La modalità aereo spegne Wi‑Fi e Bluetooth e all'uscita ripristina lo stato di prima.
 
-## Profilo energetico
+## Rete e Audio
 
-Tre righe 400×34 a x 13, y 11/48/85, raggio 8. Scelta: `#EFEADC` con testo `#1D1D1B`. Nome Inter Bold 14 a 41; nota Inter 12 a 170.
+Schede come le altre: la scheda apre il pannello, la levetta spegne.
 
-| Riga | Nota | Valore di `ActiveProfile` |
-|---|---|---|
-| Prestazioni | più veloce, più consumo | `performance` |
-| Bilanciato | la scelta di tutti i giorni | `balanced` |
-| Risparmio | silenzioso, consuma meno | `power-saver` |
+- **Rete**: apre il sottomenu Rete (cavo e VPN). La levetta collega e scollega il cavo; senza cavo dice "Non disponibile" e la scheda si apre lo stesso.
+- **Audio**: apre il [Centro audio](06-centro-audio.md). La levetta toglie e rimette il suono dell'uscita.
 
-Servizio `org.freedesktop.UPower.PowerProfiles` (sistema). Levetta 48×59 a 440,35: su, centro, giù. Un clic sulla levetta passa al profilo dopo. Se il computer offre solo due profili mostra due righe e la levetta senza centro. Se il profilo Prestazioni è limitato dal calore aggiungi alla nota "ora limitato".
+## Prestazioni
 
-## Luminosità
-
-Usa il servizio di luminosità della Shell (`misc/brightnessManager.js`), come l'originale. Senza schermo regolabile la riga non compare e gli elementi sotto salgono. Con più schermi regolabili un `›` apre la lista.
+C'è solo se il computer ha i profili di energia (`org.freedesktop.UPower.PowerProfiles`). La levetta passa tra Bilanciato e l'ultimo profilo usato, come in GNOME; con tre profili il nome apre l'elenco.
 
 ## Pulsanti
 
-- **Impostazioni**: apre l'app Impostazioni.
 - **Schermata**: chiude il pannello, attende che sia sparito, apre la cattura.
+- **Impostazioni**: apre l'app Impostazioni.
 - **Blocca**: come Super+L.
-- **App in background**: sottomenu. Con zero app la riga non c'è.
-- **Accensione**: al clic la fotografia si riduce a 72×97 per 90 ms (`33:294`), poi si apre il menu Spegni. Non spegne mai direttamente.
+- **Accensione**: mentre è premuta la fotografia si riduce a 38×52 (`33:294`); al rilascio il menu Spegni si apre subito, senza attese. Non spegne mai direttamente.
 
 ## Sottomenu
 
-Larghi 420, `x 1487`, `y 45`, stesso metallo, raggio 21. Titolo Allerta Stencil 24 a 21,17. Righe 394×44 a x 13 (55 con sottotitolo), `#000` 45%, raggio 8. In fondo due pulsanti 185×40: "‹ Indietro" e il collegamento alle Impostazioni. Oltre 8 righe l'elenco scorre.
+Larghi 400, `x 1507`, `y 45`, stesso metallo, raggio 21. Titolo Allerta Stencil 24 a 20,14. Righe 376×44 a x 12 (55 con sottotitolo), `#000` 45%, raggio 8. In fondo due pulsanti 184×40: "‹ Indietro" e il collegamento alle Impostazioni. Oltre 8 righe l'elenco scorre.
 
 ### Wi‑Fi `41:1618`
 
@@ -95,7 +88,7 @@ Connessioni cablate con levetta e velocità, VPN ›, Proxy ›. Nella VPN una l
 
 ### App in background `41:1828`
 
-Elenco da `org.freedesktop.background.Monitor`: nome, messaggio dell'app, Chiudi. Chiudere chiede prima all'app; se dopo 5 secondi è ancora attiva propone "Forza la chiusura". Clic sul nome: apre l'app.
+Tolta dal pannello il 25/12/2026 per scelta dell'utente, insieme alla sua pagina. Resta il disegno in Figma.
 
 ## Spegni
 
@@ -128,5 +121,5 @@ Le azioni passano da `misc/systemActions.js`, che nasconde quelle vietate dal si
 
 - Ogni levetta cambia lo stato vero e lo segue anche se cambia da fuori (`nmcli`, `gsettings`, tasti del portatile).
 - Il pannello si apre senza scatti con il Wi‑Fi in ricerca.
-- Senza Bluetooth, senza batteria e senza luminosità regolabile non ci sono errori né spazi vuoti strani.
+- Senza Bluetooth, senza batteria e senza Wi-Fi non ci sono errori né spazi vuoti strani.
 - Tutto si fa da tastiera, e il lettore di schermo dice nome e stato di ogni levetta.

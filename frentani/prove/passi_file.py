@@ -212,3 +212,22 @@ def grande(app, b):
     yield .05
     b.esito['scorri'] = time.monotonic() - inizio
     b.esito['ultimo'] = f.scheda().tutti()[-1].get_display_name()
+    # Cambiando cartella le icone di quella prima si liberano.
+    import gc
+    from gestore_file.scheda import Icona
+    for _ in range(3):
+        f.vai(_file(b.casa))
+        yield .3
+        f.vai(_file(b.casa / 'Tanti'))
+        yield lambda: f.scheda().scelta.get_n_items() == 10000
+    yield .3
+    gc.collect()
+    b.esito['icone vive'] = sum(isinstance(o, Icona) for o in gc.get_objects())
+    # E chiudendo la finestra: File resta acceso, pronto per la prossima.
+    altra = app._finestra(_file(b.casa / 'Tanti'))
+    yield 1
+    b.esito['icone in due'] = sum(isinstance(o, Icona) for o in gc.get_objects())
+    altra.close()
+    yield .3
+    gc.collect()
+    b.esito['icone dopo'] = sum(isinstance(o, Icona) for o in gc.get_objects())

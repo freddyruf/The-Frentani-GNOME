@@ -10,14 +10,13 @@ import St from 'gi://St';
 
 import * as Main from '../main.js';
 import {Slider} from '../slider.js';
-import * as Util from '../../misc/util.js';
 
 import {comandoImporta, ordinaReti, passwordValida, sottotitoloRete} from './controllo-logica.js';
 import {pagina, riga} from './pagine.js';
 import {fondoMetallo, metti, pulsante, testo} from './pezzi.js';
 import {_, formato} from './testi.js';
 
-const LARGA = 420;
+const LARGA = 400;
 const PUNTO = '•'.codePointAt(0);
 
 const errore = (nome, messaggio) => Main.notifyError(nome, messaggio);
@@ -114,14 +113,14 @@ function paginaPassword(client, dati, collegaRete) {
         const {nascosta} = dati;
         const contenitore = new St.Widget({name: 'frentani-sottomenu', reactive: true});
         const fondo = metti(contenitore, fondoMetallo(), 0, 0);
-        metti(contenitore, testo('frentani-titolo-piccolo', nascosta ? _('Rete nascosta') : _('Password')), 21, 14, 378, 34);
+        metti(contenitore, testo('frentani-titolo-piccolo', nascosta ? _('Rete nascosta') : _('Password')), 20, 14, 360, 34);
         const spiega = metti(contenitore, testo('frentani-spiega', nascosta
             ? _('Scrivi il nome della rete e, se serve, la password.')
-            : formato(_('La rete «{}» richiede una password.'), dati.nome)), 21, 64, 378, 18);
+            : formato(_('La rete «{}» richiede una password.'), dati.nome)), 20, 64, 360, 18);
         let y = 90;
         const nuovoCampo = (nome, params = {}) => {
             const campo = metti(contenitore, new St.Entry({style_class: 'frentani-campo', can_focus: true,
-                hint_text: nome, accessible_name: nome, ...params}), 21, y, 378, 40);
+                hint_text: nome, accessible_name: nome, ...params}), 20, y, 360, 40);
             y += 51;
             return campo;
         };
@@ -134,11 +133,11 @@ function paginaPassword(client, dati, collegaRete) {
             campo.clutter_text.password_char = visibile ? 0 : PUNTO;
             mostra.checked = visibile;
         }});
-        metti(contenitore, mostra, 13, y, 394, 44);
+        metti(contenitore, mostra, 12, y, 376, 44);
         y += 54;
-        metti(contenitore, pulsante('frentani-azione frentani-basso', _('Annulla'), azioni.precedente), 21, y, 185, 40);
+        metti(contenitore, pulsante('frentani-azione frentani-basso', _('Annulla'), azioni.precedente), 20, y, 176, 40);
         const vai = metti(contenitore, pulsante('frentani-azione frentani-basso frentani-principale', _('Connetti'),
-            () => prova()), 214, y, 185, 40);
+            () => prova()), 204, y, 176, 40);
         fondo.set_size(LARGA, y + 63);
         contenitore.set_size(LARGA, y + 63);
 
@@ -189,13 +188,13 @@ function paginaDomanda(titolo, frase, azione, fai) {
     return azioni => {
         const contenitore = new St.Widget({name: 'frentani-sottomenu', reactive: true});
         metti(contenitore, fondoMetallo(), 0, 0, LARGA, 159);
-        metti(contenitore, testo('frentani-titolo-piccolo', titolo), 21, 14, 378, 34);
-        metti(contenitore, testo('frentani-spiega', frase), 21, 64, 378, 18);
-        metti(contenitore, pulsante('frentani-azione frentani-basso', _('Annulla'), azioni.precedente), 21, 96, 185, 40);
+        metti(contenitore, testo('frentani-titolo-piccolo', titolo), 20, 14, 360, 34);
+        metti(contenitore, testo('frentani-spiega', frase), 20, 64, 360, 18);
+        metti(contenitore, pulsante('frentani-azione frentani-basso', _('Annulla'), azioni.precedente), 20, 96, 176, 40);
         contenitore.primo = metti(contenitore, pulsante('frentani-azione frentani-basso frentani-principale', azione, () => {
             fai();
             azioni.precedente();
-        }), 214, 96, 185, 40);
+        }), 204, 96, 176, 40);
         contenitore.set_size(LARGA, 159);
         return contenitore;
     };
@@ -396,58 +395,17 @@ export function paginaVpn(toggle, _cambia, importa = importaVpn) {
 
 // ---- App in background
 
-const ATTESA_CHIUSURA = 5000;
-
-export function paginaSfondo(toggle, forza = id => Util.trySpawn(['flatpak', 'kill', id])) {
-    const stati = new Map();
-    return azioni => {
-        azioni.segui(toggle._proxy, 'g-properties-changed', azioni.ridisegna);
-        const righe = toggle._appsSection._getMenuItems().map(voce => {
-            const {app} = voce;
-            const id = app.get_id();
-            const stato = stati.get(id);
-            const chiudi = () => {
-                if (stato === 'forza') {
-                    try {
-                        forza(id.replace(/\.desktop$/, ''));
-                    } catch (e) {
-                        errore(app.get_name(), e.message);
-                    }
-                    return;
-                }
-                stati.set(id, 'chiude');
-                // Prima si chiede all'app; se dopo cinque secondi c'è ancora, si può forzare.
-                app.activate_action('quit', null, 0, -1, null).catch(() => {});
-                GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, ATTESA_CHIUSURA, () => {
-                    stati.set(id, 'forza');
-                    azioni.ridisegna();
-                });
-                azioni.ridisegna();
-            };
-            return riga({nome: app.get_name(), gicon: app.get_icon(), sotto: voce.message || _('In esecuzione in background'),
-                chiave: id, fai: () => {
-                    azioni.chiudi();
-                    Main.overview.hide();
-                    app.activate();
-                },
-                tasto: stato === 'chiude' ? {nome: _('Chiusura…')}
-                    : {nome: stato === 'forza' ? _('Forza la chiusura') : _('Chiudi'), fai: chiudi}});
-        });
-        return pagina(_('In background'), azioni, {righe, nota: righe.length ? null : _('Nessuna app in background.'),
-            collegamento: [_('Impostazioni app'), 'gnome-applications-panel.desktop']});
-    };
-}
 
 // ---- Cursori: più schermi, tastiera
 
 function rigaCursore(nome, valore, scrivi) {
-    const scatola = new St.Widget({name: 'frentani-voce', style_class: 'frentani-riga', width: 394, height: 55});
-    metti(scatola, testo('frentani-nome', nome), 13, 19, 130, 17);
+    const scatola = new St.Widget({name: 'frentani-voce', style_class: 'frentani-riga', width: 376, height: 55});
+    metti(scatola, testo('frentani-nome', nome), 13, 19, 120, 17);
     const cursore = new Slider(valore);
     cursore.add_style_class_name('frentani-cursore');
     cursore.accessible_name = nome;
-    metti(scatola, cursore, 143, 10, 190, 34);
-    const numero = metti(scatola, testo('frentani-data'), 343, 19, 45, 17);
+    metti(scatola, cursore, 133, 10, 184, 34);
+    const numero = metti(scatola, testo('frentani-data'), 325, 19, 45, 17);
     const aggiorna = () => (numero.text = `${Math.round(cursore.value * 100)}%`);
     cursore.connect('notify::value', () => {
         aggiorna();

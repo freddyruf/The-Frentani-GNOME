@@ -7,7 +7,6 @@ from .pezzi import Chiave, Cursore, Modulo, esegui, riga_dialogo
 from testi import _
 
 PROFILO = '/org/gnome/orca/default/'
-GENERI = {'female': 'femminile', 'male': 'maschile'}
 
 
 def _chiave(schema, nome, dove):

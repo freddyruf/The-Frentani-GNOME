@@ -8,7 +8,6 @@ import struct
 import subprocess
 import time
 from collections import deque
-from pathlib import Path
 
 import gi
 from gi.repository import Adw, Gio, GLib, Gtk
@@ -112,7 +111,6 @@ class Finestra(Adw.ApplicationWindow):
         self._azioni()
         self.regole.connect('changed', self._regole_cambiate)
         self.connect('close-request', self._chiudi)
-        self.sistema.processi()
         self.battito(ripeti=False)
         self.vai('app')
         self._riprogramma(.5)
@@ -276,7 +274,8 @@ class Finestra(Adw.ApplicationWindow):
             self.divisa.set_show_sidebar(False)
         self._segna()
         if elenco:
-            self._processi(time.monotonic() if self.giro > 1 else None)
+            if self.giro > 1:  # All'avvio li ha appena letti il primo battito.
+                self._processi(time.monotonic())
             self._cercato()
         self._scelto(self._elenco().scelto() if elenco else None)
         self._pagina_aggiorna()

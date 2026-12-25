@@ -1,11 +1,9 @@
 // Solo per le prove: esegue i comandi di pilota.py, uno alla volta, e fotografa.
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import Shell from 'gi://Shell';
 
 import * as Main from '../main.js';
-import {gvcFinto, pausa, puntatore} from './sonda.js';
+import {avviata, gvcFinto, pausa, puntatore, scatta} from './sonda.js';
 
 const cartella = GLib.getenv('FRENTANI_PILOTA');
 
@@ -34,15 +32,9 @@ async function esegui(mouse, riga) {
     }
 }
 
-async function fotografa(percorso) {
-    const flusso = Gio.File.new_for_path(percorso).replace(null, false, Gio.FileCreateFlags.NONE, null);
-    await new Shell.Screenshot().screenshot(true, flusso);
-    flusso.close(null);
-}
-
 export async function avvia() {
+    await avviata();
     const mouse = puntatore();
-    await pausa(5000);
     // La prova non vede l'audio vero: tre uscite e tre ingressi finti.
     const audio = gvcFinto(), qs = Main.panel.statusArea.quickSettings;
     qs._volumeOutput.quickSettingsItems[0] = audio.uscite;
@@ -62,7 +54,7 @@ export async function avvia() {
             for (const riga of testo.split(';'))
                 await esegui(mouse, riga.trim());
             await pausa(700);
-            await fotografa(`${cartella}/passo-${numero}.png`);
+            await scatta(`${cartella}/passo-${numero}.png`, true);
         } catch (e) {
             errore = String(e);
         }

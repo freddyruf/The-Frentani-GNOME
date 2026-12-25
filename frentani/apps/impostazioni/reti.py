@@ -7,7 +7,7 @@ from pathlib import Path
 
 import gi
 gi.require_version('NM', '1.0')
-from gi.repository import Gio, GLib, Gtk, NM
+from gi.repository import GLib, Gtk, NM
 
 from comune import Levetta, campo, chiavi, scatola, svuota, tasto, testo
 

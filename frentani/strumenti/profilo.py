@@ -113,7 +113,9 @@ def prepara(base, build, app_di_prova=False, finestra=None, altre_shell=(), anim
                     str(sorgente)], check=True)
 
     dati = os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share')
-    env = {k: v for k, v in os.environ.items() if k not in ('DISPLAY', 'WAYLAND_DISPLAY')}
+    # Le variabili della sessione Frentani porterebbero la prova sulle preferenze vere.
+    env = {k: v for k, v in os.environ.items() if k not in (
+        'DISPLAY', 'WAYLAND_DISPLAY', 'DCONF_PROFILE', 'FRENTANI_BUILD', 'FRENTANI_DATI')}
     env.update(
         HOME=str(cartelle['home']),
         XDG_CONFIG_HOME=str(cartelle['config']),

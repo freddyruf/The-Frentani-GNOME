@@ -13,7 +13,7 @@ from pathlib import Path
 import gi
 gi.require_version('GnomeDesktop', '4.0')
 gi.require_version('GWeather', '4.0')
-from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GnomeDesktop, Gtk, GWeather
+from gi.repository import Adw, Gdk, GdkPixbuf, GLib, GnomeDesktop, Gtk, GWeather
 
 from comune import Levetta, campo, in_fondo, scatola, tasto, testo
 

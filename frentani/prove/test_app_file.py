@@ -63,3 +63,5 @@ def test_messaggi(esiti):
 def test_diecimila_elementi(esiti):
     assert esiti['grande']['secondi'] < 2 and esiti['grande']['scorri'] < .5
     assert esiti['grande']['ultimo'] == 'file 9999.txt'
+    assert esiti['grande']['icone vive'] < 900
+    assert esiti['grande']['icone dopo'] == esiti['grande']['icone vive'] < esiti['grande']['icone in due']

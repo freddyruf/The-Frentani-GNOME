@@ -1,74 +1,34 @@
 """Avvia la Shell senza schermo e controlla barra, sfondo e dock contro Figma 30:406."""
-import json
 import shutil
-from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 import costruisci
-import profilo
-
-SONDA = ("import * as Sonda from './frentani_prove/sonda.js';\nSonda.avvia();\n")
-
+from shell_di_prova import circa, gira_gruppi
 
 # Ogni gruppo gira in una Shell sua. Dentro un gruppo l'ordine conta.
-# Due alla volta: ognuna usa 27 dei 128 osservatori inotify dell'utente, e finirli
-# guasterebbe anche i programmi aperti.
-INSIEME = 2
 # La più lunga per prima: le altre girano intanto.
 PARTI = ('attivita,finestre,cambio,menu,esegui,blocco', 'controllo,spegnimento,finestrella',
          'audio,notifiche', 'avvisi', 'agenda', 'comandi', 'conferme', 'chiavetta', 'giradischi,scrivania', 'affianca,app')
 
 
-def prova_parte(base, build, parti):
-    # Ognuna ha la sua copia: all'avvio "ding" chiude i processi con lo stesso percorso.
-    shutil.copytree(build, base / 'build', symlinks=True)
-    env, comando = profilo.prepara(base, base / 'build', app_di_prova=True,
-                                   finestra=costruisci.RADICE / 'prove/finestra.js',
-                                   # Le misure di queste prove sono quelle con icone da 56.
-                                   altre_shell=('[org/gnome/shell/extensions/dash-to-dock]', 'dash-max-icon-size=56'))
-    env.update(FRENTANI_SONDA=str(base), FRENTANI_RADICE=str(costruisci.RADICE),
-               FRENTANI_PARTI=parti)
-    registro = profilo.esegui_senza_schermo(env, comando, base / 'registro.txt', secondi=120)
-    assert (base / 'stato.json').is_file(), f'{parti}: {registro[-4000:]}'
-    return json.loads((base / 'stato.json').read_text()), registro
-
-
 @pytest.fixture(scope='module')
 def scrivania(tmp_path_factory):
     base = tmp_path_factory.mktemp('shell')
-    costruisci.costruisci(base / 'build')
-    overlay = base / 'build/overlay'
-    (overlay / 'ui/frentani_prove').mkdir()
-    for sonda in (costruisci.RADICE / 'prove').glob('sonda*.js'):
-        shutil.copy(sonda, overlay / 'ui/frentani_prove')
-    main = overlay / 'ui/main.js'
-    main.write_text(main.read_text() + SONDA)
-    cartelle = [base / f'parte{n}' for n in range(len(PARTI))]
-    with ThreadPoolExecutor(INSIEME) as insieme:
-        esiti = list(insieme.map(prova_parte, cartelle, [base / 'build'] * len(PARTI), PARTI))
+    esiti = gira_gruppi(base, 'sonda', [(f'parte{n}', parti) for n, parti in enumerate(PARTI)], 'ultima-{1}',
+                        # Le misure di queste prove sono quelle con icone da 56.
+                        altre_shell=('[org/gnome/shell/extensions/dash-to-dock]', 'dash-max-icon-size=56'))
+    stato = {'registro': esiti['registro'], 'cartella': base}
     # Lo stato iniziale è uguale per tutte: vale quello della prima.
-    stato = {}
-    for parziale, _ in reversed(esiti):
-        stato.update(parziale)
-    stato['registro'] = '\n\n'.join(registro for _, registro in esiti)
-    for cartella in reversed(cartelle):
-        for scatto in cartella.glob('*.png'):
+    for n in reversed(range(len(PARTI))):
+        stato.update(esiti[f'parte{n}'])
+        for scatto in (base / f'parte{n}').glob('*.png'):
             shutil.copy(scatto, base)
-            nome = 'schermata' if scatto.stem == 'schermo' else scatto.stem
-            shutil.copy(scatto, costruisci.RADICE / f'prove/ultima-{nome}.png')
-    stato['cartella'] = base
-    stato['controlloPng'] = base / 'controllo.png'
-    stato['schermo'] = str(base / 'schermo.png')
     return stato
 
 
 def geometrie(stato, nome):
     return [a['geometria'] for a in stato['attori'].get(nome, [])]
-
-
-def circa(vero, atteso, tolleranza=2):
-    return all(abs(v - a) <= tolleranza for v, a in zip(vero, atteso, strict=True))
 
 
 def test_nessun_errore_nel_nostro_codice(scrivania):
@@ -199,24 +159,38 @@ def controllo(scrivania, nome):
     return scrivania['controllo'][nome]
 
 
-def test_pannello_dove_sta_in_figma(scrivania):
+def test_pannello_largo_e_spaziato_come_in_ubuntu(scrivania):
     (pannello,) = controllo(scrivania, 'pannello')
-    assert circa(pannello, [1350, 45, 557, 720], 1), pannello
+    assert circa(pannello, [1507, 45, 400, 486], 1), pannello
 
 
-def test_sei_schede_e_levette_come_in_figma(scrivania):
-    attese = [[1350 + x, 45 + y, 251, 89] for y in (76, 178, 280) for x in (21, 285)]
+def test_schede_e_levette(scrivania):
+    posti = [[1507 + 18 + (i % 2) * 188, 45 + 102 + i // 2 * 60, 176, 48] for i in range(9)]
     schede = controllo(scrivania, 'schede')
-    assert len(schede) == 6 and all(circa(s, a, 1) for s, a in zip(schede, attese)), schede
-    assert circa(controllo(scrivania, 'leve')[0], [1350 + 216, 45 + 96, 40, 49], 1)
+    assert len(schede) == 9 and all(circa(s, a, 1) for s, a in zip(schede, posti)), schede
+    assert circa(controllo(scrivania, 'leve')[0], [1507 + 162, 45 + 112, 22, 28], 1)
     assert controllo(scrivania, 'nomi') == [
-        'Wi-Fi', 'Bluetooth', 'Non disturbare', 'Luce notturna', 'Tema scuro',
-        'Modalità aereo']
+        'Wi-Fi', 'Bluetooth', 'Rete', 'Audio', 'Prestazioni', 'Non disturbare', 'Luce notturna',
+        'Tema scuro', 'Modalità aereo']
 
 
-def test_pulsante_di_accensione(scrivania):
+def test_levetta_dell_audio_toglie_e_rimette_il_suono(scrivania):
+    assert controllo(scrivania, 'audioMuto') == [[False, True], [True, False], [False, True]]
+
+
+def test_pulsante_di_accensione_da_solo_in_basso(scrivania):
     (tasto,) = controllo(scrivania, 'accensione')
-    assert circa(tasto, [1811, 643, 75, 101], 1), tasto
+    assert circa(tasto, [1849, 459, 40, 54], 1), tasto
+    # Vuoto sopra (24) e a sinistra: nessuna scheda nella sua fascia.
+    assert all(y + h <= tasto[1] - 24 for _x, y, _l, h in controllo(scrivania, 'schede'))
+
+
+def test_i_comandi_di_ubuntu(scrivania):
+    comandi = controllo(scrivania, 'comandi')
+    attesi = {'Schermata', 'Impostazioni', 'Blocca', 'Spegni', 'Audio', 'Rete'}
+    assert not any('in background' in c for c in comandi), comandi
+    assert attesi <= set(comandi), comandi
+    assert not {'Silenzia', 'Volume'} & set(comandi), comandi    # il volume sta nel Centro audio
 
 
 def test_la_scheda_cambia_l_impostazione_vera(scrivania):
@@ -228,6 +202,18 @@ def test_la_scheda_cambia_l_impostazione_vera(scrivania):
     assert controllo(scrivania, 'scuroTolto') == ['giu', False]
 
 
+def test_levetta_del_wifi_aspetta_al_centro(scrivania):
+    assert controllo(scrivania, 'wifiAttesa') == [1, 'centrale']
+    assert controllo(scrivania, 'wifiRisposta') == 'giu'
+    assert controllo(scrivania, 'wifiDiNuovo') == 2
+
+
+def test_senza_il_dock_di_ubuntu(scrivania):
+    estensioni = controllo(scrivania, 'estensioni')
+    assert 'ubuntu-dock@ubuntu.com' not in estensioni
+    assert 'ding@rastersoft.com' in estensioni
+
+
 def test_menu_spegni(scrivania):
     voci = controllo(scrivania, 'spegni')
     assert 'Blocca schermo' in voci or 'Esci…' in voci, voci
@@ -235,21 +221,18 @@ def test_menu_spegni(scrivania):
 
 def test_sottomenu_rete_e_chiusura(scrivania):
     (menu,) = controllo(scrivania, 'rete')
-    assert circa([menu[0], menu[1], menu[2]], [1487, 45, 420], 1), menu
+    assert circa([menu[0], menu[1], menu[2]], [1507, 45, 400], 1), menu
     assert controllo(scrivania, 'chiuso') is True
 
 
-# Metallo, scheda accesa (luce calda), scheda spenta, profilo, barra luminosità.
-@pytest.mark.parametrize('x,y', [(1370, 750), (1760, 620), (1496, 140), (1500, 240),
-                                 (1610, 360), (1700, 589), (1415, 686)])
+# Il fondo è un nero metallico quasi grigio: neutro e senza grana.
+@pytest.mark.parametrize('x,y', [(1515, 185), (1707, 185), (1899, 185)])
 def test_colore_del_pannello(scrivania, x, y):
     from PIL import Image, ImageStat
-    nostro = Image.open(scrivania['controlloPng']).convert('RGB')
-    figma = Image.open(costruisci.RADICE / 'prove/riferimenti/30-557.png').convert('RGB')
-    # Media di un quadratino: la grana del metallo varia da un pixel all'altro.
-    riquadro = (x - 4, y - 4, x + 4, y + 4)
-    media = lambda i: [round(v) for v in ImageStat.Stat(i.crop(riquadro)).mean]
-    assert circa(media(nostro), media(figma), 14), (media(nostro), media(figma))
+    nostro = Image.open(scrivania['cartella'] / 'controllo.png').convert('RGB')
+    misure = ImageStat.Stat(nostro.crop((x - 4, y - 4, x + 4, y + 4)))
+    assert all(38 <= v <= 60 for v in misure.mean), misure.mean
+    assert max(misure.mean) - min(misure.mean) <= 8 and max(misure.stddev) < 2, (misure.mean, misure.stddev)
 
 
 def test_menu_spegni_come_in_figma(scrivania):
@@ -279,6 +262,8 @@ def test_finestrella_del_volume(scrivania):
     assert (f['tacche'], f['accese'], f['rosse']) == (21, 14, 1)
     # +54° di corsa, più 90° perché nella foto l'indice guarda a sinistra.
     assert round(f['angolo']) == 144
+    # Gira solo il disco: la cornice sta ferma.
+    assert f['cornice'] == 0
 
 
 def test_finestrella_oltre_il_cento_muto_e_altri_casi(scrivania):
@@ -300,9 +285,9 @@ def test_finestrella_oltre_il_cento_muto_e_altri_casi(scrivania):
 
 def test_centro_audio_scheda_uscita(scrivania):
     a = scrivania['audio']
-    assert circa(a['pannello'], [1350, 45, 557, 875], 1), a['pannello']
+    assert circa(a['pannello'], [1507, 45, 400, 640], 1), a['pannello']
     assert a['primaScheda'] is True and a['percento'] == ['60%']
-    assert circa(a['volume'], [1805, 363, 76, 126], 1), a['volume']
+    assert circa(a['volume'], [1835, 277, 54, 90], 1), a['volume']
     assert a['muto'] is True and a['dopoFreccia'] == [False, 65]
     assert a['mixer'] == 'Mixer non disponibile'
 
@@ -311,8 +296,8 @@ def test_cavi_dispositivi_come_in_figma(scrivania):
     d = scrivania['audio']['dispositivi']
     assert [v[0] for v in d[:3]] == ['Speaker – Scheda, collegato, 1 di 3',
                                      'Headphones – Scheda, 2 di 3', 'HDMI – Scheda, 3 di 3']
-    for voce, (x, y) in zip(d, [(21, 138), (203, 138), (386, 138), (21, 484)]):
-        assert circa(voce[1:], [1350 + x, 45 + y, 150, 89], 2), voce
+    for voce, (x, y) in zip(d, [(12, 110), (144, 110), (276, 110), (12, 360)]):
+        assert circa(voce[1:], [1507 + x, 45 + y, 112, 68], 2), voce
     assert scrivania['audio']['collegato'] == ['Collegato a Casse', 'Collegato a X100']
 
 
@@ -320,7 +305,7 @@ def test_cavi_simboli_dei_dispositivi_disegnati(scrivania):
     from PIL import Image
     nostro = Image.open(scrivania['cartella'] / 'audio-cavi.png').convert('RGB')
     # Il corpo chiaro della cassa e il monitor, come in Figma.
-    for punto in [(1438, 204), (1810, 207)]:
+    for punto in [(1569, 170), (1838, 172)]:
         assert circa(list(nostro.getpixel(punto)), [239, 234, 220], 8), (punto, nostro.getpixel(punto))
 
 
@@ -340,7 +325,7 @@ def test_cavo_staccato_spegne_l_audio(scrivania):
 def test_scheda_app_in_ordine_con_i_suoni_di_sistema_in_fondo(scrivania):
     app = scrivania['audio']['app']
     assert [v[0] for v in app] == ['Browser', 'Chat', 'Musica', 'Suoni di sistema']
-    assert circa(app[0][1:], [1380, 169, 230, 238], 1), app[0]
+    assert circa(app[0][1:], [1519, 137, 184, 186], 1), app[0]
     assert scrivania['audio']['indietro'] is True
 
 
@@ -424,10 +409,10 @@ def test_orologi_e_meteo_con_tutti_gli_stati(scrivania):
 
 def test_wifi_come_in_figma_e_reti_in_ordine(scrivania):
     c = scrivania['comandi']
-    assert circa(c['wifi']['riquadro'][:3], [1487, 45, 420])
+    assert circa(c['wifi']['riquadro'][:3], [1507, 45, 400])
     assert c['wifi']['righe'] == ['Wi-Fi', 'Casa, Connessa · protetta', 'Casa 5 GHz, Protetta', 'Vicini, Protetta',
                                   'Biblioteca, Aperta', 'Azienda, Protetta', 'Rete nascosta…']
-    assert [r[1:] for r in c['wifiRighe'][:3]] == [[109, 394, 44], [171, 394, 55], [231, 394, 55]]
+    assert [r[1:] for r in c['wifiRighe'][:3]] == [[109, 376, 44], [171, 376, 55], [231, 376, 55]]
     assert c['wifiSpento'][-1] == 'Accendi il Wi-Fi per vedere le reti.'
 
 
@@ -438,7 +423,7 @@ def test_sottomenu_da_tastiera_senza_perdere_il_posto(scrivania):
 
 def test_password_wifi_nel_pannello(scrivania):
     c = scrivania['comandi']
-    assert circa(c['password']['riquadro'], [1487, 45, 420, 258])
+    assert circa(c['password']['riquadro'], [1507, 45, 400, 258])
     assert c['password']['connetti'] is False and c['passwordPronta'] is True
     assert c['sbagliata'][1] == 'Password non corretta' and c['dopoPassword'] == 'Wi-Fi'
     # Sbagliata: la connessione creata si cancella. Nascosta e senza password: nessuna sicurezza.
@@ -449,7 +434,7 @@ def test_password_wifi_nel_pannello(scrivania):
 
 def test_bluetooth_con_batteria_e_attesa(scrivania):
     c = scrivania['comandi']
-    assert circa(c['bluetooth']['riquadro'], [1487, 45, 420, 374])
+    assert circa(c['bluetooth']['riquadro'], [1507, 45, 400, 374])
     assert c['bluetooth']['testi'][2:4] == ['Cuffie', 'Connesso · batteria 70%']
     assert c['btAttesa'].count('Connessione…') == 2
     assert c['btDopo'][4:8] == ['Tastiera', 'Connesso', 'Controller', 'Non risponde: è acceso e vicino?']
@@ -457,21 +442,15 @@ def test_bluetooth_con_batteria_e_attesa(scrivania):
 
 def test_rete_e_vpn_come_in_figma(scrivania):
     c = scrivania['comandi']
-    assert circa(c['rete']['riquadro'], [1487, 45, 420, 312])
+    assert circa(c['rete']['riquadro'], [1507, 45, 400, 312])
     assert c['rete']['testi'][1:5] == ['Ethernet', 'Connessa · 1000 Mb/s', 'VPN', 'Nessuna attiva']
-    assert circa(c['vpn']['riquadro'], [1487, 45, 420, 301]) and c['vpn']['testi'][-1] == 'Importa da file…'
+    assert circa(c['vpn']['riquadro'], [1507, 45, 400, 301]) and c['vpn']['testi'][-1] == 'Importa da file…'
     assert c['vpnFatta'] == 'vpn Ufficio' and c['tornaARete'] == 'Rete'
-
-
-def test_app_in_background_chiudi_poi_forza(scrivania):
-    c = scrivania['comandi']
-    assert circa(c['sfondo']['riquadro'], [1487, 45, 420, 252])
-    assert c['chiusura'] and c['forza']
 
 
 def test_schede_in_piu_e_hardware_mancante(scrivania):
     c = scrivania['comandi']
-    assert c['schede'][6:] == ['Tastiera', 'Fotocamera'] and c['fotocamera'][1] == 'In uso'
+    assert c['schede'][-2:] == ['Tastiera', 'Fotocamera'] and c['fotocamera'][1] == 'In uso'
     assert c['aereo'][1] == 'Non disponibile' and c['notte'][1] == 'Attiva fino alle 23:59'
     assert c['bloccato'] == [['Wi-Fi  ›', 'Bloccato dall’interruttore del computer'], True]
     assert c['tastiera'] == ['Spenta', 'Bassa', 'Alta'] and c['tastieraAlta'] == 100
@@ -512,6 +491,8 @@ def test_chiavetta_collegata_espulsa_e_occupata(scrivania):
 def test_manopola_da_tastiera_e_sulla_scala(scrivania):
     # PagSu +10%, Inizio, Fine, clic sul 5 della scala.
     assert scrivania['audio']['tasti'] == [75, 0, 100, 50]
+    # A metà corsa l'indice guarda in alto; la cornice non si muove.
+    assert [round(v) for v in scrivania['audio']['rotella']] == [0, 90]
 
 
 def test_app_che_smette_resta_cinque_secondi(scrivania):
@@ -529,7 +510,7 @@ def test_griglia_delle_app_come_in_figma(scrivania):
     g = scrivania['attivita']['griglia']
     assert g['velo'] == 'background-color: rgb(239,234,220);' and g['tutte'] is None
     assert circa(g['cerca'], [339, 89, 1243, 55], 3), g['cerca']
-    celle = scrivania['attivita']['celle']
+    celle = sorted(scrivania['attivita']['celle'], key=lambda c: (c[1], c[0]))  # Come si leggono.
     pagine = scrivania['attivita']['pagine']
     assert not pagine or pagine == [True] + [False] * (len(pagine) - 1), pagine
     # Dieci per riga, in quattro righe, centrate; sotto la ricerca, sopra il dock.
@@ -688,6 +669,6 @@ def test_dock_come_in_figma(scrivania):
                                  (645, 1000)])
 def test_colore_come_in_figma(scrivania, x, y):
     from PIL import Image
-    nostro = Image.open(scrivania['schermo']).convert('RGB').getpixel((x, y))
+    nostro = Image.open(scrivania['cartella'] / 'schermo.png').convert('RGB').getpixel((x, y))
     figma = Image.open(costruisci.RADICE / 'prove/riferimenti/30-406.png').convert('RGB').getpixel((x, y))
     assert circa(nostro, figma, 12), (nostro, figma)

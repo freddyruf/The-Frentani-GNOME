@@ -13,34 +13,15 @@ import * as Main from '../main.js';
 import * as MessageTray from '../messageTray.js';
 import * as PopupMenu from '../popupMenu.js';
 import {getInputSourceManager} from '../status/keyboard.js';
-import {classe, fingiAppInBackground, finestre, pausa, primo, puntatore, rettangolo, tutti} from './sonda.js';
+import {centro, classe, finche, finestre, giraProve, pausa, primo, rettangolo, scatta as scattaIn,
+    tutti} from './sonda.js';
 
 const cartella = GLib.getenv('FRENTANI_SONDA');
 const radice = GLib.getenv('FRENTANI_RADICE');
 
-async function scatta(nome) {
-    const flusso = Gio.File.new_for_path(`${cartella}/${nome}.png`)
-        .replace(null, false, Gio.FileCreateFlags.NONE, null);
-    const {width, height} = global.stage;
-    if (Main.sessionMode.isLocked)
-        await new Shell.Screenshot().screenshot_area(0, 0, width, height, flusso);
-    else
-        await new Shell.Screenshot().screenshot(false, flusso);
-    flusso.close(null);
-}
-
-async function finche(vero, volte = 60) {
-    for (let i = 0; i < volte && !vero(); i++)
-        await pausa(100);
-    return vero();
-}
-
+const scatta = nome => scattaIn(`${cartella}/${nome}.png`);
 const uno = nome => primo(global.stage, nome);
 const testi = radice_ => tutti(radice_, a => a instanceof St.Label).map(a => a.text);
-const centro = actor => {
-    const [x, y, l, a] = rettangolo(actor);
-    return [x + l / 2, y + a / 2];
-};
 const mouse = {};
 
 async function clicSu(actor, quale) {
@@ -82,6 +63,12 @@ async function provaEmoji() {
     esito.categorie = tutti(pannello(), classe('frentani-emoji-scheda')).length;
     esito.titolo = tutti(pannello(), classe('frentani-emoji-titolo'))[0].text;
     esito.prima = tasti()[0].label;
+    esito.creati = tasti().length;
+    const {vadjustment} = tutti(pannello(), classe('frentani-emoji-scorri'))[0];
+    vadjustment.value = vadjustment.upper;
+    esito.inFondo = tasti().length;
+    esito.scorre = vadjustment.upper;
+    vadjustment.value = 0;
     await scatta('emoji');
     await clicSu(tasti()[0]);
     esito.chiuso = pannello() === null;
@@ -832,23 +819,4 @@ const PROVE = {
     barra: provaBarra,
 };
 
-async function tutto() {
-    Object.assign(mouse, puntatore());
-    Main.overview.hide();
-    await pausa(500);
-    const stato = {};
-    for (const nome of GLib.getenv('FRENTANI_PARTI').split(',')) {
-        await mouse.muovi(200, 500);
-        stato[nome] = await PROVE[nome]();
-    }
-    GLib.file_set_contents(`${cartella}/barra.json`, JSON.stringify(stato));
-    global.context.terminate();
-}
-
-export function avvia() {
-    fingiAppInBackground();
-    GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 5000, () => tutto().catch(errore => {
-        console.error(`JS ERROR nella prova: ${errore}\n${errore?.stack}`);
-        global.context.terminate();
-    }));
-}
+export const avvia = () => giraProve(PROVE, mouse);

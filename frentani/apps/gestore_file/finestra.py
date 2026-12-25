@@ -6,7 +6,7 @@ from pathlib import Path
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from comune import (Dialogo, Menu, chiavi, impostazioni, in_fondo, riga, scatola, svuota, tasto, tendina,
+from comune import (Dialogo, Menu, chiavi, in_fondo, riga, scatola, svuota, tasto, tendina,
                     testo)
 
 from . import dialoghi, dischi
@@ -14,7 +14,7 @@ from . import modello as m
 from . import operazioni as op
 from .accesso import Accesso
 from .laterale import Laterale
-from .scheda import CASA, COLONNE, GRANDEZZE, Icona, Scheda
+from .scheda import CASA, GRANDEZZE, Icona, Scheda
 from testi import _, ngettext
 
 QUI = Path(__file__).resolve().parent
@@ -100,6 +100,7 @@ class Finestra(Adw.ApplicationWindow):
         per_vista = ('ordina-per', 'ordine-inverso', 'colonne', 'colonne-cartelle', 'didascalie', 'grandezza', 'etichette',
                      'server')
         self.fili = [(self.regole, self.regole.connect(f'changed::{c}', self._rifai)) for c in per_vista]
+        self.fili += self.laterale.fili
         self.fili.append((self.laterale.dischi, self.laterale.dischi.connect('mount-removed', self._staccato)))
         for gruppo, nomi in ((self.nautilus, ('click-policy', 'show-image-thumbnails', 'show-directory-item-counts',
                                               'date-time-format')),
@@ -136,7 +137,7 @@ class Finestra(Adw.ApplicationWindow):
             self.b_viste[vista] = b
             gruppo.append(b)
         self.b_azioni = tasto(None, 'view-more-symbolic', self._menu_azioni, 'legno', suggerimento=_('Azioni'))
-        self.casella = Gtk.SearchEntry(placeholder_text=_('Cerca'), width_request=140, max_width_chars=22)
+        self.casella = Gtk.SearchEntry(placeholder_text=_('Cerca'), width_request=140, max_width_chars=22, search_delay=50)
         self.casella.connect('search-changed', self._cercato)
         self.casella.connect('stop-search', lambda *_: self._fine_ricerca())
         self.casella.connect('activate', lambda *_: self.scheda().corpo.child_focus(Gtk.DirectionType.TAB_FORWARD))
@@ -214,7 +215,7 @@ class Finestra(Adw.ApplicationWindow):
         Finestra(self.app, luogo or self.scheda().cartella()).present()
 
     def _chiudi_pagina(self, vista, pagina):
-        pagina.get_child()._sciogli()
+        pagina.get_child().sciogli()
         vista.close_page_finish(pagina, True)
         if not vista.get_n_pages():
             self.close()
@@ -226,6 +227,8 @@ class Finestra(Adw.ApplicationWindow):
         for chi, filo in self.fili:
             chi.disconnect(filo)
         self.fili = []
+        for n in range(self.schede.get_n_pages()):
+            self.schede.get_nth_page(n).get_child().sciogli()
         return False
 
     def _larghezza(self, *_):

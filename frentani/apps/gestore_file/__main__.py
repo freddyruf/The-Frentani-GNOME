@@ -1,3 +1,4 @@
+import os
 import sys
 import threading
 from pathlib import Path
@@ -19,6 +20,9 @@ METODI = ''.join(f'<method name="{m}"><arg type="as" direction="in"/><arg type="
 class File(App):
     def __init__(self):
         super().__init__('org.frentani.File', [QUI / 'stile.css'], Gio.ApplicationFlags.HANDLES_OPEN)
+        # Chiusa l'ultima finestra resta pronto dieci minuti: riaprendolo non si aspettano Python e GTK.
+        # shortcut: ogni finestra chiusa lascia ~2 MB finché vive; se pesasse, abbassare i minuti.
+        self.set_inactivity_timeout(10 * 60 * 1000)
 
     def do_dbus_register(self, bus, percorso):
         nodo = Gio.DBusNodeInfo.new_for_xml(f'<node><interface name="{GESTORE}">{METODI}</interface></node>')
@@ -48,6 +52,10 @@ class File(App):
         self.coda = threading.Lock()  # Una copia alla volta.
         from .scrivania import Scrivania
         self.scrivania = Scrivania(self)
+        if self.get_flags() & Gio.ApplicationFlags.IS_SERVICE:
+            # Avviato dal bus starebbe nell'unità del bus: con una sua, Risorse lo mostra tra le app.
+            from gi.repository import GnomeDesktop
+            GnomeDesktop.start_systemd_scope(self.get_application_id(), os.getpid(), None, None, None, None)
 
     def do_activate(self):
         self._apri(None)

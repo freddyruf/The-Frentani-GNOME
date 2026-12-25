@@ -274,6 +274,18 @@ def test_le_cartelle_si_aprono_con_file_solo_in_frentani(casa):
     assert predefinita(UBUNTU, '/usr/share') == 'org.gnome.Nautilus.desktop'
 
 
+def test_le_animazioni_sono_piu_svelte_solo_in_frentani(tmp_path):
+    (tmp_path / 'gnome-shell').write_text('#!/bin/sh\necho "$1 $GNOME_SHELL_SLOWDOWN_FACTOR"\n')
+    (tmp_path / 'gnome-shell').chmod(0o755)
+
+    def velocita(**env):
+        return subprocess.run([SESSIONE / 'frentani-shell'], capture_output=True, text=True, check=True,
+                              env={'PATH': f'{tmp_path}:/usr/bin', **env}).stdout.strip()
+    assert velocita(FRENTANI_BUILD='/x') == '--mode=frentani 0.7'
+    assert velocita(FRENTANI_BUILD='/x', GNOME_SHELL_SLOWDOWN_FACTOR='1') == '--mode=frentani 1'
+    assert velocita() == '--mode=ubuntu'
+
+
 def test_i_file_della_sessione_sono_validi():
     def sbagli(file):
         esito = subprocess.run(['desktop-file-validate', file], capture_output=True, text=True, check=False).stdout

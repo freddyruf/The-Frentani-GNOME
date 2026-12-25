@@ -1,14 +1,13 @@
 // La finestrella di volume, luminosità e simili (Figma 65:83290). Prende il
 // posto di quella di GNOME con gli stessi comandi.
-import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from '../main.js';
 
 import {angoloManopola} from './audio-logica.js';
-import {INDICE} from './manopola.js';
-import {fondoMetallo, immagine, metti, testo} from './pezzi.js';
+import {foto, INDICE} from './manopola.js';
+import {fondoMetallo, metti, testo} from './pezzi.js';
 import {_, formato} from './testi.js';
 
 const SCOMPARSA = 1500;
@@ -80,13 +79,9 @@ const Finestrella = {
             }
 
             if (volume) {
-                const manopola = metti(actor, new St.Widget({
-                    name: 'frentani-manopola',
-                    style: `background-image: url("${immagine('rotella.png').get_uri()}");` +
-                        'background-size: contain;',
-                }), 14, 14, 60, 60);
-                manopola.set_pivot_point(0.5, 0.5);
-                manopola.rotation_angle_z = INDICE + angoloManopola(
+                const {actor: manopola, disco} = foto('frentani-manopola', 60);
+                metti(actor, manopola, 14, 14, 60, 60);
+                disco.rotation_angle_z = INDICE + angoloManopola(
                     // Muto: la manopola resta dov'era.
                     muto && uscita ? uscita.volume / 65536 : livello ?? 0);
             } else if (dati.icona) {

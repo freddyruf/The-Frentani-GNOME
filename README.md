@@ -2,7 +2,7 @@
 
 A second desktop session for Ubuntu 26.04: GNOME Shell 50 with its own top bar, dock, control centre and notification centre, plus five GTK 4 apps written for it. It installs next to the Ubuntu session. You pick one of the two at the login screen, and the Ubuntu one stays untouched and remains the default.
 
-> **Status: experimental.** The automated tests run the Shell headless, without a screen, inside a sandbox. The package has been tried on a temporary copy of the system. It has **not** been used through a real GDM login yet, and it has not been checked on a range of hardware. Read [Recovery](#recovery) before you install it.
+> **Status: experimental.** The automated tests run the Shell headless, without a screen, inside a sandbox. The installed package runs through a normal GDM login on one computer. It has not been checked on a range of hardware. Read [Recovery](#recovery) before you install it.
 
 ![Control centre](docs/screenshots/control-centre.jpg)
 
@@ -19,11 +19,11 @@ The interface is in Italian with an English translation. Code, comments and desi
 | Part | What it does |
 |---|---|
 | Top bar and dock | Dark wood bar with a joint under it, flat two-block dock at the bottom |
-| Control centre | Cards with photographed lever switches, power profile, brightness, power button |
+| Control centre | Compact panel, sized like Ubuntu's quick settings: one card with a photographed lever for each of Wi-Fi, Bluetooth, network, audio, power profile, do not disturb, night light, dark style and airplane mode, plus a power button |
 | Audio centre | Drag a patch cable from the computer to an output device; volume knob, a three-position mixer, per-app volume |
 | Notification centre | Notifications grouped by app, media player, calendar, world clocks, weather |
 | Shell screens | Overview, app grid, search, window switcher, lock screen, dialogs, screenshot panel, emoji picker |
-| Files (`File`) | File manager with icon, list, column and gallery views, tags, recent folders, desktop menu |
+| Files (`File`) | File manager with icon, list, column and gallery views, search as you type, tags, recent folders, desktop menu |
 | Turntable (`Giradischi`) | Controls whatever is playing through MPRIS; the record spins with the cover art on it |
 | Settings (`Impostazioni`) | Replacement for the GNOME Settings pages |
 | Resources (`Risorse`) | Apps, processes, CPU, memory, disks, network, GPU |

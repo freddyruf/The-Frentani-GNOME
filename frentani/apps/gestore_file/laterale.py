@@ -39,11 +39,12 @@ class Laterale(Gtk.ScrolledWindow):
         self.set_child(self.colonna)
         self.voci = []
         self.dischi = Gio.VolumeMonitor.get()
-        for segnale in ('mount-added', 'mount-removed', 'mount-changed', 'volume-added',
-                        'volume-removed', 'volume-changed', 'drive-connected', 'drive-disconnected'):
-            self.dischi.connect(segnale, lambda *_: self.riempi())
-        for chiave in ('cartelle-recenti', 'etichette', 'gruppi-chiusi'):
-            self.regole.connect(f'changed::{chiave}', lambda *_: self.riempi())
+        # La finestra li stacca chiudendosi: vivono più di lei, che continuerebbe a ridisegnarsi per nessuno.
+        self.fili = [(chi, chi.connect(segnale, lambda *_: self.riempi())) for chi, segnali in (
+            (self.dischi, ('mount-added', 'mount-removed', 'mount-changed', 'volume-added',
+                           'volume-removed', 'volume-changed', 'drive-connected', 'drive-disconnected')),
+            (self.regole, ('changed::cartelle-recenti', 'changed::etichette', 'changed::gruppi-chiusi')),
+        ) for segnale in segnali]
         # Rilascio su un punto vuoto: la cartella entra nei Preferiti.
         lascia = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY | Gdk.DragAction.MOVE)
         lascia.connect('drop', lambda _t, valore, *_: self._nuovi_preferiti(valore.get_files()))

@@ -98,6 +98,7 @@ class Selettore {
             style_class: 'frentani-emoji-scorri', hscrollbar_policy: St.PolicyType.NEVER,
             overlay_scrollbars: true, child: new St.Viewport(),
         }), 13, 118, 374, 256);
+        this._scorri.vadjustment.connect('notify::value', () => this._aggiungi());
         this._vuoto = metti(p, new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL, style_class: 'frentani-emoji-vuoto',
         }), 13, 190, 374, 60);
@@ -174,11 +175,20 @@ class Selettore {
 
     _riempi() {
         this._scorri.child.destroy_all_children();
+        this._griglia = metti(this._scorri.child, new St.Widget(), 0, 0,
+            COLONNE * CELLA[0], Math.ceil(this._voci.length / COLONNE) * CELLA[1]);
         this._scorri.vadjustment.value = 0;
-        // shortcut: fino a 385 pulsanti in una volta; se diventa lento, crearli solo quando si scorre.
-        this._voci.forEach((voce, i) => {
+        this._aggiungi();
+    }
+
+    // I pulsanti fino a una pagina sotto quella che si vede: crearli tutti farebbe aspettare l'apertura.
+    _aggiungi() {
+        const fino = Math.ceil((this._scorri.vadjustment.value + 2 * 256) / CELLA[1]) * COLONNE;
+        this._voci.slice(0, fino).forEach((voce, i) => {
+            if (i < this._griglia.get_n_children())
+                return;
             const segno = conTono(voce, scelte.tono);
-            const tasto = metti(this._scorri.child, new St.Button({
+            const tasto = metti(this._griglia, new St.Button({
                 style_class: 'frentani-emoji-tasto', label: segno, accessible_name: voce[1], can_focus: true,
             }), (i % COLONNE) * CELLA[0], Math.floor(i / COLONNE) * CELLA[1], CELLA[0], CELLA[1]);
             tasto.connect('clicked', () => this._usa(segno));

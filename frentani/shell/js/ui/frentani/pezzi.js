@@ -21,25 +21,17 @@ function rettangoloSmussato(cr, larghezza, altezza, r) {
     cr.closePath();
 }
 
-let metallo = null;
-
-// Cairo legge solo file veri: la texture sta nelle risorse, la si copia una volta.
-function caricaPng(nome) {
-    const copia = Gio.File.new_for_path(`${GLib.get_user_runtime_dir()}/frentani-${nome}`);
-    const [, dati] = immagine(nome).load_contents(null);
-    copia.replace_contents(dati, null, false, Gio.FileCreateFlags.PRIVATE, null);
-    return Cairo.ImageSurface.createFromPNG(copia.get_path());
-}
-
-// Il fondo dei pannelli: metallo nero opaco con gli angoli a 21.
+// Il fondo dei pannelli: nero metallico quasi grigio, con gli angoli a 21.
 export function fondoMetallo() {
     const fondo = new St.DrawingArea();
     fondo.connect('repaint', () => {
-        metallo ??= caricaPng('metallo.png');
         const cr = fondo.get_context();
         const [larghezza, altezza] = fondo.get_surface_size();
+        const luce = new Cairo.LinearGradient(0, 0, 0, altezza);
+        [[0, 0x38, 0x39, 0x3c], [0.45, 0x2d, 0x2e, 0x31], [1, 0x27, 0x28, 0x2a]]
+            .forEach(([dove, r, g, b]) => luce.addColorStopRGBA(dove, r / 255, g / 255, b / 255, 1));
         rettangoloSmussato(cr, larghezza, altezza, 21);
-        cr.setSourceSurface(metallo, 0, 0);
+        cr.setSource(luce);
         cr.fill();
         cr.$dispose();
     });
@@ -48,12 +40,12 @@ export function fondoMetallo() {
 
 // Fondo di una scheda: nero 55%, contorno chiaro e, se accesa, la luce calda
 // che scende dal bordo superiore.
-export function fondoScheda(accesa) {
+export function fondoScheda(accesa, raggio = 13) {
     const fondo = new St.DrawingArea();
     fondo.connect('repaint', () => {
         const cr = fondo.get_context();
         const [larghezza, altezza] = fondo.get_surface_size();
-        rettangoloSmussato(cr, larghezza, altezza, 13);
+        rettangoloSmussato(cr, larghezza, altezza, raggio);
         cr.setSourceRGBA(0, 0, 0, 0.55);
         cr.fillPreserve();
         if (accesa()) {
@@ -70,7 +62,7 @@ export function fondoScheda(accesa) {
             cr.paint();
             cr.restore();
         }
-        rettangoloSmussato(cr, larghezza, altezza, 13);
+        rettangoloSmussato(cr, larghezza, altezza, raggio);
         cr.setSourceRGBA(1, 1, 1, 0.1);
         cr.setLineWidth(1);
         cr.stroke();

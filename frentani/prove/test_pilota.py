@@ -14,10 +14,10 @@ def test_il_pilota_clicca_e_fotografa(tmp_path):
 
 
 def test_la_scheda_non_disponibile_apre_lo_stesso_la_sua_pagina(tmp_path):
-    titolo = (1360, 60, 1600, 110)  # "Controllo" sul pannello, il nome della pagina nelle altre
+    titolo = (1520, 52, 1700, 96)  # "Controllo" sul pannello, il nome della pagina nelle altre
     with pilota.acceso(tmp_path, secondi=60) as manda:
         pannello = Image.open(manda('clic 1896 15')).convert('RGB').crop(titolo)
-        dopo = Image.open(manda('clic 1700 166; attendi 1')).convert('RGB').crop(titolo)  # Bluetooth ›
+        dopo = Image.open(manda('clic 1763 171; attendi 1')).convert('RGB').crop(titolo)  # Bluetooth ›
     assert ImageChops.difference(pannello, dopo).getbbox()
 
 

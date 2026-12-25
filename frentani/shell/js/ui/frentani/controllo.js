@@ -4,6 +4,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -12,26 +13,34 @@ import * as PopupMenu from '../popupMenu.js';
 import {Slider} from '../slider.js';
 import * as SystemActions from '../../misc/systemActions.js';
 
-import {CENTRATO, Levetta, fondoMetallo, fondoScheda, immagine, metti, pulsante,
+import {Levetta, fondoMetallo, fondoScheda, immagine, metti,
     ruoloInterruttore, testo} from './pezzi.js';
 import {paginaAudio} from './audio.js';
-import {luceNotturna, dopoLaLuminosita} from './controllo-logica.js';
+import {luceNotturna} from './controllo-logica.js';
 import {paginaMenu, paginaSpegni} from './pagine.js';
-import {paginaBluetooth, paginaLuminosita, paginaRete, paginaSfondo, paginaTastiera, paginaWifi} from './sottomenu.js';
+import {paginaBluetooth, paginaLuminosita, paginaRete, paginaTastiera, paginaWifi} from './sottomenu.js';
 import {_, formato} from './testi.js';
 
 const primo = indicatore => indicatore?.quickSettingsItems[0] ?? null;
 
-// Le sei schede di Figma, nell'ordine in cui stanno.
+// Misure delle impostazioni rapide di Ubuntu: margine, spazio, pastiglia.
+const LARGO = 400, MARGINE = 18, SPAZIO = 12, SCHEDA = [176, 48], RIGA = 36;
+const RAGGIO = 8;    // uno solo per tutte le schede del pannello
+
+// Le schede fisse, nell'ordine di Ubuntu.
 function schedeFisse(qs) {
     return [
         [_('Wi-Fi'), 'network-wireless', qs._network?._wirelessToggle],
         [_('Bluetooth'), 'bluetooth-active', primo(qs._bluetooth)],
+        // Come in Ubuntu c'è solo se il computer ha i profili di energia.
+        ...primo(qs._powerProfiles)?.visible
+            ? [[_('Prestazioni'), 'power-profile-balanced', primo(qs._powerProfiles)]] : [],
         [_('Non disturbare'), 'notifications-disabled', primo(qs._doNotDisturb)],
         [_('Luce notturna'), 'night-light', primo(qs._nightLight)],
         [_('Tema scuro'), 'dark-mode', primo(qs._darkMode)],
         [_('Modalità aereo'), 'airplane-mode', primo(qs._rfkill)],
-    ].map(([nome, icona, toggle]) => ({nome, icona: `${icona}-symbolic`, toggle, fissa: true}));
+    ].map(([nome, icona, toggle]) => ({nome, icona: `${icona}-symbolic`, toggle,
+        fissa: toggle !== primo(qs._powerProfiles) || !toggle}));
 }
 
 // Gli interruttori che GNOME mostra solo quando servono (rotazione, hotspot,
@@ -199,7 +208,7 @@ export class Controllo {
                 // I segnali arrivano a raffica: un ridisegno solo, e dopo che la levetta è passata.
                 if (this._attuale !== crea || this._attesa)
                     return;
-                this._attesa = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 250, () => {
+                this._attesa = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 120, () => {
                     this._attesa = 0;
                     this._vai(crea, cercatore, prima);
                 });
@@ -240,35 +249,86 @@ export class Controllo {
         this._vai(crea, toggle === qs._network?._wirelessToggle ? toggle : null);
     }
 
-    _scheda({nome, icona, toggle, fissa, segno, ferma}) {
+    // Audio e Rete non sono interruttori di GNOME: `propria` dice come si leggono,
+    // come si spengono e quale pannello aprono.
+    _schedaAudio() {
+        const origine = primo(this._qs._volumeOutput);
+        const acceso = () => !!origine?.visible && !origine._stream?.is_muted;
+        return this._scheda({nome: _('Audio'), icona: 'audio-volume-high-symbolic', fissa: true, propria: {
+            acceso,
+            presente: () => !!origine?.visible,
+            stato: () => acceso() ? _('Attivo') : _('Disattivo'),
+            premi: () => origine.emit('icon-clicked'),    // toglie e rimette il suono
+            apri: () => this._vai(azioni => paginaAudio(this._qs, azioni)),
+            ascolta: [[origine, 'notify::icon-name'], [origine?.slider, 'notify::value']],
+        }});
+    }
+
+    _schedaRete() {
+        const cavo = this._qs._network?._wiredToggle;
+        const presente = () => !!cavo?.visible;
+        return this._scheda({nome: _('Rete'), icona: 'network-wired-symbolic', fissa: true, propria: {
+            acceso: () => presente() && cavo.checked,
+            presente,
+            stato: () => cavo.subtitle || (cavo.checked ? _('Attivo') : _('Disattivo')),
+            premi: () => cambia(cavo),
+            apri: () => this._vai(paginaRete(this._qs._network, cambia)),
+            ascolta: ['checked', 'visible', 'subtitle'].map(p => [cavo, `notify::${p}`]),
+        }});
+    }
+
+    _scheda({nome, icona, toggle, fissa, segno, ferma, propria}) {
         const scheda = new St.Button({
             name: 'frentani-scheda', style_class: 'frentani-scheda', can_focus: true,
         });
         ruoloInterruttore(scheda);
-        const dentro = new St.Widget({width: 251, height: 89});
+        const dentro = new St.Widget({width: SCHEDA[0], height: SCHEDA[1]});
         scheda.set_child(dentro);
-        const acceso = () => segno ? segno.visible : !!toggle?.visible && !!toggle.checked;
-        const fondo = metti(dentro, fondoScheda(acceso), 0, 0, 251, 89);
+        const acceso = () => propria ? propria.acceso()
+            : segno ? segno.visible : !!toggle?.visible && !!toggle.checked;
+        const fondo = metti(dentro, fondoScheda(acceso, RAGGIO), 0, 0, ...SCHEDA);
 
-        const simbolo = metti(dentro, new St.Icon({icon_size: 21}), 16, 34, 21, 21);
-        const titolo = metti(dentro, testo('frentani-nome'), 50, 27, 136, 17);
-        const stato = metti(dentro, testo('frentani-stato-testo'), 50, 48, 140, 32);
-        stato.clutter_text.line_wrap = true;
-        const leva = new Levetta(40, 49);
+        const simbolo = metti(dentro, new St.Icon({icon_size: 16}), 12, 16, 16, 16);
+        const titolo = metti(dentro, testo('frentani-nome'), 34, 7, 108, 17);
+        const stato = metti(dentro, testo('frentani-stato-testo'), 34, 27, 108, 15);
+        const leva = new Levetta(22, 28);
         const tastoLeva = new St.Button({child: leva.actor, can_focus: false});
-        metti(dentro, tastoLeva, 195, 20, 40, 49);
+        metti(dentro, tastoLeva, 144, 10, 22, 28);
 
         // Le pagine disegnate (Wi-Fi, Bluetooth, tastiera) si aprono anche da spente o non disponibili.
         const conPagina = () => !!toggle && [this._qs._network?._wirelessToggle,
             primo(this._qs._bluetooth), primo(this._qs._backlight)].includes(toggle);
-        const conMenu = () => !!toggle?.menu && (toggle.menuEnabled !== false || conPagina());
+        const conMenu = () => !!propria || !!toggle?.menu && (toggle.menuEnabled !== false || conPagina());
         // Per lo stile scuro GNOME copre lo schermo con una foto di com'era: la
         // levetta deve arrivare in fondo prima, o si muove sotto la foto.
         let attesa = false;
+        // Il Wi-Fi risponde dopo più di un secondo (la radio si accende): intanto la
+        // levetta sta al centro e non si ripete la richiesta. 5 s se non risponde.
+        let richiesta = 0, era = false;
+        const arrivata = () => {
+            if (richiesta)
+                GLib.source_remove(richiesta);
+            richiesta = 0;
+        };
+        scheda.connect('destroy', arrivata);
         const premi = () => {
+            if (propria)
+                return propria.premi();
             if (segno) {
                 ferma?.();
                 return;
+            }
+            if (toggle === this._qs._network?._wirelessToggle) {
+                if (richiesta)
+                    return;
+                era = toggle.checked;
+                richiesta = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 5000, () => {
+                    richiesta = 0;
+                    aggiorna();
+                    return GLib.SOURCE_REMOVE;
+                });
+                leva.porta('centrale');
+                return cambia(toggle);
             }
             if (icona !== 'dark-mode-symbolic')
                 return cambia(toggle);
@@ -277,26 +337,31 @@ export class Controllo {
             attesa = true;
             leva.porta(toggle.checked ? 'giu' : 'su');
             // Anche se intanto il pannello si chiude, il tema va cambiato.
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
                 attesa = false;
                 cambia(toggle);
                 return GLib.SOURCE_REMOVE;
             });
         };
         const aggiorna = () => {
-            const presente = segno ? !!ferma : !!toggle?.visible && !bloccato(toggle, this._qs);
+            const presente = propria ? propria.presente()
+                : segno ? !!ferma : !!toggle?.visible && !bloccato(toggle, this._qs);
             const chiamato = nome ?? toggle.title;
             titolo.text = conMenu() ? `${chiamato}  ›` : chiamato;
-            stato.text = segno ? ferma ? _('Tocca per interrompere') : _('In uso')
+            stato.text = propria ? presente ? propria.stato() : _('Non disponibile')
+                : segno ? ferma ? _('Tocca per interrompere') : _('In uso')
                 : bloccato(toggle, this._qs) ? _('Bloccato dall’interruttore del computer')
                     : !presente ? _('Non disponibile')
                         : this._stato(toggle) || (toggle.checked ? _('Attivo') : _('Disattivo'));
             simbolo.icon_name = fissa ? icona : toggle.icon_name;
             if (!fissa && toggle.gicon)
                 simbolo.gicon = toggle.gicon;
-            leva.porta(acceso() ? 'su' : 'giu');
+            if (richiesta && toggle.checked !== era)
+                arrivata();
+            if (!richiesta)
+                leva.porta(acceso() ? 'su' : 'giu');
             tastoLeva.reactive = presente;
-            scheda.reactive = scheda.can_focus = presente || conPagina();
+            scheda.reactive = scheda.can_focus = presente || !!propria || conPagina();
             scheda.opacity = presente || segno ? 255 : 128;
             scheda.accessible_name = chiamato;
             scheda.checked = acceso();
@@ -304,11 +369,17 @@ export class Controllo {
         };
         tastoLeva.connect('clicked', premi);
         scheda.connect('clicked', () => {
-            if (conMenu())
+            if (propria)
+                propria.apri();
+            else if (conMenu())
                 this._sottomenu(nome ?? toggle.title, toggle);
             else
                 premi();
         });
+        for (const [oggetto, segnale] of propria?.ascolta ?? []) {
+            if (oggetto)
+                this._segui(oggetto, segnale, aggiorna);
+        }
         if (segno)
             this._segui(segno, 'notify::visible', () => this._pannello());
         if (toggle) {
@@ -335,133 +406,77 @@ export class Controllo {
         return toggle.subtitle;
     }
 
-    _profili(pannello, y) {
-        const proxy = primo(this._qs._powerProfiles)?._proxy;
-        if (!proxy?.g_name_owner || !proxy.Profiles?.length)
-            return y;
-        const righe = [
-            ['performance', _('Prestazioni'), _('più veloce, più consumo'), 'power-profile-performance', 'su'],
-            ['balanced', _('Bilanciato'), _('la scelta di tutti i giorni'), 'power-profile-balanced', 'centrale'],
-            ['power-saver', _('Risparmio'), _('silenzioso, consuma meno'), 'power-profile-power-saver', 'giu'],
-        ].filter(([id]) => proxy.Profiles.some(p => p.Profile.unpack() === id));
-        const altezza = 19 + righe.length * 37;
-        const blocco = metti(pannello, new St.Widget(), 21, y, 515, altezza);
-        metti(blocco, fondoScheda(() => false), 0, 0, 515, altezza);
-        const leva = new Levetta(48, 59);
-        const prossimo = () => {
-            const i = righe.findIndex(([id]) => id === proxy.ActiveProfile);
-            proxy.ActiveProfile = righe[(i + 1) % righe.length][0];
+    _tondo(nome, icona, fai) {
+        const tasto = new St.Button({
+            style_class: 'frentani-tondo', can_focus: true, accessible_name: nome,
+            child: new St.Icon({icon_name: icona, icon_size: 16})});
+        tasto.connect('clicked', fai);
+        return tasto;
+    }
+
+    // Come in Ubuntu: Schermata e Impostazioni a sinistra, Blocca a destra.
+    _sistema(pannello, y) {
+        const fuori = fai => () => {
+            this.menu.close();
+            Main.overview.hide();
+            fai();
         };
-        metti(blocco, new St.Button({child: leva.actor, can_focus: true,
-            accessible_name: _('Profilo successivo')}), 440, Math.round((altezza - 59) / 2), 48, 59)
-            .connect('clicked', prossimo);
-        const tasti = righe.map(([id, nome, nota, icona], i) => {
-            const riga = new St.Button({
-                style_class: 'frentani-profilo', can_focus: true, accessible_name: nome});
-            const dentro = new St.Widget({width: 400, height: 34});
-            riga.set_child(dentro);
-            metti(dentro, new St.Icon({icon_name: `${icona}-symbolic`, icon_size: 16}), 11, 9, 16, 16);
-            metti(dentro, testo('frentani-nome', nome), 41, 8, 120, 17);
-            metti(dentro, testo('frentani-stato-testo', id === 'performance' &&
-                proxy.PerformanceDegraded ? formato(_('{}, ora limitato'), nota) : nota), 170, 10, 220, 15);
-            riga.connect('clicked', () => (proxy.ActiveProfile = id));
-            metti(blocco, riga, 13, 11 + i * 37, 400, 34);
-            return [riga, id];
+        metti(pannello, this._tondo(_('Schermata'), 'camera-photo-symbolic', fuori(() => {
+            // Al fotogramma dopo il pannello è già sparito, come fa GNOME.
+            global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+                Main.screenshotUI.open().catch(logError);
+                return GLib.SOURCE_REMOVE;
+            });
+        })), MARGINE, y, RIGA, RIGA);
+        metti(pannello, this._tondo(_('Impostazioni'), 'emblem-system-symbolic', fuori(() =>
+            Shell.AppSystem.get_default().lookup_app('org.frentani.Impostazioni.desktop')?.activate())),
+        MARGINE + RIGA + SPAZIO, y, RIGA, RIGA);
+        metti(pannello, this._tondo(_('Blocca'), 'system-lock-screen-symbolic',
+            fuori(() => SystemActions.getDefault().activateLockScreen())),
+        LARGO - MARGINE - RIGA, y, RIGA, RIGA);
+    }
+
+    // Icona, cursore e freccia: il cursore è quello di GNOME visto da qui.
+    _cursore(pannello, y, {origine, nome, icona, freccia}) {
+        const attivo = !!origine?.visible;
+        metti(pannello, icona, MARGINE, y, RIGA, RIGA);
+        const cursore = new Slider(origine?.slider.value ?? 0);
+        cursore.add_style_class_name('frentani-cursore');
+        cursore.accessible_name = nome;
+        cursore.reactive = cursore.can_focus = attivo;
+        cursore.opacity = attivo ? 255 : 128;
+        const largo = LARGO - 2 * MARGINE - RIGA - 4 - (freccia ? RIGA + 4 : 0);
+        metti(pannello, cursore, MARGINE + RIGA + 4, y + 1, largo, 34);
+        if (freccia)
+            metti(pannello, freccia, LARGO - MARGINE - RIGA, y, RIGA, RIGA);
+        if (!origine)
+            return;
+        cursore.connect('notify::value', () => {
+            if (Math.abs(origine.slider.value - cursore.value) > 0.001)
+                origine.slider.value = cursore.value;
         });
-        const aggiorna = () => {
-            for (const [riga, id] of tasti)
-                riga.checked = id === proxy.ActiveProfile;
-            leva.porta(righe.find(([id]) => id === proxy.ActiveProfile)?.[4] ?? 'centrale');
-        };
-        this._segui(proxy, 'g-properties-changed', aggiorna);
-        aggiorna();
-        return y + altezza + 26;
+        this._segui(origine.slider, 'notify::value', () => {
+            if (Math.abs(origine.slider.value - cursore.value) > 0.001)
+                cursore.value = origine.slider.value;
+        });
     }
 
     _luminosita(pannello, y) {
         const origine = primo(this._qs._brightness);
         if (!origine?.visible)
             return y;
-        metti(pannello, new St.Icon({icon_name: 'display-brightness-symbolic', icon_size: 21}),
-            34, y - 2, 21, 21);
-        metti(pannello, testo('frentani-nome', _('Luminosità')), 71, y, 90, 17);
-        // Con più schermi regolabili serve posto per la freccia che apre l'elenco.
-        const tolto = origine.menuEnabled ? 32 : 0;
-        const cursore = new Slider(origine.slider.value);
-        cursore.add_style_class_name('frentani-cursore');
-        cursore.accessible_name = _('Luminosità');
-        metti(pannello, cursore, 160, y - 8, 330 - tolto, 34);
-        const valore = metti(pannello, testo('frentani-data'), 509 - tolto, y, 40, 16);
-        const scrivi = () => (valore.text = `${Math.round(cursore.value * 100)}%`);
-        cursore.connect('notify::value', () => {
-            if (Math.abs(origine.slider.value - cursore.value) > 0.001)
-                origine.slider.value = cursore.value;
-            scrivi();
-        });
-        this._segui(origine.slider, 'notify::value', () => {
-            if (Math.abs(origine.slider.value - cursore.value) > 0.001)
-                cursore.value = origine.slider.value;
-        });
-        scrivi();
+        const segno = new St.Bin({child: new St.Icon({icon_name: 'display-brightness-symbolic', icon_size: 16})});
         // Più schermi regolabili: GNOME offre l'elenco.
+        let schermi = null;
         if (origine.menuEnabled) {
-            metti(pannello, pulsante('frentani-piccolo', '›',
-                () => this._vai(paginaLuminosita())), 512, y - 5, 24, 26);
+            schermi = this._tondo(_('Schermi'), 'go-next-symbolic', () => this._vai(paginaLuminosita()));
+            schermi.name = 'frentani-schermi';
         }
-        return y + 62;
-    }
-
-    _pulsanti(pannello, y) {
-        const azioni = [
-            [_('Impostazioni'), 'emblem-system-symbolic', () => Shell.AppSystem.get_default()
-                .lookup_app('org.frentani.Impostazioni.desktop')?.activate()],
-            [_('Schermata'), 'camera-photo-symbolic', () => {
-                // La cattura parte quando il pannello è sparito.
-                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
-                    Main.screenshotUI.open().catch(logError);
-                    return GLib.SOURCE_REMOVE;
-                });
-            }],
-            [_('Blocca'), 'system-lock-screen-symbolic',
-                () => SystemActions.getDefault().activateLockScreen()],
-        ];
-        azioni.forEach(([nome, icona, fai], i) => {
-            const contenuto = new St.BoxLayout({x_align: CENTRATO, style_class: 'frentani-con-icona'});
-            contenuto.add_child(new St.Icon({icon_name: icona, icon_size: 16}));
-            contenuto.add_child(new St.Label({text: nome, y_align: CENTRATO}));
-            const tasto = new St.Button({
-                style_class: 'frentani-azione', child: contenuto, can_focus: true,
-                accessible_name: nome});
-            tasto.connect('clicked', () => {
-                this.menu.close();
-                Main.overview.hide();
-                fai();
-            });
-            metti(pannello, tasto, 21 + i * 128, y, 120, 44);
-        });
-    }
-
-    _appInSfondo(pannello, y) {
-        const origine = primo(this._qs._backgroundApps);
-        if (!origine)
-            return;
-        const scritta = new St.Label({x_align: Clutter.ActorAlign.START, y_align: CENTRATO});
-        const riga = new St.Button({
-            style_class: 'frentani-sfondo-riga', can_focus: true, child: scritta});
-        riga.connect('clicked', () => this._vai(paginaSfondo(origine)));
-        metti(pannello, riga, 21, y, 420, 30);
-        const aggiorna = () => {
-            const n = origine._appsSection.numMenuItems;
-            scritta.text = formato(_('{} app in background  ›'), n);
-            riga.accessible_name = scritta.text;
-            riga.visible = n > 0;
-        };
-        this._segui(origine, 'notify::title', aggiorna);
-        aggiorna();
+        this._cursore(pannello, y, {origine, nome: _('Luminosità'), icona: segno, freccia: schermi});
+        return y + RIGA + SPAZIO;
     }
 
     _accensione(pannello, y) {
-        metti(pannello, testo('frentani-power', _('POWER')), 468, y - 23, 70, 16);
         const foto = new St.Widget({
             style: `background-image: url("${immagine('accensione.png').get_uri()}");` +
                 'background-size: contain;',
@@ -470,18 +485,11 @@ export class Controllo {
             name: 'frentani-accensione', style_class: 'frentani-accensione',
             child: foto, can_focus: true, accessible_name: _('Spegni'),
         });
-        foto.set_size(75, 101);
-        metti(pannello, tasto, 461, y, 75, 101);
-        tasto.connect('clicked', () => {
-            // La foto si ritrae come un tasto premuto, poi si apre il menu.
-            foto.set_size(72, 97);
-            const attesa = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 90, () => {
-                tasto.disconnect(distrutto);
-                this._vai(azioni => paginaSpegni(azioni, this._iberna));
-                return GLib.SOURCE_REMOVE;
-            });
-            const distrutto = tasto.connect('destroy', () => GLib.source_remove(attesa));
-        });
+        foto.set_size(40, 54);
+        metti(pannello, tasto, LARGO - MARGINE - 40, y, 40, 54);
+        // La foto si ritrae finché il tasto è premuto.
+        tasto.connect('notify::pressed', () => foto.set_size(...tasto.pressed ? [38, 52] : [40, 54]));
+        tasto.connect('clicked', () => this._vai(azioni => paginaSpegni(azioni, this._iberna)));
     }
 
     _pannello() {
@@ -489,36 +497,29 @@ export class Controllo {
         const pannello = new St.Widget({name: 'frentani-pannello', reactive: true});
         const fondo = metti(pannello, fondoMetallo(), 0, 0);
 
-        metti(pannello, testo('frentani-titolo', _('Controllo')), 21, 14, 200, 46);
-        const audio = pulsante('frentani-scorciatoia', _('Audio'),
-            () => this._vai(azioni => paginaAudio(this._qs, azioni)));
-        audio.name = 'frentani-audio';
-        metti(pannello, audio, 228, 26, 64, 28);
-        const rete = pulsante('frentani-scorciatoia', _('Rete'),
-            () => this._vai(paginaRete(this._qs._network, cambia)));
-        rete.name = 'frentani-rete';
-        metti(pannello, rete, 298, 26, 64, 28);
-        const oggi = GLib.DateTime.new_now_local().format('%A %-d %B');
-        const data = metti(pannello, testo('frentani-data frentani-a-destra', oggi),
-            366, 31, 170, 16);
+        metti(pannello, testo('frentani-titolo-piccolo', _('Controllo')), 14, 11, 130, 32);
+        const oggi = GLib.DateTime.new_now_local().format('%a %-d %B');
+        const data = metti(pannello, testo('frentani-data frentani-a-destra', oggi), 272, 19, 116, 16);
         data.clutter_text.x_align = Clutter.ActorAlign.END;
 
-        const fisse = schedeFisse(this._qs);
-        const tutte = [...fisse, ...schedeInPiu(this._qs, this._originale, fisse)];
-        tutte.forEach((scheda, i) => metti(pannello, this._scheda(scheda),
-            21 + (i % 2) * 264, 76 + Math.floor(i / 2) * 102, 251, 89));
+        this._sistema(pannello, 54);
+        // Il volume si regola dal Centro audio e dai tasti.
+        const sopra = this._luminosita(pannello, 102);
 
-        let y = 76 + Math.ceil(tutte.length / 2) * 102;
-        y = this._profili(pannello, y);
-        // In Figma la luminosità sta 26 px sotto il blocco dei profili.
-        y = dopoLaLuminosita(y, this._luminosita(pannello, y));
-        this._pulsanti(pannello, y + 27);
-        this._appInSfondo(pannello, y + 80);
-        this._accensione(pannello, y - 2 > 0 ? y - 2 : y);
-        const altezza = y + 120;
-        fondo.set_size(557, altezza);
-        pannello.set_size(557, altezza);
-        this._pagina(pannello, 557, altezza);
+        const fisse = schedeFisse(this._qs);
+        const tutte = [...fisse, ...schedeInPiu(this._qs, this._originale, fisse)]
+            .map(scheda => this._scheda(scheda));
+        tutte.splice(2, 0, this._schedaRete(), this._schedaAudio());
+        tutte.forEach((scheda, i) => metti(pannello, scheda,
+            MARGINE + i % 2 * (SCHEDA[0] + SPAZIO), sopra + Math.floor(i / 2) * (SCHEDA[1] + SPAZIO), ...SCHEDA));
+
+        // Il pulsante di accensione sta da solo in basso a destra, con il vuoto attorno.
+        const y = sopra + Math.ceil(tutte.length / 2) * (SCHEDA[1] + SPAZIO) + SPAZIO;
+        this._accensione(pannello, y);
+        const altezza = y + 54 + MARGINE;
+        fondo.set_size(LARGO, altezza);
+        pannello.set_size(LARGO, altezza);
+        this._pagina(pannello, LARGO, altezza);
     }
 }
 

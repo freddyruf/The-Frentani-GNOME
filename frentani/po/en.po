@@ -1100,7 +1100,7 @@ msgstr "On"
 msgid "Attività"
 msgstr "Activities"
 
-#: apps/impostazioni/accessori.py apps/impostazioni/dispositivi.py apps/impostazioni/sistema.py shell/js/ui/frentani/controllo.js shell/js/ui/frentani/notifiche.js
+#: apps/impostazioni/accessori.py apps/impostazioni/dispositivi.py apps/impostazioni/sistema.py apps/libreria/dialoghi.py shell/js/ui/frentani/controllo.js shell/js/ui/frentani/notifiche.js
 msgid "Attivo"
 msgstr "Active"
 
@@ -1370,10 +1370,6 @@ msgstr "Balance"
 
 #: apps/impostazioni/pagine.py
 msgid "Bilanciata"
-msgstr "Balanced"
-
-#: shell/js/ui/frentani/controllo.js
-msgid "Bilanciato"
 msgstr "Balanced"
 
 #: apps/risorse/finestra.py
@@ -1908,7 +1904,7 @@ msgstr "Asks what to do"
 msgid "Chiedi cosa fare"
 msgstr "Ask what to do"
 
-#: apps/accesso_rete/__main__.py apps/comune/__init__.py apps/gestore_file/dialoghi.py apps/gestore_file/finestra.py apps/gestore_file/scrivania.py apps/giradischi/finestra.py apps/impostazioni/accessori.py apps/impostazioni/account.py apps/impostazioni/dispositivi.py apps/impostazioni/pezzi.py apps/impostazioni/programmi.py apps/impostazioni/reti.py apps/impostazioni/stampante_nuova.py apps/impostazioni/suono.py apps/impostazioni/tastiera.py apps/impostazioni/voce.py apps/libreria/finestra.py shell/js/ui/frentani/anteprime.js shell/js/ui/frentani/dialoghi.js shell/js/ui/frentani/lingua.js shell/js/ui/frentani/messaggi.js shell/js/ui/frentani/sottomenu.js
+#: apps/accesso_rete/__main__.py apps/comune/__init__.py apps/gestore_file/dialoghi.py apps/gestore_file/finestra.py apps/gestore_file/scrivania.py apps/giradischi/finestra.py apps/impostazioni/accessori.py apps/impostazioni/account.py apps/impostazioni/dispositivi.py apps/impostazioni/pezzi.py apps/impostazioni/programmi.py apps/impostazioni/reti.py apps/impostazioni/stampante_nuova.py apps/impostazioni/suono.py apps/impostazioni/tastiera.py apps/impostazioni/voce.py apps/libreria/finestra.py shell/js/ui/frentani/anteprime.js shell/js/ui/frentani/dialoghi.js shell/js/ui/frentani/lingua.js shell/js/ui/frentani/messaggi.js
 msgid "Chiudi"
 msgstr "Close"
 
@@ -1927,10 +1923,6 @@ msgstr "Close Tab"
 #: shell/js/ui/frentani/messaggi.js
 msgid "Chiudi {}"
 msgstr "Close {}"
-
-#: shell/js/ui/frentani/sottomenu.js
-msgid "Chiusura…"
-msgstr "Closing…"
 
 #: shell/js/ui/frentani/emoji.js
 msgid "Cibo"
@@ -2876,7 +2868,7 @@ msgstr "Off"
 msgid "Disattivato"
 msgstr "Disabled"
 
-#: shell/js/ui/frentani/controllo.js
+#: apps/libreria/dialoghi.py shell/js/ui/frentani/controllo.js
 msgid "Disattivo"
 msgstr "Off"
 
@@ -3466,10 +3458,6 @@ msgstr "Provided by {}"
 
 #: apps/libreria/finestra.py apps/risorse/finestra.py shell/js/ui/frentani/dialoghi.js
 msgid "Forza chiusura"
-msgstr "Force close"
-
-#: shell/js/ui/frentani/sottomenu.js
-msgid "Forza la chiusura"
 msgstr "Force close"
 
 #: apps/risorse/finestra.py
@@ -4212,10 +4200,6 @@ msgstr "VPN settings"
 msgid "Impostazioni Wi-Fi"
 msgstr "Wi-Fi settings"
 
-#: shell/js/ui/frentani/sottomenu.js
-msgid "Impostazioni app"
-msgstr "App settings"
-
 #: apps/impostazioni/dispositivi.py shell/js/ui/frentani/audio.js
 msgid "Impostazioni audio"
 msgstr "Sound settings"
@@ -4296,10 +4280,6 @@ msgstr "Waiting for sign-in"
 msgid "In attesa di autorizzazione"
 msgstr "Waiting for authorization"
 
-#: shell/js/ui/frentani/sottomenu.js
-msgid "In background"
-msgstr "In the background"
-
 #: apps/impostazioni/pagine.py
 msgid "In basso"
 msgstr "Bottom"
@@ -4343,10 +4323,6 @@ msgstr "Running for {} minutes"
 #: apps/libreria/dettaglio.py
 msgid "In esecuzione da {} ore"
 msgstr "Running for {} hours"
-
-#: shell/js/ui/frentani/sottomenu.js
-msgid "In esecuzione in background"
-msgstr "Running in the background"
 
 #: apps/impostazioni/dispositivi.py
 msgid "In pausa"
@@ -5632,10 +5608,6 @@ msgstr "No app with this name."
 msgid "Nessuna app ha ancora chiesto il permesso."
 msgstr "No app has asked for permission yet."
 
-#: shell/js/ui/frentani/sottomenu.js
-msgid "Nessuna app in background."
-msgstr "No background apps."
-
 #: apps/impostazioni/suono.py shell/js/ui/frentani/audio.js
 msgid "Nessuna app sta suonando"
 msgstr "No app is playing"
@@ -6284,10 +6256,6 @@ msgstr "October"
 msgid "PID"
 msgstr "PID"
 
-#: shell/js/ui/frentani/controllo.js
-msgid "POWER"
-msgstr "POWER"
-
 #: apps/impostazioni/reti.py
 msgid "PPTP è un protocollo datato: chi intercetta il traffico può decifrarlo. Usalo solo se non c’è altro."
 msgstr "PPTP is an outdated protocol: whoever intercepts the traffic can decrypt it. Use it only if there's nothing else."
@@ -6811,10 +6779,6 @@ msgstr "Profile in use"
 #: apps/impostazioni/dispositivi.py
 msgid "Profilo standard"
 msgstr "Standard profile"
-
-#: shell/js/ui/frentani/controllo.js
-msgid "Profilo successivo"
-msgstr "Next profile"
 
 #: apps/impostazioni/dispositivi.py
 msgid "Profilo {}"
@@ -7524,7 +7488,7 @@ msgstr "Resources"
 msgid "Risorse (originale)"
 msgstr "Resources (original)"
 
-#: apps/impostazioni/pagine.py shell/js/ui/frentani/controllo.js
+#: apps/impostazioni/pagine.py
 msgid "Risparmio"
 msgstr "Saver"
 
@@ -7804,7 +7768,7 @@ msgstr "Lock screen"
 msgid "Schermate"
 msgstr "Screenshots"
 
-#: apps/impostazioni/schermi.py
+#: apps/impostazioni/schermi.py shell/js/ui/frentani/controllo.js
 msgid "Schermi"
 msgstr "Displays"
 
@@ -9768,10 +9732,6 @@ msgstr "in use"
 msgid "la finestra"
 msgstr "the window"
 
-#: shell/js/ui/frentani/controllo.js
-msgid "la scelta di tutti i giorni"
-msgstr "the everyday choice"
-
 #: apps/impostazioni/reti.py
 msgid "lascia vuoto per non cambiarlo"
 msgstr "leave empty to keep it"
@@ -9900,10 +9860,6 @@ msgstr "forever"
 msgid "pezzo"
 msgstr "piece"
 
-#: shell/js/ui/frentani/controllo.js
-msgid "più veloce, più consumo"
-msgstr "faster, more power use"
-
 #: apps/gestore_file/dialoghi.py
 msgid "predefinita ✓"
 msgstr "default ✓"
@@ -9955,10 +9911,6 @@ msgstr "needs an API key, saved only on this computer; only the game title is se
 #: shell/js/ui/frentani/notifiche-logica.js
 msgid "settembre"
 msgstr "September"
-
-#: shell/js/ui/frentani/controllo.js
-msgid "silenzioso, consuma meno"
-msgstr "quiet, uses less"
 
 #: shell/js/ui/frentani/notifiche-logica.js
 msgid "stessa ora"
@@ -10047,10 +9999,6 @@ msgstr "{} years ago"
 #: apps/risorse/finestra.py
 msgid "{} aperte"
 msgstr "{} open"
-
-#: shell/js/ui/frentani/controllo.js
-msgid "{} app in background  ›"
-msgstr "{} background apps  ›"
 
 #: apps/risorse/finestra.py
 msgid "{} attivi · ordinati per {}"
@@ -10215,10 +10163,6 @@ msgstr "{} It's the shortcut for {}, which changes the way the keyboard works."
 #: apps/risorse/finestra.py
 msgid "{} è ancora in esecuzione"
 msgstr "{} is still running"
-
-#: shell/js/ui/frentani/controllo.js
-msgid "{}, ora limitato"
-msgstr "{}, currently limited"
 
 #: apps/impostazioni/schermi.py
 msgid "{}, ore e minuti"

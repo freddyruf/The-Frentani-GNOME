@@ -2,6 +2,8 @@
 # G_RESOURCE_OVERLAYS sta solo qui: nella sessione Ubuntu cambierebbe la Shell.
 if [ -n "$FRENTANI_BUILD" ]; then
     export G_RESOURCE_OVERLAYS="/org/gnome/shell=$FRENTANI_BUILD/overlay"
+    # Le animazioni della Shell durano il 30% in meno; chi vuole un'altra velocità imposta la variabile.
+    export GNOME_SHELL_SLOWDOWN_FACTOR="${GNOME_SHELL_SLOWDOWN_FACTOR:-0.7}"
     exec gnome-shell --mode=frentani "$@"
 fi
 exec gnome-shell --mode=ubuntu "$@"

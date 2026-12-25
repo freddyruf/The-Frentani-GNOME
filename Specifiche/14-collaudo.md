@@ -28,6 +28,8 @@ Nel resoconto scrivi che cosa hai provato, come, con che risultato, e che cosa *
 | Impostazioni | GSettings su archivio temporaneo; servizi finti con `python-dbusmock` |
 | Shell | avvio senza schermo, apertura e chiusura di ogni pannello, nessun errore |
 
+Le prove che accendono la Shell passano tutte da `prove/shell_di_prova.py` (`gira_gruppi`) e dalle funzioni di `prove/sonda.js` (`avviata`, `finche`, `giraProve`); quelle delle app da `prove/banco.py`. Aspettano una condizione, non un tempo fisso. Al massimo due Shell insieme.
+
 Per bloccare lo schermo, spegnere, formattare e cambiare utenti usa una macchina virtuale.
 
 ## Sicurezza

@@ -2,7 +2,9 @@
 import json
 import os
 import re
+import time
 import unicodedata
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 
@@ -91,8 +93,8 @@ def file_di(info):
     return info.get_attribute_object('standard::file')
 
 
-def info_di(file, annulla=None):
-    info = file.query_info(ATTRIBUTI, Gio.FileQueryInfoFlags.NONE, annulla)
+def info_di(file, annulla=None, modo=Gio.FileQueryInfoFlags.NONE):
+    info = file.query_info(ATTRIBUTI, modo, annulla)
     info.set_attribute_object('standard::file', file)
     return info
 
@@ -218,57 +220,83 @@ GRUPPI = {
 
 def semplice(testo):
     """Senza accenti né maiuscole: «citta» trova «Città»."""
+    if testo.isascii():
+        return testo.lower()
     piatto = unicodedata.normalize('NFD', testo.casefold())
     return ''.join(c for c in piatto if not unicodedata.combining(c))
 
 
-def _contiene(file, parole):
+def _contiene(info, parole):
+    if info.get_file_type() != Gio.FileType.REGULAR or info.get_size() >= 10_000_000:
+        return False
     try:
-        ok, dati, _ = file.load_contents(None) if file.query_info(
-            'standard::size', LINK, None).get_size() < 10_000_000 else (False, b'', None)
+        dati = file_di(info).load_contents(None)[1]
     except GLib.Error:
         return False
-    return ok and b'\0' not in dati[:4096] and all(
-        p in semplice(dati.decode('utf-8', 'replace')) for p in parole)
+    return b'\0' not in dati[:4096] and all(p in semplice(dati.decode('utf-8', 'replace')) for p in parole)
+
+
+def _dentro(cartella, nascosti, annulla):
+    """(nome, è una cartella, posto) di ogni voce. Sul disco legge solo i nomi e il posto è un percorso:
+    aprire ogni file con Gio per saperne tutto rendeva la ricerca trenta volte più lenta."""
+    if isinstance(cartella, str):
+        try:
+            with os.scandir(cartella) as elenco:
+                voci = [(v.name, v.is_dir(follow_symlinks=False), v.path) for v in elenco]
+        except OSError:
+            return
+        segreti = set()
+        if not nascosti and any(nome == '.hidden' for nome, *_ in voci):
+            try:
+                segreti = set(Path(cartella, '.hidden').read_text(errors='surrogateescape').splitlines())
+            except OSError:
+                pass
+        for nome, e_cartella, percorso in voci:
+            if nascosti or not (nome[0] == '.' or nome in segreti or nome[-1] == '~' and not e_cartella):
+                yield nome, e_cartella, percorso
+        return
+    try:
+        elenco = cartella.enumerate_children('standard::name,standard::display-name,standard::type,'
+                                             'standard::is-hidden,standard::is-backup', LINK, annulla)
+        while info := elenco.next_file(annulla):
+            if nascosti or not (info.get_is_hidden() or info.get_is_backup()):
+                yield info.get_display_name(), info.get_file_type() == CARTELLA, elenco.get_child(info)
+    except GLib.Error:
+        return
 
 
 def cerca(radici, testo, trovati, annulla, nascosti=False, sotto=True, contenuto=False,
           tipo=None, giorni=None, dal=None, al=None, massimo=5000):
-    """Chiama trovati([info…]) man mano. Non segue i collegamenti: niente giri a vuoto.
-    shortcut: scorre i file ogni volta; con LocalSearch sarebbe immediata su dischi grandi."""
+    """Chiama trovati([info…]) ogni decimo di secondo. Non segue i collegamenti: niente giri a vuoto."""
     parole = semplice(testo).split()
     limite = datetime.now().timestamp() - giorni * 86400 if giorni else dal
-    coda, quanti = list(radici), 0
-    while coda and quanti < massimo:
-        cartella = coda.pop(0)
-        if cartella.get_path() in SALTA:
-            continue
-        gruppo = []
-        try:
-            elenco = cartella.enumerate_children(ATTRIBUTI, LINK, annulla)
-            while info := elenco.next_file(annulla):
-                if not nascosti and (info.get_is_hidden() or info.get_is_backup()):
-                    continue
-                file = elenco.get_child(info)
-                if sotto and info.get_file_type() == CARTELLA:
-                    coda.append(file)
-                mime = info.get_content_type() or ''
-                if tipo and not (GRUPPI[tipo](mime) if tipo in GRUPPI
-                                 else any(Gio.content_type_is_a(mime, t) for t in tipo)):
-                    continue
-                data = info.get_attribute_uint64('time::modified')
-                if (limite and data < limite) or (al and data > al):
-                    continue
-                nome = semplice(info.get_display_name())
-                if not (all(p in nome for p in parole)
-                        or (contenuto and info.get_file_type() == Gio.FileType.REGULAR
-                            and _contiene(file, parole))):
-                    continue
-                info.set_attribute_object('standard::file', file)
-                gruppo.append(info)
-        except GLib.Error as errore:
-            if errore.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED):
-                return
-        if gruppo:
+    coda = deque(r.get_path() if r.is_native() else r for r in radici)
+    quanti, gruppo, ultimo = 0, [], time.monotonic()
+    # Le altre radici si cercano per conto loro: «tutto il computer» non ripassa dalla cartella personale.
+    salta = SALTA.union(coda)
+    while coda and quanti < massimo and not annulla.is_cancelled():
+        for nome, e_cartella, posto in _dentro(coda.popleft(), nascosti, annulla):
+            if sotto and e_cartella and posto not in salta:
+                coda.append(posto)
+            nome = semplice(nome)
+            col_nome = all(p in nome for p in parole)
+            if not (col_nome or contenuto):
+                continue
+            try:
+                info = info_di(Gio.File.new_for_path(posto) if isinstance(posto, str) else posto, annulla, LINK)
+            except GLib.Error:
+                continue  # Sparito intanto.
+            mime = info.get_content_type() or ''
+            if tipo and not (GRUPPI[tipo](mime) if tipo in GRUPPI
+                             else any(Gio.content_type_is_a(mime, t) for t in tipo)):
+                continue
+            data = info.get_attribute_uint64('time::modified')
+            if (limite and data < limite) or (al and data > al) or not (col_nome or _contiene(info, parole)):
+                continue
+            gruppo.append(info)
+        if gruppo and (not coda or time.monotonic() - ultimo > .1):
             quanti += len(gruppo)
             trovati(gruppo)
+            gruppo, ultimo = [], time.monotonic()
+    if gruppo and not annulla.is_cancelled():
+        trovati(gruppo)

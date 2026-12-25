@@ -5,7 +5,7 @@ import socket
 import time
 from pathlib import Path
 
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gio, GLib, Gtk
 
 from comune import Levetta, campo, in_fondo, scatola, svuota, tasto, testo
 

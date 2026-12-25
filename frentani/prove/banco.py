@@ -49,7 +49,7 @@ def esegui(app, passi, cartella, funzione='prova', aspetto='chiaro', monitor='19
     # GNOME Shell com'è nel sistema, senza schermo: serve solo a tenere aperte le finestre.
     dentro = f"""env -u WAYLAND_DISPLAY gnome-shell --headless --no-x11 --mode=user --wayland-display=banco \
         --virtual-monitor {monitor} > "$XDG_RUNTIME_DIR/shell.txt" 2>&1 & shell=$!
-for i in $(seq 100); do [ -S "$XDG_RUNTIME_DIR/banco" ] && break; sleep .1; done; sleep 1
+for i in $(seq 200); do [ -S "$XDG_RUNTIME_DIR/banco" ] && break; sleep .05; done
 timeout -k 3 {secondi} "$@"; esito=$?; kill $shell; wait $shell; exit $esito"""
     with profilo.turno():
         fatto = subprocess.run(['dbus-run-session', '--', 'bash', '-c', dentro, 'banco', sys.executable, '-X', 'faulthandler',
@@ -163,7 +163,14 @@ def _dentro():
             else:
                 GLib.timeout_add(int((attesa or .15) * 1000), passo)
             return False
-        GLib.timeout_add(700, passo)
+        limite = time.monotonic() + .7  # Un servizio non apre finestre: si parte lo stesso.
+
+        def aperta():
+            if any(w.get_mapped() for w in self.get_windows()) or time.monotonic() > limite:
+                GLib.timeout_add(100, passo)
+                return False
+            return True
+        GLib.timeout_add(30, aperta)
 
     def nascita(self, *cose, **altre):
         nasci(self, *cose, **altre)

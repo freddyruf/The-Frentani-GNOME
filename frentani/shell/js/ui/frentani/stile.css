@@ -127,12 +127,10 @@
 .frentani-nome { font-weight: bold; font-size: 10.5pt; }
 .frentani-stato-testo { font-size: 9pt; color: #c9c4b8; }
 .frentani-data { font-size: 9.75pt; color: #c9c4b8; }
-.frentani-power { font-weight: bold; font-size: 9.75pt; letter-spacing: 1px; }
-.frentani-scorciatoia, .frentani-sfondo-riga, .frentani-piccolo {
+.frentani-scorciatoia, .frentani-piccolo {
     background-color: rgba(0, 0, 0, 0.45); border-radius: 8px;
     font-weight: 500; font-size: 9pt;
 }
-.frentani-sfondo-riga { padding: 0 13px; }
 .frentani-azione {
     background-color: rgba(0, 0, 0, 0.55); border-radius: 13px;
     font-weight: 500; font-size: 9.75pt;
@@ -160,9 +158,6 @@
 .frentani-azione.frentani-tasto-riga { font-size: 9pt; background-color: #2c2c29; }
 .frentani-azione.frentani-principale { background-color: #efeadc; color: #1d1d1b; }
 .frentani-azione.frentani-principale:hover { background-color: #ffffff; }
-.frentani-profilo { border-radius: 8px; color: #efeadc; }
-.frentani-profilo:checked { background-color: #efeadc; color: #1d1d1b; }
-.frentani-profilo:checked .frentani-stato-testo { color: #1d1d1b; }
 .frentani-cursore {
     -barlevel-height: 5px; -barlevel-background-color: rgba(239, 234, 220, 0.22);
     -barlevel-active-background-color: #efeadc; -barlevel-border-width: 0;
@@ -170,10 +165,13 @@
     -slider-handle-border-width: 0; color: #efeadc; height: 34px; padding: 0 10px;
 }
 .frentani-scheda:focus, .frentani-azione:focus, .frentani-voce:focus,
-.frentani-scorciatoia:focus, .frentani-profilo:focus, .frentani-accensione:focus {
+.frentani-scorciatoia:focus, .frentani-accensione:focus, .frentani-tondo:focus {
     box-shadow: inset 0 0 0 2px #9db7c9;
 }
-.frentani-scheda { border-radius: 13px; }
+.frentani-scheda { border-radius: 8px; }
+.frentani-scheda .frentani-stato-testo { font-size: 8.25pt; }
+.frentani-tondo { border-radius: 8px; width: 36px; height: 36px; color: #efeadc; background-color: rgba(0, 0, 0, 0.45); }
+.frentani-tondo:hover { background-color: rgba(0, 0, 0, 0.7); }
 .frentani-voce:hover, .frentani-azione:hover, .frentani-scorciatoia:hover {
     background-color: rgba(0, 0, 0, 0.7);
 }

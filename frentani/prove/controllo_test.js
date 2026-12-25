@@ -1,5 +1,5 @@
 // Calcoli del centro di controllo e delle conferme.
-import {comandoImporta, luceNotturna, ordinaReti, passwordValida, sottotitoloRete, testoConferma, dopoLaLuminosita}
+import {comandoImporta, luceNotturna, ordinaReti, passwordValida, sottotitoloRete, testoConferma}
     from '../shell/js/ui/frentani/controllo-logica.js';
 
 function uguale(vero, atteso) {
@@ -42,4 +42,3 @@ uguale(comandoImporta('/x/altro.conf', 'remote b')[4], 'openvpn');
 uguale(comandoImporta('/x/foto.png', 'zzz'), null);
 
 // Senza il cursore della luminosità serve comunque posto per la scritta POWER sotto le schede.
-uguale([dopoLaLuminosita(538, 600), dopoLaLuminosita(382, 382)], [600, 412]);

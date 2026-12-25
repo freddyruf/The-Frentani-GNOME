@@ -111,6 +111,13 @@ def lascia(elenchi):
     GLib.timeout_add_seconds(10, lambda: trattenuti.remove(elenchi))
 
 
+def fabbrica(monta, lega):
+    fatta = Gtk.SignalListItemFactory()
+    fatta.connect('setup', monta)
+    fatta.connect('bind', lega)
+    return fatta
+
+
 class Icona(Gtk.Overlay):
     """L'icona del tema oppure la miniatura, alla grandezza data."""
 
@@ -233,10 +240,7 @@ class Scheda(Gtk.Box):
     # ---- modello ----
 
     def apri(self):
-        if self.annulla_ricerca:
-            self.annulla_ricerca.cancel()
-            self.annulla_ricerca = None
-        self._sciogli()
+        self.sciogli()
         self._testata()
         luogo = self.luogo
         if isinstance(luogo, Gio.File) and not self.staccata:
@@ -254,12 +258,17 @@ class Scheda(Gtk.Box):
         self._stato()
         self.emit('cambiata')
 
-    def _sciogli(self):
+    def sciogli(self):
+        if self.annulla_ricerca:
+            self.annulla_ricerca.cancel()
+            self.annulla_ricerca = None
         if self.attesa:
             GLib.source_remove(self.attesa)
             self.attesa = 0
         lascia([self.sorgente, *self.rami, *(c['sorgente'] for c in self.colonne)])
         self.colonne, self.rami = [], []
+        svuota(self.posto)
+        self.lista = None
 
     def _riempi(self, luogo):
         aggiungi = lambda elenco: self.sorgente.splice(self.sorgente.get_n_items(), 0, elenco)
@@ -302,16 +311,12 @@ class Scheda(Gtk.Box):
         radici = [CASA, Gio.File.new_for_path('/')] if ovunque else [radice]
         annulla = self.annulla_ricerca = Gio.Cancellable()
         sorgente = self.sorgente
-        visti = set()
 
         def arrivati(gruppo):
             def metti():
-                if annulla.is_cancelled():
-                    return
-                nuovi = [i for i in gruppo if m.file_di(i).get_uri() not in visti]
-                visti.update(m.file_di(i).get_uri() for i in nuovi)
-                sorgente.splice(sorgente.get_n_items(), 0, nuovi)
-            GLib.idle_add(lambda: metti() and None)
+                if not annulla.is_cancelled():
+                    sorgente.splice(sorgente.get_n_items(), 0, gruppo)
+            GLib.idle_add(metti)
 
         def gira():
             m.cerca(radici, scritta, arrivati, annulla,
@@ -355,9 +360,9 @@ class Scheda(Gtk.Box):
         return tutto
 
     def _ordinato(self, sorgente):
-        def visibile(info):
-            return self.finestra.nascosti() or not (info.get_is_hidden() or info.get_is_backup())
-        filtrato = Gtk.FilterListModel.new(sorgente, Gtk.CustomFilter.new(visibile))
+        # Le preferenze si leggono una volta per vista, qui e sotto: se cambiano la vista si rifà.
+        filtrato = sorgente if self.finestra.nascosti() else Gtk.FilterListModel.new(
+            sorgente, Gtk.CustomFilter.new(lambda info: not (info.get_is_hidden() or info.get_is_backup())))
         if not isinstance(self.luogo, Gio.File) and self.luogo[0] in ('recenti', 'applicazioni'):
             return filtrato
         return Gtk.SortListModel.new(filtrato, self._ordine())
@@ -376,9 +381,6 @@ class Scheda(Gtk.Box):
             else Gtk.MultiSelection.new(ordinato)
         scelta.connect('selection-changed', lambda *_: self.emit('scelta'))
         return scelta
-
-    def _ricarica_se_uguale(self):
-        self.apri()
 
     @staticmethod
     def info_di(elemento):
@@ -594,15 +596,14 @@ class Scheda(Gtk.Box):
             self.scegli(presi)
 
     def _costruisci(self):
-        svuota(self.posto)
-        self.lista = None
         getattr(self, f'_vista_{self.vista}')()
 
     def _scorre(self, figlio, **altro):
         return Gtk.ScrolledWindow(child=figlio, hexpand=True, vexpand=True, **altro)
 
     def _cella(self, voce, widget, porta=True):
-        """Tasto destro, trascinamento e rilascio: uguali in tutte le viste."""
+        """Tasto destro, trascinamento e rilascio: uguali in tutte le viste.
+        I gesti chiedono la cella a GTK: nominando `widget` si terrebbero in vita a vicenda, e la memoria crescerebbe."""
         def info():
             return self.info_di(voce.get_item()) if voce.get_item() else None
 
@@ -610,7 +611,7 @@ class Scheda(Gtk.Box):
             gesto.set_state(Gtk.EventSequenceState.CLAIMED)
             if not self._e_scelto(info()):
                 self._solo(voce.get_position(), info())
-            dove = widget.compute_point(self.finestra, _punto(x, y))[1]
+            dove = gesto.get_widget().compute_point(self.finestra, _punto(x, y))[1]
             self.finestra.menu_file(self.scelti(), dove.x, dove.y)
         clic = Gtk.GestureClick(button=3)
         clic.connect('pressed', destro)
@@ -630,19 +631,20 @@ class Scheda(Gtk.Box):
             return self.finestra.contenuto([m.file_di(i) for i in self.scelti()])
 
         def inizia(sorgente, _tratto):
-            sorgente.set_icon(Gtk.WidgetPaintable.new(widget), 8, 8)
+            sorgente.set_icon(Gtk.WidgetPaintable.new(sorgente.get_widget()), 8, 8)
         prendi.connect('prepare', prepara)
         prendi.connect('drag-begin', inizia)
         widget.add_controller(prendi)
         # Sopra un file si trascina il file: la selezione a rettangolo di GTK si prenderebbe il gesto.
         sopra = Gtk.EventControllerMotion()
 
-        def rettangolo(si):
-            vista = widget.get_ancestor(Gtk.GridView) or widget.get_ancestor(Gtk.ColumnView)
+        def rettangolo(controllo, si):
+            cella = controllo.get_widget()
+            vista = cella.get_ancestor(Gtk.GridView) or cella.get_ancestor(Gtk.ColumnView)
             if vista:
                 vista.set_enable_rubberband(si)
-        sopra.connect('enter', lambda *_: rettangolo(False))
-        sopra.connect('leave', lambda *_: rettangolo(True))
+        sopra.connect('enter', lambda controllo, *_: rettangolo(controllo, False))
+        sopra.connect('leave', lambda controllo: rettangolo(controllo, True))
         widget.add_controller(sopra)
         if porta:
             widget.add_controller(self._accetta(
@@ -680,6 +682,8 @@ class Scheda(Gtk.Box):
     def _vista_icone(self):
         lato = GRANDEZZE[self.regole['grandezza']]
         larga = max(110, lato + 66)
+        quali = self.regole['didascalie'][:1 + self.regole['grandezza'] // 2]
+        anteprime = self.finestra.anteprime()
 
         def monta(_f, voce):
             icona = Icona(lato)
@@ -697,19 +701,17 @@ class Scheda(Gtk.Box):
         def lega(_f, voce):
             info = self.info_di(voce.get_item())
             icona, nome, sotto, punti = voce.get_child().pezzi
-            icona.mostra(info, self.finestra.anteprime())
+            icona.mostra(info, anteprime)
             icona.set_opacity(.5 if self.finestra.tagliato(m.file_di(info)) else 1)
             nome.set_text(info.get_display_name())
             nome.set_tooltip_text(info.get_display_name())
             voce.set_accessible_label(info.get_display_name())
-            quali = self.regole['didascalie'][:1 + self.regole['grandezza'] // 2]
             sotto.set_visible(bool(quali))
             self._scrivi(voce, sotto, info, quali)
             self._punti(info, punti)
-        fabbrica = Gtk.SignalListItemFactory()
-        fabbrica.connect('setup', monta)
-        fabbrica.connect('bind', lega)
-        self.lista = Gtk.GridView(model=self.scelta, factory=fabbrica, max_columns=40, enable_rubberband=True,
+        # GTK prepara subito 30 righe per max_columns: solo le colonne che stanno sullo schermo, o la cartella si apre piano.
+        schermo = max(s.get_geometry().width for s in self.get_display().get_monitors())
+        self.lista = Gtk.GridView(model=self.scelta, factory=fabbrica(monta, lega), max_columns=schermo // larga, enable_rubberband=True,
                                   single_click_activate=self.finestra.clic_singolo())
         self.lista.add_css_class('icone')
         self.lista.connect('activate', self._apri_posto)
@@ -747,8 +749,9 @@ class Scheda(Gtk.Box):
 
     def _punti(self, info, dove):
         self.finestra.etichette.adotta(info)
-        colori = dict(self.regole['etichette'])
-        presi = [colori[n] for n in self.finestra.etichette.di(m.file_di(info)) if n in colori]
+        nomi = self.finestra.etichette.di(m.file_di(info))
+        colori = dict(self.regole['etichette']) if nomi else {}
+        presi = [colori[n] for n in nomi if n in colori]
         dove.set_markup(' '.join(f'<span color="{GLib.markup_escape_text(c)}">●</span>' for c in presi))
         dove.set_visible(bool(presi))
 
@@ -781,10 +784,7 @@ class Scheda(Gtk.Box):
             self._punti(info, punti)
 
         def colonna(titolo, larga, monta, lega, chiave):
-            fabbrica = Gtk.SignalListItemFactory()
-            fabbrica.connect('setup', monta)
-            fabbrica.connect('bind', lega)
-            c = Gtk.ColumnViewColumn(title=titolo, factory=fabbrica, resizable=True, id=chiave)
+            c = Gtk.ColumnViewColumn(title=titolo, factory=fabbrica(monta, lega), resizable=True, id=chiave)
             if larga:
                 c.set_fixed_width(larga)
             else:
@@ -836,6 +836,8 @@ class Scheda(Gtk.Box):
         self.posto.append(self._scorre(lista))
 
     def _vista_risultati(self):
+        anteprime = self.finestra.anteprime()
+
         def monta(_f, voce):
             icona, nome, dove = Icona(34), testo('', 'nome'), testo('', 'didascalia')
             cella = scatola(False, 13, icona, scatola(True, 1, nome, dove, valign=Gtk.Align.CENTER))
@@ -847,7 +849,7 @@ class Scheda(Gtk.Box):
         def lega(_f, voce):
             info = voce.get_item()
             icona, nome, dove = voce.get_child().pezzi
-            icona.mostra(info, self.finestra.anteprime())
+            icona.mostra(info, anteprime)
             nome.set_text(info.get_display_name())
             sopra = m.file_di(info).get_parent()
             pezzi = [self.finestra.nome_luogo(f) for f in m.catena(sopra, CASA)] if sopra else []
@@ -855,10 +857,7 @@ class Scheda(Gtk.Box):
         self._lista_semplice(monta, lega, 'risultati')
 
     def _lista_semplice(self, monta, lega, classe, orizzontale=False):
-        fabbrica = Gtk.SignalListItemFactory()
-        fabbrica.connect('setup', monta)
-        fabbrica.connect('bind', lega)
-        self.lista = Gtk.ListView(model=self.scelta, factory=fabbrica,
+        self.lista = Gtk.ListView(model=self.scelta, factory=fabbrica(monta, lega),
                                   single_click_activate=self.finestra.clic_singolo() and not orizzontale,
                                   orientation=Gtk.Orientation.HORIZONTAL if orizzontale else Gtk.Orientation.VERTICAL)
         self.lista.add_css_class(classe)
@@ -904,10 +903,7 @@ class Scheda(Gtk.Box):
             nome.set_text(info.get_display_name())
             nome.set_tooltip_text(info.get_display_name())
             freccia.set_visible(info.get_file_type() == m.CARTELLA)
-        fabbrica = Gtk.SignalListItemFactory()
-        fabbrica.connect('setup', monta)
-        fabbrica.connect('bind', lega)
-        lista = Gtk.ListView(model=scelta, factory=fabbrica)
+        lista = Gtk.ListView(model=scelta, factory=fabbrica(monta, lega))
         lista.connect('activate', lambda _l, posto: self.finestra.apri([scelta.get_item(posto)])
                       if scelta.get_item(posto).get_file_type() != m.CARTELLA else None)
         scorre = Gtk.ScrolledWindow(child=lista, width_request=178, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)

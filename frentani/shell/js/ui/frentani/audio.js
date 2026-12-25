@@ -92,25 +92,25 @@ class CentroAudio {
         this._viste = new Map();
 
         this.actor = new St.Widget({
-            name: 'frentani-sottomenu', reactive: true, width: 557, height: 875});
-        metti(this.actor, fondoMetallo(), 0, 0, 557, 875);
+            name: 'frentani-sottomenu', reactive: true, width: 400, height: 640});
+        metti(this.actor, fondoMetallo(), 0, 0, 400, 640);
         const indietro = pulsante('frentani-indietro-audio', '‹', azioni.indietro);
         indietro.name = 'frentani-indietro';
         indietro.accessible_name = _('Indietro');
-        metti(this.actor, indietro, 21, 19, 34, 34);
-        metti(this.actor, testo('frentani-titolo', _('Audio')), 68, 14, 200, 46);
+        metti(this.actor, indietro, 12, 12, 32, 32);
+        metti(this.actor, testo('frentani-titolo-piccolo', _('Audio')), 54, 12, 200, 32);
         this._linguette = SCHEDE.map(([id, nome], i) => {
             const linguetta = pulsante('frentani-linguetta', nome, () => this._scegli(id));
             linguetta.name = `frentani-linguetta-${id}`;
-            metti(this.actor, linguetta, 21 + i * 175, 72, 165, 34);
+            metti(this.actor, linguetta, 12 + i * 128, 52, 120, 30);
             return [id, linguetta];
         });
-        this._corpo = new St.Widget({width: 557, height: 875});
+        this._corpo = new St.Widget({width: 400, height: 640});
         this.actor.add_child(this._corpo);
         metti(this.actor, pulsante('frentani-largo', _('Impostazioni audio'), () => {
             azioni.chiudi();
             apriImpostazioniAudio();
-        }), 21, 820, 515, 38);
+        }), 12, 596, 376, 34);
 
         for (const segnale of ['state-changed', 'default-sink-changed', 'default-source-changed',
             'stream-added', 'stream-removed', 'output-added', 'output-removed',
@@ -229,9 +229,9 @@ class CentroAudio {
     }
 
     _cavi() {
-        [['uscita', 118], ['ingresso', 464]].forEach(([lato, y]) => {
+        [['uscita', 92], ['ingresso', 342]].forEach(([lato, y]) => {
             metti(this._corpo, testo('frentani-stampato', lato.toLocaleUpperCase()),
-                21, y, 200, 17);
+                12, y, 200, 17);
             const flusso = lato === 'uscita' ? this._control.get_default_sink()
                 : this._control.get_default_source();
             if (flusso)
@@ -268,7 +268,7 @@ class CentroAudio {
                     this._muta(flusso, true);
                     this._rifai();
                 },
-            }), 21, y + 20);
+            }), 12, y + 18);
         });
     }
 
@@ -284,7 +284,7 @@ class CentroAudio {
     _uscita() {
         const flusso = this._control.get_default_sink();
         this._manopolaUscita(flusso);
-        metti(this._corpo, new St.Widget({style_class: 'frentani-riga-divide'}), 21, 480, 515, 1);
+        metti(this._corpo, new St.Widget({style_class: 'frentani-riga-divide'}), 12, 342, 376, 1);
         this._mixer();
         this._bilanciamento(flusso);
     }
@@ -292,49 +292,49 @@ class CentroAudio {
     _manopolaUscita(flusso) {
         const amplificato = this._amplificato;
         const attuale = () => flusso ? flusso.volume / this._massimo : 0;
-        const scala = metti(this._corpo, foto('scala-volume.png', 290, 311), 133, 122);
+        const scala = metti(this._corpo, foto('scala-volume.png', 200, 214), 100, 90);
         if (amplificato) {
             // L'arco oltre il 100% si colora di rosso.
-            const arco = new St.DrawingArea({width: 290, height: 290});
+            const arco = new St.DrawingArea({width: 200, height: 200});
             arco.connect('repaint', () => {
                 const cr = arco.get_context();
                 const rad = gradi => (gradi - 90) * Math.PI / 180;
-                cr.arc(145, 145, 130, rad(angoloManopola(0.8)), rad(135));
+                cr.arc(100, 100, 90, rad(angoloManopola(0.8)), rad(135));
                 cr.setSourceRGBA(192 / 255, 53 / 255, 43 / 255, 1);
-                cr.setLineWidth(4);
+                cr.setLineWidth(3);
                 cr.setLineCap(Cairo.LineCap.BUTT);
                 cr.stroke();
                 cr.$dispose();
             });
-            metti(this._corpo, arco, 135, 163);
+            metti(this._corpo, arco, 101, 118);
         }
         const percento = centrato('frentani-percento');
         const giro = manopola({
-            nome: _('Volume'), classe: 'frentani-volume', lato: 240,
+            nome: _('Volume'), classe: 'frentani-volume', lato: 166,
             angolo: () => angoloManopola(corsa(attuale(), amplificato)),
             valore: () => corsa(attuale(), amplificato),
             cambia: p => this._volume(flusso, valoreDaCorsa(p, amplificato)),
         });
         giro.reactive = giro.can_focus = !!flusso;
-        metti(this._corpo, giro, 159, 188, 240, 240);
+        metti(this._corpo, giro, 118, 135, 166, 166);
         if (flusso) {
-            suScala(scala, [146, 186], p => {
+            suScala(scala, [101, 128], p => {
                 this._volume(flusso, valoreDaCorsa(p, amplificato));
                 giro.aggiorna();
             });
         }
-        metti(this._corpo, percento, 219, 442, 120, 27);
+        metti(this._corpo, percento, 141, 306, 120, 27);
 
-        const tasto = new St.Widget({width: 76, height: 126});
-        metti(tasto, foto('tasto-muto.png', 56, 77), 10, 0);
-        const spia = metti(tasto, new St.Widget({style_class: 'frentani-spia'}), 17, 90, 42, 6);
-        metti(tasto, centrato('frentani-stampato-chiaro', 'MUTO'), 0, 106, 76, 14);
+        const tasto = new St.Widget({width: 54, height: 90});
+        metti(tasto, foto('tasto-muto.png', 40, 55), 7, 0);
+        const spia = metti(tasto, new St.Widget({style_class: 'frentani-spia'}), 12, 64, 30, 5);
+        metti(tasto, centrato('frentani-stampato-chiaro', 'MUTO'), 0, 75, 54, 14);
         const muto = new St.Button({
             name: 'frentani-muto', child: tasto, can_focus: true, accessible_name: _('Muto'),
             style_class: 'frentani-muto', reactive: !!flusso});
         muto.accessible_role = Atk.Role.TOGGLE_BUTTON;
         muto.connect('clicked', () => this._muta(flusso, !flusso.is_muted));
-        metti(this._corpo, muto, 455, 318, 76, 126);
+        metti(this._corpo, muto, 328, 232, 54, 90);
 
         const aggiorna = () => {
             const spento = !!flusso?.is_muted;
@@ -353,67 +353,67 @@ class CentroAudio {
         const disponibile = mixerDisponibile();
         const preset = disponibile ? stato.preset : 'neutro';
         const nomi = Object.keys(PRESET);
-        metti(this._corpo, testo('frentani-stampato', _('MIXER')), 21, 494, 100, 17);
-        metti(this._corpo, foto('scala-mixer.png', 255, 251), 111, 528);
+        metti(this._corpo, testo('frentani-stampato', _('MIXER')), 12, 352, 100, 17);
+        metti(this._corpo, foto('scala-mixer.png', 176, 173), 77, 366);
         const passo = v => {
             const scelto = nomi[Math.round(v * 2)];
             if (scelto !== stato.preset)
                 scegliPreset(scelto);
         };
         const giro = manopola({
-            nome: formato(_('Mixer: {}'), PRESET[preset].nome.toLowerCase()), classe: 'frentani-mixer', lato: 240, passo: 0.5, scala: false,
+            nome: formato(_('Mixer: {}'), PRESET[preset].nome.toLowerCase()), classe: 'frentani-mixer', lato: 166, passo: 0.5, scala: false,
             angolo: () => ROTAZIONI[preset],
             valore: () => nomi.indexOf(preset) / 2,
             cambia: passo,
         });
         giro.reactive = giro.can_focus = disponibile;
-        metti(this._corpo, giro, 121, 530, 240, 240);
+        metti(this._corpo, giro, 84, 367, 166, 166);
         nomi.forEach((id, i) => {
-            const y = [580, 662, 745][i];
+            const y = [402, 458, 516][i];
             const scegli = new St.Button({
                 name: `frentani-preset-${id}`, style_class: 'frentani-scegli',
                 can_focus: true, reactive: disponibile, accessible_name: PRESET[id].nome});
             scegli.connect('clicked', () => scegliPreset(id));
-            metti(this._corpo, scegli, 21, y - 8, 90, 42);
+            metti(this._corpo, scegli, 8, y - 6, 70, 34);
             metti(this._corpo, centrato('frentani-stampato-chiaro', PRESET[id].nome),
-                21, y, 76, 14);
+                8, y, 70, 14);
             metti(this._corpo, new St.Widget({
                 style_class: `frentani-spia ${id === preset ? 'accesa' : ''}`}),
-            30, y + 17, 58, 6);
+            21, y + 16, 44, 5);
         });
         // Le colonne mostrano il preset: non si trascinano.
         ['60', '150', '400', '1K', '4K', '12K'].forEach((banda, colonna) => {
-            const x = 405 + colonna * 22;
+            const x = 260 + colonna * 22;
             for (let i = 0; i < 10; i++) {
                 const acceso = i < PRESET[preset].segmenti[colonna];
                 metti(this._corpo, new St.Widget({
                     style_class: `frentani-segmento ${acceso ? 'acceso' : ''}`}),
-                x, 654 - i * 14, 14, 8);
+                x, 474 - i * 10, 12, 6);
             }
-            metti(this._corpo, centrato('frentani-banda', banda), x - 4, 672, 22, 10);
+            metti(this._corpo, centrato('frentani-banda', banda), x - 5, 488, 22, 10);
         });
         const descrizione = centrato('frentani-collegamento frentani-tenue',
             disponibile ? PRESET[preset].testo : _('Mixer non disponibile'));
         descrizione.name = 'frentani-mixer-testo';
-        metti(this._corpo, descrizione, 375, 692, 182, 17);
+        metti(this._corpo, descrizione, 238, 508, 156, 17);
     }
 
     _bilanciamento(flusso) {
         const mappa = flusso?.get_channel_map();
         const stereo = !!mappa?.can_balance();
         let valore = 0, toccato = false, manda = 0, daMandare = null;
-        metti(this._corpo, testo('frentani-chiaro', _('Bilanciamento')), 21, 781, 110, 17);
-        metti(this._corpo, testo('frentani-tenue', _('SX')), 144, 781, 24, 17);
-        metti(this._corpo, testo('frentani-tenue', _('DX')), 521, 781, 24, 17);
+        metti(this._corpo, testo('frentani-chiaro', _('Bilanciamento')), 12, 558, 96, 17);
+        metti(this._corpo, testo('frentani-tenue', _('SX')), 112, 558, 20, 17);
+        metti(this._corpo, testo('frentani-tenue', _('DX')), 372, 558, 20, 17);
         const pista = new St.Widget({
-            name: 'frentani-bilanciamento', width: 361, height: 21, reactive: stereo,
+            name: 'frentani-bilanciamento', width: 231, height: 21, reactive: stereo,
             can_focus: stereo, accessible_name: _('Bilanciamento'),
             accessible_role: Atk.Role.SLIDER, opacity: stereo ? 255 : 100});
-        metti(pista, new St.Widget({style_class: 'frentani-pista'}), 10, 8, 340, 4);
-        metti(pista, new St.Widget({style_class: 'frentani-centro'}), 179, 2, 2, 16);
+        metti(pista, new St.Widget({style_class: 'frentani-pista'}), 10, 8, 210, 4);
+        metti(pista, new St.Widget({style_class: 'frentani-centro'}), 114, 2, 2, 16);
         const pallino = metti(pista, new St.Widget({style_class: 'frentani-pallino'}),
             0, 0, 21, 21);
-        const sposta = () => pallino.set_position(Math.round(170 + valore * 170), 0);
+        const sposta = () => pallino.set_position(Math.round(105 + valore * 105), 0);
         const porta = nuovo => {
             toccato = true;
             valore = Math.min(1, Math.max(-1, nuovo));
@@ -446,9 +446,9 @@ class CentroAudio {
             if (ora - premuto < 400) {
                 porta(0);
             } else {
-                const da = (x - sinistra - 180) / 170;
+                const da = (x - sinistra - 115) / 105;
                 porta(da);
-                trascina(pista, evento, dx => porta(da + dx / 170));
+                trascina(pista, evento, dx => porta(da + dx / 105));
             }
             premuto = ora;
             return Clutter.EVENT_STOP;
@@ -463,7 +463,7 @@ class CentroAudio {
             });
         }
         sposta();
-        metti(this._corpo, pista, 160, 779);
+        metti(this._corpo, pista, 136, 556);
         if (!stereo)
             return;
         pista.connect('destroy', () => (toccato = true));
@@ -512,7 +512,7 @@ class CentroAudio {
 
     _schedaApp({nome, flussi, sistema, finita}) {
         const scheda = new St.Widget({
-            name: 'frentani-app', style_class: 'frentani-app', width: 230, height: 238,
+            name: 'frentani-app', style_class: 'frentani-app', width: 184, height: 186,
             accessible_name: nome});
         if (!sistema) {
             const vista = this._viste.get(nome) ?? {};
@@ -522,29 +522,29 @@ class CentroAudio {
             }
             this._viste.set(nome, Object.assign(vista, {gruppo: {nome, flussi}, scheda}));
         }
-        const scala = metti(scheda, foto('scala-volume.png', 159, 171), 35, 10);
+        const scala = metti(scheda, foto('scala-volume.png', 127, 137), 28, 6);
         const attuale = () => flussi[0].volume / this._massimo;
         const percento = centrato('frentani-percento-piccolo');
         const giro = manopola({
-            nome: formato(_('Volume di {}'), nome), classe: 'frentani-volume-app', lato: 132,
+            nome: formato(_('Volume di {}'), nome), classe: 'frentani-volume-app', lato: 106,
             angolo: () => angoloManopola(attuale()),
             valore: attuale,
             cambia: v => flussi.forEach(f => this._volume(f, v)),
         });
-        metti(scheda, giro, 50, 47, 132, 132);
+        metti(scheda, giro, 39, 36, 106, 106);
         giro.reactive = giro.can_focus = !finita;
         if (finita)
             scheda.opacity = 115;
         else
-            suScala(scala, [81, 103], v => flussi.forEach(f => this._volume(f, v)));
-        metti(scheda, percento, 82, 186, 66, 14);
+            suScala(scala, [65, 82], v => flussi.forEach(f => this._volume(f, v)));
+        metti(scheda, percento, 59, 143, 66, 14);
 
         const etichetta = testo('frentani-app-nome', nome);
         if (sistema) {
             etichetta.add_style_class_name('frentani-centrato');
-            metti(scheda, etichetta, 0, 206, 230, 16);
+            metti(scheda, etichetta, 0, 162, 184, 16);
         } else {
-            const icona = new St.Icon({icon_size: 26, gicon: this._icona(nome, flussi[0])});
+            const icona = new St.Icon({icon_size: 22, gicon: this._icona(nome, flussi[0])});
             const muto = new St.Button({
                 child: icona, can_focus: !finita, reactive: !finita,
                 accessible_name: formato(_('Muto {}'), nome)});
@@ -552,8 +552,8 @@ class CentroAudio {
                 const spegni = !flussi[0].is_muted;
                 flussi.forEach(f => this._muta(f, spegni));
             });
-            metti(scheda, muto, 55, 200, 26, 26);
-            metti(scheda, etichetta, 89, 206, 130, 16);
+            metti(scheda, muto, 30, 159, 22, 22);
+            metti(scheda, etichetta, 60, 162, 112, 16);
         }
         const aggiorna = () => {
             const spento = flussi[0].is_muted;
@@ -579,22 +579,22 @@ class CentroAudio {
     _app() {
         const gruppi = this._gruppi();
         const righe = Math.max(1, Math.ceil(gruppi.length / 2));
-        const griglia = new St.Widget({width: 515, height: righe * 248 - 10});
+        const griglia = new St.Widget({width: 376, height: righe * 194 - 8});
         gruppi.forEach((g, i) => metti(griglia, this._schedaApp(g),
-            9 + (i % 2) * 267, Math.floor(i / 2) * 248));
+            (i % 2) * 192, Math.floor(i / 2) * 194));
         const contenuto = new St.BoxLayout();
         contenuto.add_child(griglia);
         metti(this._corpo, new St.ScrollView({
-            child: contenuto, hscrollbar_policy: St.PolicyType.NEVER}), 21, 124, 515, 486);
+            child: contenuto, hscrollbar_policy: St.PolicyType.NEVER}), 12, 92, 376, 330);
         if (!gruppi.some(g => !g.sistema)) {
             metti(this._corpo, centrato('frentani-collegamento', _('Nessuna app sta suonando')),
-                21, 420, 515, 17);
+                12, 300, 376, 17);
         }
 
-        this._riga(626, _('Permetti il volume oltre il 100%'), 'allow-volume-above-100-percent');
-        const dentro = new St.Widget({width: 515, height: 48});
-        metti(dentro, testo('frentani-chiaro', _('Suono di avviso')), 13, 16, 300, 17);
-        metti(dentro, testo('frentani-tenue', _('Scegli  ›')), 442, 16, 60, 17);
+        this._riga(434, _('Permetti il volume oltre il 100%'), 'allow-volume-above-100-percent');
+        const dentro = new St.Widget({width: 376, height: 44});
+        metti(dentro, testo('frentani-chiaro', _('Suono di avviso')), 13, 14, 270, 17);
+        metti(dentro, testo('frentani-tenue', _('Scegli  ›')), 303, 14, 60, 17);
         const avviso = new St.Button({
             name: 'frentani-avviso', style_class: 'frentani-riga-audio', child: dentro,
             can_focus: true, accessible_name: _('Suono di avviso')});
@@ -602,16 +602,16 @@ class CentroAudio {
             this._azioni.chiudi();
             apriImpostazioniAudio();
         });
-        metti(this._corpo, avviso, 21, 682, 515, 48);
-        this._riga(738, _('Suoni degli eventi'), 'event-sounds');
+        metti(this._corpo, avviso, 12, 483, 376, 44);
+        this._riga(532, _('Suoni degli eventi'), 'event-sounds');
     }
 
     _riga(y, nome, chiave) {
         const acceso = this._suono.get_boolean(chiave);
-        const dentro = new St.Widget({width: 515, height: 48});
-        metti(dentro, testo('frentani-chiaro', nome), 13, 16, 400, 17);
+        const dentro = new St.Widget({width: 376, height: 44});
+        metti(dentro, testo('frentani-chiaro', nome), 13, 14, 290, 17);
         const levetta = metti(dentro, new St.Widget({
-            style_class: `frentani-scorri ${acceso ? 'acceso' : ''}`}), 458, 12, 44, 24);
+            style_class: `frentani-scorri ${acceso ? 'acceso' : ''}`}), 320, 10, 44, 24);
         metti(levetta, new St.Widget({style_class: 'frentani-scorri-pallino'}),
             acceso ? 23 : 3, 3, 18, 18);
         const riga = new St.Button({
@@ -620,7 +620,7 @@ class CentroAudio {
         riga.accessible_role = Atk.Role.TOGGLE_BUTTON;
         riga.checked = acceso;
         riga.connect('clicked', () => this._suono.set_boolean(chiave, !acceso));
-        metti(this._corpo, riga, 21, y, 515, 48);
+        metti(this._corpo, riga, 12, y, 376, 44);
     }
 }
 

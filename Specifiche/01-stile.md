@@ -79,7 +79,8 @@ Non cambiano con lo stile scuro.
 |---|---|---|
 | `icona-barra` | `#ECEBE7` | orologio e icone della barra |
 | `pannello` | `#1D1D1B` | menu, centro notifiche, avvisi |
-| `pannello-metallo` | texture metallo nero opaco | centro di controllo, Centro audio, Giradischi, cambio finestra |
+| `pannello-grigio` | sfumatura `#38393C` → `#2D2E31` → `#27282A` | centro di controllo, Centro audio, sottomenu, finestrella del volume, cattura |
+| `pannello-metallo` | texture metallo nero opaco | Giradischi, cambio finestra, conferme, cartelle, ricerca |
 | `scheda` | `#000000` 55% | schede sul metallo |
 | `scheda-riga` | `#000000` 45% | righe dei sottomenu sul metallo |
 | `scheda-piena` | `#111110` | schede del Centro audio |
@@ -133,7 +134,7 @@ File originali nelle cartelle del progetto. Per l'uso esporta copie ridimensiona
 | texture arancione | `Texture/Texture scrivania arancione.jpg` | sfondo predefinito | riempi lo schermo mantenendo le proporzioni |
 | legno scuro bordo | `Texture/Texture legno scuro bordo scrivania 1.png` | barra superiore; barra strumenti di File | riempi, vena orizzontale |
 | legno scuro | `Texture/Texture legno scuro scrivania 2.png` | libreria, dettagli | riempi |
-| metallo nero opaco | `Texture/Texture metallo nero opaco.png` | centro di controllo, Centro audio, Giradischi, finestrella del volume, cambio finestra | riempi |
+| metallo nero opaco | `Texture/Texture metallo nero opaco.png` | Giradischi, cambio finestra, conferme, cartelle, ricerca | riempi |
 | metallo spazzolato | `Texture/Texture metallo nero spazzolato.png` | **non usare**: l'utente l'ha scartato perché a strisce | |
 
 La sfumatura è ammessa solo in: giunzione della barra, luce calda delle schede accese, alone delle spie accese, metallo del disco nel Giradischi.
@@ -149,7 +150,8 @@ In [risorse/](risorse/) ci sono i ritagli con fondo trasparente usati in Figma, 
 | `levetta-giu.png` | 516×634 | spento |
 | `accensione.png` | 413×556 | pulsante di spegnimento nel centro di controllo |
 | `accensione-originale.png` | 422×811 | stesso pulsante con più contorno; solo se serve un altro ritaglio |
-| `rotella.png` | 429×429 | manopola: l'indice stampato punta a sinistra quando la rotazione è 0 |
+| `rotella.png` | 429×429 | disco della manopola (357 al centro della tela), l'unico che gira: l'indice punta a sinistra quando la rotazione è 0 |
+| `rotella-anello.png` | 429×429 | cornice della manopola (419), ferma, disegnata sotto il disco |
 | `scala-volume.png` | 517×555 | cornice con tacche da 0 a 10 e scritta VOLUME |
 | `scala-mixer.png` | 455×448 | cornice con le tre tacche del mixer |
 | `jack.png` | 312×262 | presa audio |

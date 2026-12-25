@@ -6,6 +6,8 @@ L'organizzazione è quella del Finder di Apple, richiesta dall'utente: barra lat
 
 ## Finestra
 
+Chiusa l'ultima finestra, File resta pronto per 10 minuti e si riapre dal bus (`DBusActivatable=true`) senza far ripartire Python: 18 ms invece di 130.
+
 987×685, `finestra`, raggio 13. Barra 55 in legno scuro bordo, con giunzione: fessura `#170603` 3 px a y 53, filo di luce `#FFD1B3` 1 px a y 56.
 
 | Elemento | Posizione |
@@ -71,8 +73,8 @@ Spazio (`14:1151`), 377×542, sopra la finestra. Immagini, PDF, testo, audio, vi
 
 ## Cerca
 
-- Cerca nella cartella e nelle sottocartelle; "Questo computer" allarga (`14:1413`). Usa `Tinysparql`/LocalSearch se indicizzato, altrimenti scorre i file in un thread.
-- Risultati man mano, con percorso. Annulla con Esc e torna dov'eri.
+- Cerca nella cartella e nelle sottocartelle; "Questo computer" allarga (`14:1413`). Scorre le cartelle in un thread leggendo solo i nomi e apre soltanto i file trovati: 20.000 file in meno di un decimo di secondo. Parte 50 ms dopo l'ultimo tasto. LocalSearch non serve: trova solo parole intere e solo nelle cartelle indicizzate.
+- Risultati man mano, a gruppi ogni 0,1 s, con percorso. Annulla con Esc e torna dov'eri.
 - Filtri (`45:2116`): data, intervallo (`113:101485`), tipo (`113:101850`), contenuto. I filtri attivi sono etichette con ✕ sotto la barra.
 - Nessun risultato: `45:5110`, con "Cerca in tutto il computer".
 

@@ -39,6 +39,13 @@ def aggancia(main_js):
 
 # Valori fissi della Shell che il disegno cambia: (file, originale, nuovo).
 RITOCCHI = {
+    # Il dock di Ubuntu arriva dalle preferenze copiate e si disegna sopra il nostro:
+    # qui non parte, e le preferenze restano com'erano.
+    'ui/extensionSystem.js': [
+        ('return extensions.filter(item => !disabledExtensions.includes(item));',
+         'return extensions.filter(item => !disabledExtensions.includes(item) &&\n'
+         "            item !== 'ubuntu-dock@ubuntu.com');"),
+    ],
     # Blocco: niente sfocatura, un velo scuro sopra lo sfondo (82% → 90%).
     'ui/unlockDialog.js': [
         ('const BLUR_BRIGHTNESS = 0.65;', 'const BLUR_BRIGHTNESS = 1.0;'),
@@ -433,9 +440,13 @@ def immagini(cartella):
     riempi(texture / 'Texture metallo nero opaco.png', 557, 900, cartella / 'metallo.png')
     riempi(texture / 'Texture metallo nero opaco.png', 800, 960, cartella / 'metallo-grande.png')
     metallo_dialogo(cartella)
-    for nome in ('levetta-su', 'levetta-centrale', 'levetta-giu', 'accensione', 'rotella', 'jack',
-                 'scala-volume', 'scala-mixer', 'tasto-muto'):
-        shutil.copy(PROGETTO / f'Specifiche/risorse/{nome}.png', cartella / f'{nome}.png')
+    # Il lato maggiore, al triplo di come si vede: la Shell le decodifica alla prima apertura, e grandi la rallentano.
+    for nome, lato in {'levetta-su': 132, 'levetta-centrale': 132, 'levetta-giu': 132, 'accensione': 162, 'jack': 150,
+                       'tasto-muto': 165, 'rotella': 498, 'rotella-anello': 498, 'scala-volume': 642,
+                       'scala-mixer': 528}.items():
+        foto = Image.open(PROGETTO / f'Specifiche/risorse/{nome}.png')
+        foto.thumbnail((lato, lato), Image.Resampling.LANCZOS)
+        foto.save(cartella / f'{nome}.png')
 
 
 NOMI_EMOJI = '/usr/share/ibus/dicts/emoji-it.dict'
@@ -552,7 +563,8 @@ APP = {
                    str(PROGETTO / 'Icone/app/musica.svg'), '', 'AudioVideo;Audio;', ''),
     'gestore_file': ('org.frentani.File', N_('File'), N_('Apri e metti in ordine file e cartelle'), 'org.frentani.File', ' %U',
                      'GNOME;GTK;Utility;Core;FileManager;',
-                     'MimeType=inode/directory;\nKeywords=cartelle;disco;documenti;files;folder;\n'),
+                     # Dal bus: se File è già acceso si apre subito, senza far partire un altro Python.
+                     'DBusActivatable=true\nMimeType=inode/directory;\nKeywords=cartelle;disco;documenti;files;folder;\n'),
     'risorse': ('org.frentani.Risorse', N_('Risorse'), N_('Processore, memoria, dischi e app in funzione'), 'org.frentani.Risorse', '',
                 'GNOME;GTK;System;Monitor;', 'Keywords=cpu;ram;memoria;processi;monitor;\n'),
     'impostazioni': ('org.frentani.Impostazioni', N_('Impostazioni'), N_('Regola il computer e il desktop'), 'org.frentani.Impostazioni',

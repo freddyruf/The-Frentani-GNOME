@@ -5,7 +5,6 @@ import pwd
 import re
 import signal
 import time
-from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from testi import _

@@ -55,7 +55,7 @@ def _tasto(f, nome, stato=0):
 
 
 def prova(app, b):
-    from gi.repository import Gio, Gtk
+    from gi.repository import Gtk
     from libreria import avvio, dialoghi
     f, e = b.finestra, b.esito
     _ferma_la_rete(e)

@@ -332,7 +332,7 @@ export function prove({pausa, scatta, tutti, rettangolo, classe, puntatore}) {
         bt._client = clientBt;
         bt.visible = true;
 
-        // Tastiera illuminata a tre livelli, due schermi regolabili, fotocamera in uso.
+        // Tastiera illuminata a tre livelli, fotocamera in uso.
         const tastiera = primo(qs._backlight);
         tastiera._proxy = {Steps: 3, Brightness: 50};
         tastiera.visible = true;
@@ -434,7 +434,7 @@ export function prove({pausa, scatta, tutti, rettangolo, classe, puntatore}) {
         esito.tastieraAlta = tastiera._proxy.Brightness;
         premi(pagina(), '‹ Indietro');
         await pausa(400);
-        premi(qs.menu.box, '›');
+        tutti(qs.menu.box, a => a.name === 'frentani-schermi')[0].emit('clicked', Clutter.BUTTON_PRIMARY);
         await pausa(400);
         esito.schermi = testi(pagina());
         await scatta(`${cartella}/schermi.png`);
@@ -465,20 +465,6 @@ export function prove({pausa, scatta, tutti, rettangolo, classe, puntatore}) {
         premi(pagina(), '‹ Indietro');
         await pausa(400);
 
-        const sfondo = tutti(qs.menu.box, classe('frentani-sfondo-riga'))[0];
-        esito.sfondoRiga = sfondo?.accessible_name;
-        sfondo.emit('clicked', Clutter.BUTTON_PRIMARY);
-        await pausa(400);
-        esito.sfondo = {riquadro: rettangolo(pagina()), testi: testi(pagina())};
-        const chiudi = tutti(pagina(), a => a instanceof St.Button && a.accessible_name?.startsWith('Chiudi '))[0];
-        const nome = chiudi.accessible_name.slice(7);
-        await scatta(`${cartella}/in-background.png`);
-        chiudi.emit('clicked', Clutter.BUTTON_PRIMARY);
-        await pausa(500);
-        esito.chiusura = !!tasto(pagina(), `Chiusura… ${nome}`);
-        await pausa(5200);
-        esito.forza = !!tasto(pagina(), `Forza la chiusura ${nome}`);
-        await scatta(`${cartella}/forza-chiusura.png`);
         qs.menu.close();
         await pausa(400);
 

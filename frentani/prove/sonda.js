@@ -37,15 +37,52 @@ function pausa(ms) {
     return new Promise(risolvi => GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, ms, risolvi));
 }
 
-async function scatta(percorso) {
+async function scatta(percorso, conPuntatore = false) {
     const flusso = Gio.File.new_for_path(percorso)
         .replace(null, false, Gio.FileCreateFlags.NONE, null);
-    const foto = new Shell.Screenshot();
+    const foto = new Shell.Screenshot(), {width, height} = global.stage;
     if (Main.sessionMode.isLocked)
-        await foto.screenshot_area(0, 0, 1920, 1080, flusso);
+        await foto.screenshot_area(0, 0, width, height, flusso);
     else
-        await foto.screenshot(false, flusso);
+        await foto.screenshot(conPuntatore, flusso);
     flusso.close(null);
+}
+
+async function finche(vero, volte = 60) {
+    for (let i = 0; i < volte && !vero(); i++)
+        await pausa(100);
+    return vero();
+}
+
+const centro = actor => {
+    const [x, y, l, a] = rettangolo(actor);
+    return [x + l / 2, y + a / 2];
+};
+
+// La Shell ha finito di avviarsi; i due secondi sono per le icone della scrivania e i servizi.
+async function avviata() {
+    await finche(() => Main.layoutManager && !Main.layoutManager._startingUp, 200);
+    await pausa(2000);
+}
+
+// Fa le parti chieste a questa Shell e scrive gli esiti man mano: se una si ferma, le altre restano.
+async function giraProve(prove, mouse) {
+    fingiAppInBackground();
+    await avviata();
+    Object.assign(mouse, puntatore());
+    Main.overview.hide();
+    await pausa(500);
+    const cartella = GLib.getenv('FRENTANI_SONDA'), stato = {};
+    for (const nome of GLib.getenv('FRENTANI_PARTI').split(',')) {
+        await mouse.muovi(200, 500);
+        try {
+            stato[nome] = await prove[nome]();
+        } catch (errore) {
+            console.error(`JS ERROR nella prova ${nome}: ${errore}\n${errore?.stack}`);
+        }
+        GLib.file_set_contents(`${cartella}/stato.json`, JSON.stringify(stato));
+    }
+    global.context.terminate();
 }
 
 function primo(actor, nome) {
@@ -160,17 +197,25 @@ async function provaControllo(cartella) {
         primo_(qs._rfkill), primo_(qs._nightLight)])
         toggle.visible = true;
     qs._network._wirelessToggle.checked = true;
-    const luce = primo_(qs._brightness);
-    luce.visible = true;
-    luce.slider.value = 0.8;
-
-    // Come in Figma: tre profili di energia, anche se questo computer ne ha due.
-    primo_(qs._powerProfiles)._proxy = {
-        g_name_owner: 'prova', ActiveProfile: 'balanced', PerformanceDegraded: '',
-        Profiles: ['power-saver', 'balanced', 'performance']
-            .map(id => ({Profile: new GLib.Variant('s', id)})),
-        connect: () => 1, disconnect: () => {},
+    const energia = primo_(qs._powerProfiles);
+    energia.set({visible: true, subtitle: 'Bilanciato'});
+    qs._network._wiredToggle?.set({visible: true, checked: true, subtitle: 'Ethernet'});
+    // Un'uscita audio finta: quella vera qui non c'è, e non va toccata.
+    const uscitaVera = qs._volumeOutput.quickSettingsItems[0];
+    const avvisi = [];
+    const uscita = {
+        visible: true, iconName: '', _stream: {is_muted: false},
+        slider: {connect: () => 1, disconnect: () => {}},
+        connect: (_segnale, fai) => avvisi.push(fai), disconnect: () => {},
+        emit(segnale) {
+            if (segnale === 'icon-clicked') {
+                this._stream.is_muted = !this._stream.is_muted;
+                avvisi.forEach(fai => fai());
+            }
+        },
     };
+    qs._volumeOutput.quickSettingsItems[0] = uscita;
+
     Main.overview.hide();
     qs.menu.open();
     await pausa(900);
@@ -195,6 +240,8 @@ async function provaControllo(cartella) {
         leve: misura('frentani-leva'),
         accensione: misura('frentani-accensione'),
         nomi: testi('frentani-scheda'),
+        comandi: tutti(Main.uiGroup, a => a.can_focus && a.mapped && a.accessible_name)
+            .map(a => a.accessible_name),
     };
     await scatta(`${cartella}/controllo.png`);
 
@@ -210,6 +257,14 @@ async function provaControllo(cartella) {
         return trovata;
     };
     const notifiche = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
+    const levaAudio = () => tutti(scheda('Audio'), a => a instanceof St.Button && a !== scheda('Audio'))[0];
+    const statoAudio = () => [uscita._stream.is_muted, scheda('Audio').checked];
+    esito.audioMuto = [statoAudio()];
+    for (let i = 0; i < 2; i++) {
+        premi(levaAudio());
+        await pausa(300);
+        esito.audioMuto.push(statoAudio());
+    }
     premi(scheda('Non disturbare'));
     await pausa(400);
     esito.nonDisturbare = [notifiche.get_boolean('show-banners'),
@@ -218,6 +273,32 @@ async function provaControllo(cartella) {
     await pausa(400);
     esito.nonDisturbareSpento = [notifiche.get_boolean('show-banners'),
         scheda('Non disturbare').checked];
+
+    // NetworkManager risponde dopo 1,4 s: la levetta aspetta al centro e non ripete
+    // la richiesta. activate() è finto: il Wi-Fi vero non si tocca.
+    const wifi = qs._network._wirelessToggle;
+    let richieste = 0;
+    wifi.activate = () => richieste++;
+    const levaDi = nome => tutti(scheda(nome), a => a.name === 'frentani-leva')[0];
+    const posto = () => levaDi('Wi-Fi').style.match(/levetta-(\w+)/)[1];
+    premi(levaDi('Wi-Fi').get_parent());
+    premi(levaDi('Wi-Fi').get_parent());
+    await pausa(400);
+    esito.wifiAttesa = [richieste, posto()];
+    wifi.checked = false;
+    await pausa(400);
+    esito.wifiRisposta = posto();
+    premi(levaDi('Wi-Fi').get_parent());
+    esito.wifiDiNuovo = richieste;
+    delete wifi.activate;
+    wifi.checked = true;
+
+    // Il dock di Ubuntu, anche se le preferenze copiate lo vogliono, qui non parte.
+    const attive = 'enabled-extensions';
+    const prima = global.settings.get_value(attive);
+    global.settings.set_strv(attive, ['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com']);
+    esito.estensioni = Main.extensionManager._getEnabledExtensions();
+    global.settings.set_value(attive, prima);
 
     // Lo stile scuro copre lo schermo con una foto: la levetta deve muoversi prima.
     const interfaccia = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -245,10 +326,11 @@ async function provaControllo(cartella) {
     await scatta(`${cartella}/spegni.png`);
     premi(primo(Main.uiGroup, 'frentani-indietro'));
     await pausa(400);
-    premi(primo(Main.uiGroup, 'frentani-rete'));
+    premi(scheda('Rete'));
     await pausa(600);
     esito.rete = misura('frentani-sottomenu');
     qs.menu.close();
+    qs._volumeOutput.quickSettingsItems[0] = uscitaVera;
     await pausa(400);
     esito.chiuso = misura('frentani-pannello').length === 0 &&
         misura('frentani-sottomenu').length === 0;
@@ -327,7 +409,9 @@ async function provaFinestrella(cartella) {
             accese: tacche.filter(a => a.has_style_class_name('accesa')).length,
             rosse: tacche.filter(a => a.has_style_class_name('rossa')).length,
             tacche: tacche.length,
-            angolo: tutti(Main.uiGroup, a => a.name === 'frentani-manopola')[0]
+            angolo: tutti(Main.uiGroup, a => a.name === 'frentani-disco')[0]
+                ?.rotation_angle_z ?? null,
+            cornice: tutti(Main.uiGroup, a => a.name === 'frentani-manopola')[0]
                 ?.rotation_angle_z ?? null,
         };
     };
@@ -425,6 +509,8 @@ export function gvcFinto() {
     });
     const elenco = dispositivi => ({
         _control: control, _deviceItems: new Map(dispositivi.map(d => [d.get_id(), null])),
+        // La card Audio del pannello ascolta come l'uscita vera di GNOME.
+        connect: () => 1, disconnect: () => {}, slider: {connect: () => 1, disconnect: () => {}},
         get visible() {
             return true;
         },
@@ -449,12 +535,14 @@ async function provaAudio(cartella) {
         return [x + l / 2, y + h / 2];
     };
     const dispositivi = () => tutti(Main.uiGroup, a => a.name === 'frentani-dispositivo');
+    const apriScheda = nome => tutti(Main.uiGroup, a => a.name === 'frentani-scheda' && a.accessible_name === nome)[0]
+        .emit('clicked', Clutter.BUTTON_PRIMARY);
     const esito = {};
 
     await mouse.muovi(900, 600);
     qs.menu.open();
     await pausa(600);
-    premi('frentani-audio');
+    apriScheda('Audio');
     await pausa(600);
     esito.pannello = rettangolo(uno('frentani-sottomenu'));
     esito.primaScheda = uno('frentani-linguetta-uscita').checked;
@@ -478,10 +566,12 @@ async function provaAudio(cartella) {
     }
     esito.accessibile = uno('frentani-volume').get_accessible().get_value?.()?.[0] ?? null;
     const [mx, my] = rettangolo(uno('frentani-sottomenu'));
-    await mouse.muovi(mx + 279, my + 172);
+    await mouse.muovi(mx + 201, my + 124);
     await mouse.clic();
     await pausa(200);
     esito.tasti.push(Math.round(finto.casse.volume / 655.36));
+    esito.rotella = [uno('frentani-volume'), tutti(uno('frentani-volume'), a => a.name === 'frentani-disco')[0]]
+        .map(a => a?.rotation_angle_z ?? null);
     finto.casse.volume = Math.round(0.65 * 65536);
     finto.casse.push_volume();
 
@@ -499,7 +589,7 @@ async function provaAudio(cartella) {
     // Trascinare dal jack alle cuffie.
     const jack = () => {
         const [x, y] = rettangolo(uno('frentani-cavi-uscita'));
-        return [x + 257, y + 215];
+        return [x + 188, y + 156];
     };
     await mouse.trascina(jack(), centro(dispositivi()[1]));
     await pausa(500);
@@ -510,12 +600,12 @@ async function provaAudio(cartella) {
     esito.daDispositivo = [finto.registro.at(-1), collegamenti()[0]];
     // Rilascio a vuoto: non cambia niente.
     const voci = finto.registro.length;
-    await mouse.trascina(centro(dispositivi()[0]), [jack()[0] + 220, jack()[1]]);
+    await mouse.trascina(centro(dispositivi()[0]), [jack()[0] + 160, jack()[1]]);
     await pausa(500);
     esito.aVuoto = finto.registro.length - voci;
     // Un clic sulla spina stacca; un clic sul dispositivo ricollega.
     const [hx, hy] = centro(dispositivi()[2]);
-    await mouse.muovi(hx, hy + 55);
+    await mouse.muovi(hx, hy + 41);
     await mouse.clic();
     await pausa(500);
     esito.staccato = [finto.casse.is_muted, collegamenti()[0]];
@@ -1154,7 +1244,8 @@ async function provaVero(cartella) {
         await scatta(`${cartella}/vero-${nome}.png`);
     };
     const tocca = nome => {
-        const actor = primo(Main.uiGroup, nome);
+        const actor = primo(Main.uiGroup, nome) ??
+            tutti(Main.uiGroup, a => a.name === 'frentani-scheda' && a.accessible_name === nome)[0];
         const [x, y] = actor.get_transformed_position();
         return mouse.muovi(x + actor.width / 2, y + actor.height / 2)
             .then(() => pausa(250)).then(() => mouse.clic());
@@ -1165,7 +1256,7 @@ async function provaVero(cartella) {
     });
     await passo('scrivania', () => Main.overview.hide());
     await passo('controllo', () => qs.menu.open());
-    await passo('audio', () => tocca('frentani-audio'));
+    await passo('audio', () => tocca('Audio'));
     if (esito.audio.sottomenu) {
         await passo('cavi', () => tocca('frentani-linguetta-cavi'));
         await passo('app', () => tocca('frentani-linguetta-app'));
@@ -1268,19 +1359,22 @@ async function provaVeroApp(cartella) {
     return esito;
 }
 
-export function avvia() {
+export async function avvia() {
     fingiAppInBackground();
-    // Senza schermo non c'è audio: accendiamo a mano l'indicatore del volume.
-    GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 4000, () => {
+    try {
+        await avviata();
+        // Senza schermo non c'è audio: accendiamo a mano l'indicatore del volume.
         const volume = Main.panel.statusArea.quickSettings._volumeOutput._indicator;
         volume.icon_name = 'audio-volume-high-symbolic';
         volume.visible = true;
-    });
-    GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 6000, () => fine().catch(errore => {
+        await pausa(300);
+        await fine();
+    } catch (errore) {
         // Senza stato.json la prova fallisce subito, con l'errore nel registro.
         logError(errore);
         global.context.terminate();
-    }));
+    }
 }
 
-export {fingiAppInBackground, geometria, pausa, primo, puntatore, raccogli, rettangolo, tutti, classe, finestre};
+export {avviata, centro, classe, finche, finestre, geometria, giraProve, pausa, primo, puntatore, raccogli, rettangolo,
+    scatta, tutti};

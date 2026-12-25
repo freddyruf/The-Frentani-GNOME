@@ -2,7 +2,6 @@
 scheda grafica veri, e lo comanda da solo.
 Uso: in_finestra.py vero|giradischi|app [1920x1080] [chiaro|scuro|contrasto]"""
 import json
-import os
 import shutil
 import subprocess
 import sys

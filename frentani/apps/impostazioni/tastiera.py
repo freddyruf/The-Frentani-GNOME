@@ -4,7 +4,7 @@ import gettext
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from gi.repository import Gdk, Gio, GLib, GnomeDesktop, Gtk
+from gi.repository import Gdk, Gio, GnomeDesktop, Gtk
 
 from comune import Dialogo, campo, chiavi, scatola, svuota, tasto, testo
 

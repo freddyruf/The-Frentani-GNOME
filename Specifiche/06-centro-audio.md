@@ -6,11 +6,11 @@ Le immagini sono in [risorse/](risorse/). Manopola e cursore: [02-componenti.md]
 
 ## Pannello
 
-`1350,45 557×875`, metallo, raggio 21.
+`1507,45 400×640`, metallo, raggio 21. Largo come il centro di controllo.
 
-- Indietro `21,19 34×34` `#111110`, "‹". Titolo "Audio" 68,14 Allerta Stencil 34.
-- Schede a y 72, 165×34, raggio 8, a x 21 / 196 / 371. Scelta: `#EFEADC` con testo `#1D1D1B`. Altre: `#111110`.
-- "Impostazioni audio" `21,820 515×38`.
+- Indietro `12,12 32×32` `#111110`, "‹". Titolo "Audio" 54,12 Allerta Stencil 24.
+- Schede a y 52, 120×30, raggio 8, a x 12 / 140 / 268. Scelta: `#EFEADC` con testo `#1D1D1B`. Altre: `#111110`.
+- "Impostazioni audio" `12,596 376×34`.
 - Si apre sulla scheda usata l'ultima volta; la prima volta su Uscita.
 
 ## Da dove vengono i dati
@@ -29,23 +29,23 @@ Il pannello è aperto o chiuso non importa: lo stato è quello del sistema e seg
 
 ## Scheda Cavi
 
-Due zone uguali: USCITA `21,138 515×330` e INGRESSO `21,484 515×330`, con etichette Michroma 12.
+Due zone uguali: USCITA `12,110 376×224` e INGRESSO `12,360 376×224`, con etichette Michroma 12.
 
 | Elemento | Posizione nella zona | Aspetto |
 |---|---|---|
-| scheda dispositivo | x 0 / 182 / 365, y 0, 150×89 | `#111110`, raggio 8; simbolo 42×42 a 54,10; nome Michroma 10 a y 62 |
-| presa del dispositivo | 67,81 16×16 | cerchio `#050505`, contorno `#8D8A83` 2 |
+| scheda dispositivo | x 0 / 132 / 264, y 0, 112×68 | `#111110`, raggio 8; simbolo 30×30 a 41,8; nome Michroma 10 a y 45 |
+| presa del dispositivo | centro a x 56, y 68; 16×16 | cerchio `#050505`, contorno `#8D8A83` 2 |
 | dispositivo collegato | | contorno 2 px: `#D29A3A` uscita, `#9DB7C9` ingresso |
-| jack | 202,170 110×90 (bersaglio); fotografia 72×72 con il centro a 257,215 | fotografia `jack.png` |
-| stato | y 290, centrato | Inter 13 |
+| jack | 148,126 80×62 (bersaglio); fotografia 50×50 con il centro a 188,156 | fotografia `jack.png` |
+| stato | y 204, centrato | Inter 13 |
 | cavo | dal dispositivo al jack | treccia nera e crema, vedi sotto |
-| spina diritta | nel dispositivo, da y 89 a y 149 | corpo nero, anello rosso `#C0352B`, ghiera in nichel: `spina-infilata.svg` |
-| spina a gomito | sul centro del jack (257,215) | vista di fronte, il cavo esce in basso: `spina-gomito.svg` |
+| spina diritta | nel dispositivo, da y 68 in giù per 33 | corpo nero, anello rosso `#C0352B`, ghiera in nichel: `spina-infilata.svg` |
+| spina a gomito | sul centro del jack (188,156) | vista di fronte, il cavo esce in basso: `spina-gomito.svg` |
 | spina in mano | dove sta il puntatore | punta in nichel scoperta: `spina-mano.svg` |
 
 ### Cavo (scelto dall'utente il 25/12/2026: "C, cavetto da banco di regia")
 
-L'utente lo ha voluto più piccolo: jack, spine, spessori e tratteggi si disegnano all'80% delle misure di questa sezione (tele delle spine 112×112, coda 48, gomito 37). Centro del jack e zone di presa non cambiano.
+L'utente lo ha voluto più piccolo, e con il pannello stretto si è ridotto ancora: jack, spine, spessori e tratteggi si disegnano al 55% delle misure di questa sezione (tele delle spine 77×77, coda 33, gomito 25).
 
 Il cavo è uguale per uscita e ingresso: la zona si riconosce dal bordo del dispositivo. Tratti disegnati sulla stessa curva, nell'ordine:
 
@@ -69,7 +69,7 @@ Stati in Figma: Libero, Mano jack, Mano 1/2/3, Collegato 1/2/3 (`87:542` uscita,
 2. Premendo compare il cavo, fisso dalla parte di partenza e con la spina in mano dall'altra. Segue il puntatore a ogni fotogramma.
 3. Il cavo pende per il suo peso ed esce verso il basso da entrambi i capi: curva di Bézier con i due punti di controllo alla stessa altezza, sotto il capo più basso di 0,2 × distanza (minimo 24, massimo 40 px). Se i capi distano meno di 70 px in orizzontale, il primo controllo si sposta di lato della differenza.
 4. I bersagli validi si accendono con un contorno. Testo: "Rilascia su un dispositivo" o "Rilascia sul jack".
-5. A meno di 34 px dal centro della presa la spina scatta dentro.
+5. A meno di 26 px dal centro della presa la spina scatta dentro.
 6. Rilascio valido: il cavo resta attaccato, il dispositivo diventa quello in uso, il testo dice "Collegato a Casse". Breve suono di scatto se i suoni degli eventi sono attivi.
 7. Rilascio a vuoto: il cavo torna com'era. Esc durante il trascinamento fa lo stesso.
 8. Tirando una delle due spine attaccate (la diritta o quella a gomito sul jack) si porta il cavo su un altro dispositivo: in mano c'è sempre la spina diritta, inclinata verso dove la si porta (al massimo 40°). Un clic senza trascinare stacca.
@@ -98,15 +98,15 @@ PipeWire ha sempre un'uscita predefinita, quindi "nessun cavo" non esiste nel si
 
 | Elemento | Posizione | Dettagli |
 |---|---|---|
-| manopola del volume | 133,122; scala 290×311, manopola 240×240 | continua, 0–100% |
-| percentuale | sotto la scala, y 320 dal suo bordo | Inter Medium 21 |
-| Muto | 455,318 76×126 | tasto fotografato 56×77, spia 42×6, scritta Michroma 9 |
-| linea | 21,480 515×1 | `#50504C` |
-| MIXER | 21,494 | etichetta |
-| quadrante del mixer | 21,498; quadrante a 90,0 255×251 | manopola 240 a tre posizioni |
-| equalizzatore | x 384, passo 22 | 6 colonne da 10 segmenti 14×8, passo 14 |
-| testo di stato | sotto il mixer | "Suono senza correzioni"… |
-| bilanciamento | y 781 | SX, traccia 170,787 340×4, segno centrale, DX |
+| manopola del volume | scala 200×214 a 100,90; manopola 166×166 a 118,135 | continua, 0–100% |
+| percentuale | 141,306 120×27 | Inter Medium 21 |
+| Muto | 328,232 54×90 | tasto fotografato 40×55, spia 30×5, scritta Michroma 9 |
+| linea | 12,342 376×1 | `#50504C` |
+| MIXER | 12,352 | etichetta |
+| quadrante del mixer | 77,366 176×173 | manopola 166×166 a tre posizioni, a 84,367 |
+| equalizzatore | x 260, passo 22 | 6 colonne da 10 segmenti 12×6, passo 10, fino a y 480 |
+| testo di stato | 238,508 156 | "Suono senza correzioni"… |
+| bilanciamento | y 556 | SX a 112, pista 136,556 lunga 231 (traccia 210), DX a 372 |
 
 **Volume.** Con "oltre il 100%" attivo la corsa arriva a 150%: 100% cade a 8 sulla scala e l'arco oltre si colora di rosso.
 
@@ -120,9 +120,9 @@ Tre posizioni, scelte girando la manopola, cliccando sul nome o con le frecce. L
 
 | Preset | Rotazione della manopola, senso orario | Spia a y | Segmenti accesi per banda | Testo |
 |---|---|---|---|---|
-| Neutro | +21° | 69 | 5 5 5 5 5 5 | Suono senza correzioni |
-| Rock | −10° | 151 | 9 8 4 4 7 9 | Bassi e alti in evidenza |
-| Ambient | −40° | 234 | 6 5 5 6 8 9 | Bassi morbidi, alti ariosi |
+| Neutro | +21° | 418 | 5 5 5 5 5 5 | Suono senza correzioni |
+| Rock | −10° | 474 | 9 8 4 4 7 9 | Bassi e alti in evidenza |
+| Ambient | −40° | 532 | 6 5 5 6 8 9 | Bassi morbidi, alti ariosi |
 
 Bande: 60, 150, 400, 1.000, 4.000, 12.000 Hz. Segmento acceso `#EFEADC`, spento `#464642`. Le colonne mostrano il preset, non si trascinano.
 
@@ -141,7 +141,7 @@ Il volume e l'elenco dei dispositivi non devono mai mostrare il nodo del filtro 
 
 ## Scheda App
 
-Quattro schede 230×238 a x 30/297, y 124/372, `#111110`, raggio 13: manopola con scala 160×190 a 35,10, icona dell'app 26 a 55,200, nome Inter Medium 12.
+Schede 184×186 su due colonne (x 0/192, passo verticale 194) nella zona che scorre `12,92 376×330`, `#111110`, raggio 13: manopola con scala 127×137 a 28,6 (manopola 106), percentuale a y 143, nome Inter Medium 12 a y 162; in muto icona 22 a 30,159.
 
 - Una scheda per ogni app che riproduce o ha riprodotto audio, con "Suoni di sistema" sempre in fondo. In ordine alfabetico: non riordinare mentre si usa.
 - Più flussi della stessa app: una sola manopola che li comanda tutti.
@@ -150,13 +150,13 @@ Quattro schede 230×238 a x 30/297, y 124/372, `#111110`, raggio 13: manopola co
 - Nessuna app: "Nessuna app sta suonando" al centro, resta Suoni di sistema.
 - Solo per app con flusso attivo; quando si chiude la scheda sparisce dopo 5 secondi, a meno che il puntatore sia sopra.
 
-Righe 515×48 sotto:
+Righe 376×44 sotto:
 
 | Riga | y | Chiave |
 |---|---|---|
-| Permetti il volume oltre il 100% | 626 | `org.gnome.desktop.sound allow-volume-above-100-percent` |
-| Suono di avviso › | 682 | `org.gnome.desktop.sound theme-name` e il tema `__custom` di GNOME |
-| Suoni degli eventi | 738 | `org.gnome.desktop.sound event-sounds` |
+| Permetti il volume oltre il 100% | 434 | `org.gnome.desktop.sound allow-volume-above-100-percent` |
+| Suono di avviso › | 483 | `org.gnome.desktop.sound theme-name` e il tema `__custom` di GNOME |
+| Suoni degli eventi | 532 | `org.gnome.desktop.sound event-sounds` |
 
 ## Finestrella del volume
 

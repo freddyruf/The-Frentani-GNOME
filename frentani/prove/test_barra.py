@@ -1,14 +1,9 @@
 """Pannelli della barra, tastiera, emoji, indicatori, dock e blocco: ogni parte in una Shell di prova."""
-import json
-import shutil
-from concurrent.futures import ThreadPoolExecutor
-
 import pytest
 
 import costruisci
-import profilo
+from shell_di_prova import circa, gira_gruppi
 
-SONDA = "import * as Sonda from './frentani_prove/sonda_barra.js';\nSonda.avvia();\n"
 SORGENTI = ['[org/gnome/desktop/input-sources]',
             "sources=[('xkb', 'it'), ('xkb', 'us'), ('xkb', 'de')]"]
 # (nome, parti, schermo). Dentro un gruppo l'ordine conta.
@@ -22,53 +17,20 @@ GRUPPI = [
 ]
 
 
-def prepara_build(cartella):
-    costruisci.costruisci(cartella)
-    overlay = cartella / 'overlay'
-    prove = overlay / 'ui/frentani_prove'
-    prove.mkdir()
-    for sonda in (costruisci.RADICE / 'prove').glob('sonda*.js'):
-        shutil.copy(sonda, prove)
-    main = overlay / 'ui/main.js'
-    main.write_text(main.read_text() + SONDA)
-
-
-def prova_gruppo(base, build, parti, schermo='1920x1080', animazioni=False):
-    # Ognuna ha la sua copia: all'avvio "ding" chiude i processi con lo stesso percorso.
-    shutil.copytree(build, base / 'build', symlinks=True)
-    env, comando = profilo.prepara(base, base / 'build', app_di_prova=True, altre_shell=SORGENTI,
-                                   finestra=costruisci.RADICE / 'prove/finestra.js', animazioni=animazioni)
-    # Un'app che riceve file di testo e scrive ciò che le arriva; e un file da trascinare.
+def file_di_prova(base):
+    """Un'app che riceve file di testo e scrive ciò che le arriva; e un file da trascinare."""
     (base / 'riceve.sh').write_text(f'#!/bin/sh\necho "$@" > "{base}/ricevuto.txt"\n')
     (base / 'riceve.sh').chmod(0o755)
     (base / 'data/applications/org.frentani.Riceve.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName=Riceve\nExec="{base}/riceve.sh" %U\n'
         'Icon=org.gnome.TextEditor\nMimeType=text/plain;\n')
     (base / 'nota.txt').write_text('prova\n')
-    env.update(FRENTANI_SONDA=str(base), FRENTANI_RADICE=str(costruisci.RADICE), FRENTANI_PARTI=parti,
-               FRENTANI_SCHERMO=schermo, LANGUAGE='it')
-    registro = profilo.esegui_senza_schermo(env, comando, base / 'registro.txt', secondi=110, schermo=schermo)
-    assert (base / 'barra.json').is_file(), f'{parti}: {registro[-4000:]}'
-    return json.loads((base / 'barra.json').read_text()), registro
 
 
 @pytest.fixture(scope='module')
 def esiti(tmp_path_factory):
-    base = tmp_path_factory.mktemp('barra')
-    prepara_build(base / 'build')
-    # Due alla volta, come in test_shell.py.
-    with ThreadPoolExecutor(2) as insieme:
-        fatti = list(insieme.map(lambda g: prova_gruppo(base / g[0], base / 'build', g[1], g[2]), GRUPPI))
-    esiti = {nome: stato for (nome, _, _), (stato, _) in zip(GRUPPI, fatti, strict=True)}
-    esiti['registro'] = '\n'.join(registro for _, registro in fatti)
-    for nome, _, _ in GRUPPI:
-        for foto in (base / nome).glob('*.png'):
-            shutil.copy(foto, costruisci.RADICE / f'prove/ultima-barra-{nome}-{foto.name}')
-    return esiti
-
-
-def circa(vero, atteso, tolleranza=2):
-    return all(abs(v - a) <= tolleranza for v, a in zip(vero, atteso, strict=True))
+    return gira_gruppi(tmp_path_factory.mktemp('barra'), 'sonda_barra', GRUPPI, 'ultima-barra-{}-{}',
+                       altre_shell=SORGENTI, prepara=file_di_prova)
 
 
 def test_nessun_errore_nel_registro(esiti):
@@ -81,6 +43,12 @@ def test_pannello_emoji_come_in_figma(esiti):
     assert circa(e['pannello'], [760, 470, 400, 430]), e
     assert e['categorie'] == 10 and e['titolo'] == 'Faccine'
     assert e['prima'] == '😀'
+
+
+def test_le_emoji_si_creano_scorrendo(esiti):
+    e, tutte = esiti['grande']['emoji'], len(costruisci.emoji()['Faccine'])
+    assert e['creati'] < 100 < e['inFondo'] == tutte, e
+    assert e['scorre'] == -(-tutte // 7) * 52
 
 
 def test_ctrl_punto_apre_le_emoji_e_la_scelta_finisce_nel_campo(esiti):

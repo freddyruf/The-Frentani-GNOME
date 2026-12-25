@@ -25,8 +25,7 @@ Il contorno del fuoco compare solo quando si naviga da tastiera.
 
 | Uso | Misura | Figma |
 |---|---|---|
-| scheda del centro di controllo | 40×49 | `30:305` |
-| profilo di alimentazione | 48×59 | `30:343` |
+| scheda del centro di controllo | 22×28 | `30:305` |
 | Impostazioni e Non disturbare | circa 30×37 in riga da 42; 36×44 nel componente | `41:1615` |
 
 Passaggio: giù → centro per 90 ms → su, senza dissolvenza. Stesso percorso al contrario. Con animazioni disattivate salta la posizione centrale.
@@ -40,7 +39,7 @@ Comportamento:
 - il testo accanto dice sempre lo stato. La posizione della levetta non basta;
 - ruolo accessibile: interruttore, con nome uguale all'etichetta e stato acceso o spento.
 
-Il selettore a tre posizioni usa le stesse immagini: su = Prestazioni, centro = Bilanciato, giù = Risparmio.
+La posizione al centro è quella di passaggio, mentre il sistema risponde.
 
 ## Interruttore piccolo
 
@@ -87,7 +86,7 @@ Traccia 5 px, pomello 21, parte percorsa piena. Area cliccabile alta 34.
 
 ## Manopola
 
-Immagine `rotella.png` ruotata. Scala in senso orario da 0 (in basso a sinistra) a 10 (in basso a destra), arco 270°.
+Due immagini sovrapposte: `rotella-anello.png` ferma e sopra `rotella.png`, che ruota. Scala in senso orario da 0 (in basso a sinistra) a 10 (in basso a destra), arco 270°.
 
 Rotazione rispetto all'immagine originale, in senso orario: **−45° + 270° × valore**, con valore da 0 a 1. In Figma il segno è opposto (0% = 45, 60% = −117).
 
@@ -155,6 +154,8 @@ Ogni elenco o pagina che legge dati ne ha quattro. Se uno non è disegnato costr
 | passaggio di pagina nella griglia | 300 ms | rallenta alla fine |
 | disco del Giradischi | 1,8 s a giro a 33 giri, 1,33 s a 45 | lineare |
 
+- La Shell riproduce questi tempi al 70% (`GNOME_SHELL_SLOWDOWN_FACTOR=0.7` in `sessione/frentani-shell`): 200 ms diventano 140. Vale solo nella sessione Frentani; la levetta resta a 90 ms.
+- Un comando risponde alla pressione: nessuna attesa prima di aprire una pagina o un menu.
 - Niente rimbalzi, niente movimenti continui decorativi. Il disco gira perché la musica suona.
 - Se `org.gnome.desktop.interface enable-animations` è falso, o `org.gnome.desktop.a11y.interface reduced-motion` chiede meno movimento: cambi istantanei, disco fermo, nessuna discesa dei pannelli.
 - Un'animazione può sempre essere interrotta: riparte dalla posizione attuale.

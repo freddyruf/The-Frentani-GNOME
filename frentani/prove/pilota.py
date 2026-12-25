@@ -103,6 +103,8 @@ def manda(base, riga, attesa=60):
 def acceso(base, secondi):
     filo = threading.Thread(target=accendi, args=(base, secondi))
     filo.start()
+    while filo.is_alive() and not (Path(base) / 'registro.txt').exists():
+        time.sleep(.1)  # In coda per il suo turno: non conta come attesa.
     try:
         yield lambda riga: manda(base, riga)
         manda(base, 'spegni')

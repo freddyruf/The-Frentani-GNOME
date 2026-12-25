@@ -1,14 +1,8 @@
 """Scrivania, finestre, dialoghi e permessi: ogni parte in una Shell di prova."""
-import json
-import shutil
-from concurrent.futures import ThreadPoolExecutor
-
 import pytest
 
-import costruisci
-import profilo
+from shell_di_prova import gira_gruppi
 
-SONDA = "import * as Sonda from './frentani_prove/sonda_scrivania.js';\nSonda.avvia();\n"
 # Il Nautilus del portale non deve cercare i computer in rete: resterebbe acceso dopo la prova.
 SENZA_RETE = ['[org/gnome/system/wsdd]', "display-mode='disabled'"]
 # (nome, parti, schermo). Due schermi: il secondo sta dopo lo spazio.
@@ -25,34 +19,10 @@ GRUPPI = [
 ]
 
 
-def prova_gruppo(base, build, parti, schermo):
-    shutil.copytree(build, base / 'build', symlinks=True)
-    env, comando = profilo.prepara(base, base / 'build', app_di_prova=True, altre_shell=SENZA_RETE,
-                                   finestra=costruisci.RADICE / 'prove/finestra.js')
-    env.update(FRENTANI_SONDA=str(base), FRENTANI_RADICE=str(costruisci.RADICE), FRENTANI_PARTI=parti, LANGUAGE='it')
-    registro = profilo.esegui_senza_schermo(env, comando, base / 'registro.txt', secondi=110, schermo=schermo)
-    assert (base / 'scrivania.json').is_file(), f'{parti}: {registro[-4000:]}'
-    return json.loads((base / 'scrivania.json').read_text()), registro
-
-
 @pytest.fixture(scope='module')
 def esiti(tmp_path_factory):
-    base = tmp_path_factory.mktemp('scrivania')
-    costruisci.costruisci(base / 'build')
-    prove = base / 'build/overlay/ui/frentani_prove'
-    prove.mkdir()
-    for sonda in (costruisci.RADICE / 'prove').glob('sonda*.js'):
-        shutil.copy(sonda, prove)
-    main = base / 'build/overlay/ui/main.js'
-    main.write_text(main.read_text() + SONDA)
-    with ThreadPoolExecutor(2) as insieme:
-        fatti = list(insieme.map(lambda g: prova_gruppo(base / g[0], base / 'build', g[1], g[2]), GRUPPI))
-    esiti = {nome: stato for (nome, _, _), (stato, _) in zip(GRUPPI, fatti, strict=True)}
-    esiti['registro'] = '\n'.join(registro for _, registro in fatti)
-    for nome, _, _ in GRUPPI:
-        for foto in (base / nome).glob('*.png'):
-            shutil.copy(foto, costruisci.RADICE / f'prove/ultima-scrivania-{nome}-{foto.name}')
-    return esiti
+    return gira_gruppi(tmp_path_factory.mktemp('scrivania'), 'sonda_scrivania', GRUPPI, 'ultima-scrivania-{}-{}',
+                       altre_shell=SENZA_RETE)
 
 
 def test_nessun_errore_nel_registro(esiti):

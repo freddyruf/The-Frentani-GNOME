@@ -2,7 +2,7 @@
 
 Frentani è un secondo desktop che sta **accanto** a quello di Ubuntu. Quando accedi scegli quale usare. Quello di Ubuntu non viene modificato e resta quello predefinito.
 
-Prima di installare salva il lavoro aperto. Il pacchetto è stato provato su una copia temporanea del sistema, non ancora con un accesso vero: la prima volta entra quando hai qualche minuto a disposizione.
+Prima di installare salva il lavoro aperto. Il pacchetto è in uso con un accesso vero su un solo computer: la prima volta entra quando hai qualche minuto a disposizione.
 
 ## Installare
 

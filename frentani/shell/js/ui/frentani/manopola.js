@@ -67,18 +67,24 @@ export function posizioneSuScala(evento, cx, cy) {
     return Math.min(1, Math.max(0, (gradi + 135) / 270));
 }
 
+// La cornice sta ferma, gira solo il disco.
+export function foto(nome, lato) {
+    const sfondo = file => `background-image: url("${immagine(file).get_uri()}"); background-size: contain;`;
+    const actor = new St.Widget({name: nome, width: lato, height: lato, style: sfondo('rotella-anello.png')});
+    const disco = new St.Widget({
+        name: 'frentani-disco', width: lato, height: lato, style: sfondo('rotella.png')});
+    disco.set_pivot_point(0.5, 0.5);
+    actor.add_child(disco);
+    return {actor, disco};
+}
+
 // valore(): 0..1 sulla corsa; cambia(v) riceve la nuova posizione.
 export function manopola({nome, classe, lato, angolo, valore, cambia, passo = 0.05, scala = true}) {
-    const actor = new St.Widget({
-        name: classe, reactive: true, can_focus: true, track_hover: true,
-        width: lato, height: lato, accessible_name: nome,
-        accessible_role: Atk.Role.SLIDER,
-        style: `background-image: url("${immagine('rotella.png').get_uri()}");` +
-            'background-size: contain;',
-    });
-    actor.set_pivot_point(0.5, 0.5);
+    const {actor, disco} = foto(classe, lato);
+    actor.set({reactive: true, can_focus: true, track_hover: true,
+        accessible_name: nome, accessible_role: Atk.Role.SLIDER});
     const gira = () => {
-        actor.rotation_angle_z = angolo() + INDICE;
+        disco.rotation_angle_z = angolo() + INDICE;
         avvisa();
     };
     const metti = v => {
@@ -89,7 +95,7 @@ export function manopola({nome, classe, lato, angolo, valore, cambia, passo = 0.
     actor.connect('button-press-event', (_a, evento) => {
         const da = valore();
         actor.grab_key_focus();
-        // La foto è quadrata: gli angoli, girando, coprono le tacche della scala.
+        // La foto è tonda: fuori dal cerchio si clicca sulla scala.
         const centro = actor.apply_transform_to_point(new Graphene.Point3D({x: lato / 2, y: lato / 2, z: 0}));
         const [x, y] = evento.get_coords();
         if (scala && Math.hypot(x - centro.x, y - centro.y) > lato / 2) {
