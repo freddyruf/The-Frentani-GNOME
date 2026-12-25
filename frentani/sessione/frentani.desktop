@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Frentani
+Comment=Desktop Frentani
+Exec=/usr/libexec/frentani/frentani-sessione
+TryExec=/usr/libexec/frentani/frentani-sessione
+Type=Application
+DesktopNames=Frentani;ubuntu;GNOME
+X-GDM-SessionRegisters=true
+X-GDM-CanRunHeadless=true

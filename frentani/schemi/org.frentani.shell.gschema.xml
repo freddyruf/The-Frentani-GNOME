@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.frentani.shell" path="/org/frentani/shell/">
+    <key name="calendar-weather-location" type="av">
+      <default>[]</default>
+      <summary>Località del meteo nel calendario</summary>
+      <description>Una località di libgweather serializzata. Vuoto: da scegliere.</description>
+    </key>
+    <key name="calendar-weather-automatic" type="b">
+      <default>false</default>
+      <summary>Usa la posizione del computer per il meteo</summary>
+    </key>
+  </schema>
+</schemalist>

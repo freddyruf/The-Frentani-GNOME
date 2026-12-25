@@ -1,0 +1,102 @@
+window.impostazioni .laterale { background: var(--laterale); }
+window.impostazioni .laterale .nome-app { font-family: "Allerta Stencil"; font-size: 15.75pt; margin: 17px 0 9px 21px; }
+window.impostazioni .laterale button.piatto { background: none; border: 0; box-shadow: none; min-width: 34px; min-height: 34px; padding: 0; margin: 4px 8px 0 0; color: var(--testo); }
+window.impostazioni .laterale button.piatto:hover { background: var(--sopra); }
+window.impostazioni .laterale .casella { margin: 0 8px 8px 8px; }
+.voci { background: none; padding: 0 8px 13px 8px; }
+.voci > row { background: none; color: var(--testo); border-radius: 8px; min-height: 30px; padding: 0 13px; margin-bottom: 1px; font-weight: 500; }
+.voci > row:hover { background: var(--sopra); }
+.voci > row:selected { background: #1D1D1B; color: #F7F4EA; }
+.voci > row:focus-visible { outline: 2px solid var(--fuoco); outline-offset: -2px; }
+.voci .dove { font-size: 8.25pt; font-weight: 400; opacity: .7; margin-bottom: 4px; }
+.voci .secondario { font-weight: 400; }
+@media (prefers-color-scheme: dark) { .voci > row:selected { background: #EFEADC; color: #1D1D1B; } }
+
+window.impostazioni .testata { padding: 13px 13px 0 34px; min-height: 51px; }
+window.impostazioni .titolo-pagina { font-family: "Allerta Stencil"; font-size: 18pt; margin-top: 2px; }
+window.impostazioni .testata windowcontrols, window.impostazioni .testata windowcontrols > box { border-spacing: 8px; }
+window.impostazioni .testata windowcontrols button { padding: 0; margin: 0; min-width: 34px; min-height: 34px; background: none; border: 0; box-shadow: none; }
+window.impostazioni .testata windowcontrols button > image { background: var(--pulsante); color: var(--testo); min-width: 34px; min-height: 34px; padding: 0; border-radius: 8px; }
+window.impostazioni .testata windowcontrols button:hover > image { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
+window.impostazioni .testata windowcontrols button.close:hover > image { background: #C0352B; color: #FFFFFF; }
+
+.colonna-pagina { padding: 0 34px 21px 34px; }
+.gruppo { font-weight: 600; color: var(--testo-secondario); margin: 8px 0 5px 0; }
+.nota { color: var(--testo-secondario); font-size: 9pt; margin: 4px 13px; }
+.nota.errore { color: var(--errore-testo); }
+window.impostazioni .riga { background: var(--riga); color: var(--testo); border-radius: 8px; min-height: 42px; padding: 0 13px; border: 0; box-shadow: none; }
+window.impostazioni .riga.alta { min-height: 52px; }
+window.impostazioni .riga.con-cursore { min-height: 46px; }
+window.impostazioni button.riga:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--riga); }
+window.impostazioni button.riga:active { background: linear-gradient(var(--premuto), var(--premuto)), var(--riga); }
+window.impostazioni button.riga:focus-visible, window.impostazioni .riga:focus-within { outline: 2px solid var(--fuoco); outline-offset: -2px; }
+window.impostazioni .riga:disabled .nome-riga { color: var(--testo-secondario); }
+.nome-riga { font-size: 10.5pt; font-weight: 500; }
+.sotto-riga { font-size: 9pt; font-weight: 400; color: var(--testo-secondario); }
+.valore-riga { font-weight: 400; color: var(--testo-secondario); }
+.dato { font-family: "IBM Plex Mono"; font-size: 9pt; }
+.riga .tasto-frentani { min-height: 30px; padding: 0 13px; }
+.riga .tasto-frentani.quadrato { min-width: 30px; padding: 0; }
+.riga:disabled .levetta { opacity: .5; }
+.pulsanti { padding: 0; }
+.pulsanti > flowboxchild { padding: 0; }
+
+.tondo { padding: 0; min-height: 21px; min-width: 21px; }
+.tondo radio { min-width: 17px; min-height: 17px; border: 2px solid var(--segno); background: none; box-shadow: none; -gtk-icon-source: none; padding: 0; margin: 0; border-radius: 11px; }
+.tondo radio:checked { background: radial-gradient(circle, var(--testo) 5px, transparent 6px); border-color: var(--segno); }
+.cursore { padding: 0; min-height: 34px; }
+.cursore trough { min-height: 5px; border-radius: 3px; background: rgb(141 138 131 / 35%); border: 0; outline-color: var(--fuoco); }
+.cursore highlight { background: var(--testo); min-height: 5px; border-radius: 3px; border: 0; }
+.cursore slider { background: var(--testo); min-width: 21px; min-height: 21px; margin: -8px 0; border-radius: 11px; border: 0; box-shadow: none; }
+.linguette { background: var(--laterale); border-radius: 8px; padding: 3px; }
+.linguette button { background: none; border: 0; box-shadow: none; color: var(--testo); min-height: 30px; padding: 0 8px; border-radius: 6px; }
+.linguette button:hover { background: var(--sopra); }
+.linguette button.scelta { background: var(--primario); color: var(--su-primario); }
+.casella { background: var(--riga); color: var(--testo); border: 0; box-shadow: none; border-radius: 8px; min-height: 36px; outline-color: var(--fuoco); }
+.riga entry { background: var(--finestra); color: var(--testo); border: 0; box-shadow: none; border-radius: 6px; min-height: 30px; min-width: 260px; outline-color: var(--fuoco); }
+.vuoto { padding: 55px 0 89px 0; }
+.titolo-vuoto { font-family: "Allerta Stencil"; font-size: 15.75pt; }
+.livello { min-height: 3px; margin: 0 13px; }
+.livello trough, .livello progress { min-height: 3px; border-radius: 2px; }
+.livello progress { background: #4F7A5A; } .livello trough { background: var(--linea); }
+
+.scheda-tempo { background: var(--riga); border-radius: 8px; padding: 13px 21px; }
+.scheda-tempo .oggi { font-family: "Allerta Stencil"; font-size: 18pt; }
+.tavolo { background: var(--laterale); border-radius: 8px; }
+.miniatura { padding: 0; border-radius: 8px; background: none; border: 0; box-shadow: none; }
+.miniatura picture { border-radius: 8px; }
+.miniatura.scelta { outline: 3px solid #C0352B; outline-offset: 2px; }
+.ritratto { background: #24427A; color: #F7F4EA; border-radius: 21px; min-width: 34px; min-height: 34px; font-weight: 600; }
+.bersaglio { background: var(--riga); border-radius: 13px; min-height: 233px; }
+.bersaglio .punto { background: #C0352B; border-radius: 28px; min-width: 55px; min-height: 55px; }
+window.impostazioni toast { background: #1D1D1B; color: #EFEADC; border-radius: 21px; box-shadow: 0 8px 21px rgb(0 0 0 / 34%); }
+
+/* In Impostazioni i pannelli sopra la finestra sono neri (44:4953, 53:54003). */
+window.impostazioni .dialogo-frentani {
+  --finestra: #1D1D1B; --laterale: #0E0E0C; --riga: #0E0E0C; --pulsante: #0E0E0C; --testo: #EFEADC; --testo-secondario: #A8A59C;
+  --segno: #A8A59C; --primario: #EFEADC; --su-primario: #1D1D1B; --errore-testo: #E8776B; --linea: rgb(239 234 220 / 13%);
+  --sopra: rgb(239 234 220 / 8%); --premuto: rgb(239 234 220 / 14%); --fuoco: #8FAAD9; }
+.dialogo-frentani .nome-campo { font-size: 9pt; color: var(--testo-secondario); margin-top: 3px; }
+.dialogo-frentani entry, .dialogo-frentani password { font-family: "IBM Plex Mono"; color: var(--testo); caret-color: var(--testo); }
+.dialogo-frentani button.riga-scelta { background: var(--riga); color: var(--testo); min-height: 36px; padding: 0 13px; border-radius: 8px; border: 0; box-shadow: none; font-weight: 500; }
+.dialogo-frentani button.riga-scelta:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--riga); }
+.dialogo-frentani button.riga-scelta.alta { min-height: 42px; padding: 5px 13px; }
+.dialogo-frentani button.riga-scelta.scelto { outline: 2px solid var(--testo); outline-offset: -2px; }
+.dialogo-frentani dropdown > button { background: var(--riga); color: var(--testo); border: 0; box-shadow: none; border-radius: 8px; min-height: 36px; padding: 0 13px; }
+.voci-dialogo { background: none; }
+.voci-dialogo > row { background: var(--riga); color: var(--testo); border-radius: 8px; min-height: 36px; padding: 0 13px; margin-bottom: 5px; font-weight: 500; }
+.voci-dialogo > row:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--riga); }
+.voci-dialogo > row:selected { background: var(--primario); color: var(--su-primario); }
+.voci-dialogo > row:focus-visible { outline: 2px solid var(--fuoco); outline-offset: -2px; }
+.tasto-disegnato { background: #0E0E0C; color: #EFEADC; border-radius: 6px; min-width: 34px; min-height: 34px; font-size: 9.75pt; }
+.segno-scelto { opacity: 0; font-size: 6.75pt; }
+.scelto .segno-scelto { opacity: 1; }
+.dialogo-frentani .altoparlante { background: #EFEADC; color: #1D1D1B; border-radius: 8px; min-width: 40px; min-height: 40px; padding: 0; }
+.dialogo-frentani .altoparlante.suona { background: #C0352B; }
+.dialogo-frentani .cattura { background: #0E0E0C; border-radius: 8px; min-height: 89px; font-family: "IBM Plex Mono"; font-size: 12.75pt; }
+.dialogo-frentani .codice-grande { font-family: "IBM Plex Mono"; font-size: 25.5pt; }
+.dialogo-frentani .tasto-frentani { min-height: 30px; }
+@media (prefers-contrast: more) { window.impostazioni .riga, .linguette, .casella { outline: 1px solid var(--testo); outline-offset: -1px; } }
+
+/* La calibrazione è nera nei due aspetti (53:35639). */
+window.calibra { background: #1D1D1B; color: #EFEADC; --testo-secondario: #A8A59C; --pulsante: #0E0E0C; --testo: #EFEADC; --sopra: rgb(239 234 220 / 8%); }

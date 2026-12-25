@@ -1,0 +1,76 @@
+window.giradischi {
+    background-image: url("metallo.png"); border-radius: 21px; color: #efeadc;
+    font-family: 'Inter Variable';
+}
+window.giradischi.piccola { border-radius: 13px; }
+window.giradischi button {
+    min-width: 0; min-height: 0; padding: 0; border: 0; box-shadow: none; background-image: none;
+    outline-color: #9db7c9;
+}
+window.giradischi button.tondo { background-color: #141413; color: #efeadc; border-radius: 15px; }
+window.giradischi button.tasto { background-color: #3a3a3c; color: #efeadc; border-radius: 5px; }
+window.giradischi button.tasto:hover { background-color: #48484a; }
+window.giradischi button.tasto:disabled { color: #6b6a66; background-color: #1f1f20; }
+window.giradischi.vuoto button.tasto:disabled { background-color: #3a3a3c; color: #8d8a83; }
+window.giradischi button.sorgente { font-family: 'Michroma'; font-size: 6pt; }
+window.giradischi button.nome { background: none; color: #efeadc; font-size: 9.75pt; font-weight: 500; }
+.scritta { font-family: 'Michroma'; font-size: 6pt; color: #1d1d1b; }
+.titolo { font-family: 'Allerta Stencil'; font-size: 15.75pt; }
+.titolo-piccolo { font-family: 'Allerta Stencil'; font-size: 9.75pt; }
+.artista { font-size: 9.75pt; font-weight: 500; color: #a8a59c; }
+.piccolo { font-size: 8.25pt; color: #a8a59c; font-feature-settings: 'tnum'; }
+scale.posizione { padding: 0; min-height: 18px; }
+scale.posizione trough { min-height: 4px; background-color: #3a3a36; border: 0; }
+scale.posizione highlight { min-height: 4px; background-color: #efeadc; border: 0; }
+scale.posizione slider {
+    min-width: 14px; min-height: 14px; margin: -5px; background-color: #efeadc; border: 0; box-shadow: none;
+}
+window.giradischi button.tasto image { -gtk-icon-size: 20px; }
+window.giradischi .manopola { border-radius: 50%; }
+window.giradischi .manopola:focus-visible { outline: 2px solid #9db7c9; outline-offset: 2px; }
+.titolo.lungo { font-size: 12.75pt; }
+.diretta { font-family: 'Michroma'; font-size: 8.25pt; color: #efeadc; }
+window.giradischi.vuoto scale.posizione slider { background: none; }
+window.giradischi progressbar trough, window.giradischi progressbar progress { min-height: 4px; border: 0; border-radius: 2px; }
+window.giradischi progressbar trough { background: #3a3a36; }
+window.giradischi progressbar progress { background: #efeadc; }
+
+popover.giradischi > contents {
+    background: #1d1d1b url("metallo.png"); color: #efeadc; border-radius: 13px; border: 1px solid #3a3a3c; padding: 7px;
+    font-family: 'Inter Variable'; min-width: 231px; box-shadow: 0 13px 34px rgb(0 0 0 / 34%);
+}
+popover.giradischi button { background: none; border: 0; box-shadow: none; color: inherit; min-height: 34px; padding: 0 13px; border-radius: 8px; font-weight: 500; font-size: 9.75pt; }
+popover.giradischi button:hover, popover.giradischi button:focus-visible { background: #3a3a3c; outline: none; }
+popover.giradischi button.scelta { background: #efeadc; color: #1d1d1b; }
+popover.giradischi button.scelta .piccolo { color: #55534c; }
+popover.giradischi separator { background: rgb(239 234 220 / 14%); margin: 5px 6px; min-height: 1px; }
+popover.giradischi .punto { background: #1d1d1b; border-radius: 50%; min-width: 8px; min-height: 8px; }
+.voce-nome { font-size: 9.75pt; font-weight: 500; }
+.voce-nome.niente { padding: 8px 13px; }
+.capo { font-family: 'Michroma'; font-size: 6pt; color: #8d8a83; padding: 5px 13px 8px 13px; }
+
+.velo { background: rgb(0 0 0 / 50%); border-radius: 21px; }
+.metallo { background: #1d1d1b url("metallo.png"); border-radius: 13px; padding: 10px 21px 21px 21px; box-shadow: 0 21px 55px rgb(0 0 0 / 50%); }
+.metallo centerbox { margin-right: -8px; margin-bottom: 8px; }
+window.giradischi .metallo button.tondo { min-width: 30px; min-height: 30px; }
+.metallo .capitolo { font-family: 'Allerta Stencil'; font-size: 9.75pt; margin: 5px 0 8px 0; }
+.metallo .gruppo { background: #141413; border-radius: 13px; padding: 0 13px; margin-bottom: 13px; }
+.metallo .gruppo separator { background: rgb(239 234 220 / 14%); min-height: 1px; }
+.metallo .riga { min-height: 43px; }
+.metallo .riga switch, .metallo .riga .giri { margin: 10px 0; }
+.metallo .cappuccio { background: #3a3a3c; border-radius: 5px; font-size: 8.25pt; font-weight: 500; padding: 5px 8px; min-width: 18px; }
+.metallo .giri { background: #3a3a3c; border-radius: 8px; padding: 3px; }
+window.giradischi .metallo .giri button { font-family: 'Michroma'; font-size: 6pt; font-weight: 400; color: #efeadc; background: none; border-radius: 5px; padding: 0 13px; min-height: 28px; }
+window.giradischi .metallo .giri button:checked { background: #efeadc; color: #1d1d1b; }
+.metallo switch { background: #3a3a3c; border: 0; border-radius: 13px; min-width: 47px; min-height: 26px; box-shadow: none; }
+.metallo switch:checked { background: #efeadc; }
+.metallo switch > slider { background: #8d8a83; min-width: 20px; min-height: 20px; margin: 3px; border: 0; border-radius: 50%; box-shadow: none; }
+.metallo switch:checked > slider { background: #1d1d1b; }
+.metallo switch > image { color: transparent; }
+.metallo .grande { font-family: 'Allerta Stencil'; font-size: 25.5pt; margin-top: 5px; }
+.metallo .presenta { margin: 13px 21px 21px 21px; }
+window.giradischi button:disabled { opacity: 1; filter: none; }
+window.giradischi button.nome:disabled { color: #efeadc; }
+.segno-piccola { background: #efeadc; min-width: 14px; min-height: 8px; margin-top: 9px; }
+.segno-grande { border: 3px solid #efeadc; min-width: 7px; min-height: 7px; }
+popover.giradischi button > box > box:first-child { padding: 5px 0; }

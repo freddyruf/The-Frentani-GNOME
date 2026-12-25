@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.frentani.risorse" path="/org/frentani/risorse/">
+    <key name="intervallo" type="d"><range min="0.5" max="5"/><default>2</default><summary>Secondi tra due letture</summary></key>
+    <key name="dati-binari" type="b"><default>false</default><summary>GiB invece di GB</summary></key>
+    <key name="temperatura" type="s"><choices><choice value="c"/><choice value="f"/><choice value="k"/></choices><default>'c'</default><summary>Unità di temperatura</summary></key>
+    <key name="rete-in-bit" type="b"><default>false</default><summary>Rete in bit al secondo</summary></key>
+    <key name="dischi-virtuali" type="b"><default>false</default><summary>Mostra i dischi virtuali</summary></key>
+    <key name="interfacce-virtuali" type="b"><default>false</default><summary>Mostra le interfacce virtuali</summary></key>
+    <key name="processore-per-core" type="b"><default>false</default><summary>100% vale un core</summary></key>
+    <key name="griglia" type="b"><default>true</default><summary>Griglia nei grafici</summary></key>
+    <key name="colonne-app" type="as"><default>['memoria','cpu','disco']</default><summary>Colonne delle applicazioni</summary></key>
+    <key name="colonne-processi" type="as"><default>['pid','utente','memoria','cpu']</default><summary>Colonne dei processi</summary></key>
+    <key name="finestra" type="(iib)"><default>(1180,780,false)</default><summary>Larghezza, altezza, ingrandita</summary></key>
+  </schema>
+</schemalist>

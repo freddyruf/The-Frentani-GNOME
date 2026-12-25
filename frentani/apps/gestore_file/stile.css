@@ -1,0 +1,111 @@
+window.file { font-family: "Ubuntu Sans"; }
+.testata-legno {
+  min-height: 55px; padding: 0 5px 0 13px; background-color: #1A0C06; color: #ECEBE7;
+  background-image: linear-gradient(to top, #FFD1B3 1px, #170603 1px, #170603 4px, transparent 4px), url("../../tema/legno.jpg");
+  background-size: auto, 1920px 57px;
+}
+window.file .testata-legno button { background: none; color: #ECEBE7; min-width: 28px; min-height: 28px; padding: 0; margin: 13px 0; border: 0; border-radius: 8px; box-shadow: none; }
+window.file .testata-legno .viste button { margin: 0; }
+window.file .testata-legno button.legno:hover, window.file .testata-legno .viste button:hover { background: rgb(255 255 255 / 20%); }
+window.file .testata-legno button:disabled { opacity: .45; }
+.testata-legno .titolo { font-weight: 700; font-size: 12pt; }
+.testata-legno .viste { background: rgb(255 255 255 / 10%); border-radius: 8px; padding: 3px; margin: 13px 0; }
+window.file .testata-legno .viste button { min-width: 35px; min-height: 22px; border-radius: 5px; }
+window.file .testata-legno .viste button:checked { background: #EFEADC; color: #1D1D1B; }
+.testata-legno entry { background: rgb(255 255 255 / 14%); color: #ECEBE7; border-radius: 8px; min-height: 28px; margin: 13px 0; border: 0; box-shadow: none; outline-color: #EFEADC; caret-color: #EFEADC; }
+.testata-legno entry > text > placeholder { color: #ECEBE7; opacity: .85; }
+.testata-legno windowcontrols button > image { background: none; padding: 6px; border-radius: 8px; }
+.testata-legno windowcontrols button:hover > image { background: rgb(255 255 255 / 20%); }
+.testata-legno windowcontrols button.close:hover > image { background: #C0352B; }
+.testata-legno button:focus-visible { outline: 2px solid #EFEADC; outline-offset: 0; }
+
+.laterale { background: var(--laterale); }
+.laterale > viewport > box { padding: 5px 8px 13px 8px; }
+window.file .laterale button { background: none; border: 0; box-shadow: none; padding: 0 8px; min-height: 24px; margin-bottom: 1px; border-radius: 5px; font-weight: 400; color: var(--testo); }
+window.file .laterale button:hover { background: var(--sopra); }
+window.file .laterale button.gruppo { font-size: 8.25pt; font-weight: 700; color: var(--testo-secondario); margin-top: 9px; min-height: 20px; }
+window.file .laterale button.gruppo:hover { background: none; }
+window.file .laterale button.scelta {
+  background-color: #EFEADC; font-weight: 500;
+  background-image: linear-gradient(98deg, #C0352B, #C0352B); background-size: 8px 8px; background-repeat: no-repeat; background-position: 97% 50%;
+}
+window.file .laterale button.espelli { min-width: 24px; padding: 0; opacity: .7; margin-bottom: 0; }
+@media (prefers-color-scheme: dark) { window.file .laterale button.scelta { background-color: var(--riga); } }
+window.file paned > separator { min-width: 1px; background: linear-gradient(to right, var(--laterale), var(--laterale)); box-shadow: none; border: 0; }
+
+window.file gridview, window.file listview, window.file columnview, window.file .file-fondo { background: none; color: var(--testo); }
+gridview.icone { padding: 16px 8px; }
+gridview.icone > child { padding: 0; border-radius: 8px; margin: 6px; background: none; }
+gridview.icone > child:hover { background: var(--sopra); }
+gridview.icone > child:selected { background: var(--laterale); color: var(--testo); }
+.cella { padding: 8px 8px 10px 8px; }
+.didascalia { color: var(--testo-secondario); font-size: 9pt; }
+window.file entry selection, .dialogo-frentani entry selection { background: #9DB7C9; color: #1D1D1B; }
+rubberband { background: rgb(36 66 122 / 14%); border: 1px solid #24427A; }
+
+columnview.elenco > header > button { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 7px 10px; font-size: 9pt; font-weight: 700; color: var(--testo-secondario); }
+columnview.elenco > header > button label { color: var(--testo-secondario); opacity: 1; }
+columnview.elenco > header { border-bottom: 1px solid var(--linea); }
+columnview.elenco > listview { padding: 4px 8px; }
+columnview.elenco > listview > row { border-radius: 5px; min-height: 34px; padding: 0; background: none; }
+columnview.elenco > listview > row:nth-child(odd) { background: var(--riga-alterna); }
+columnview.elenco > listview > row:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--finestra); }
+columnview.elenco > listview > row:selected { background: var(--laterale); color: var(--testo); }
+columnview.elenco > listview > row > cell { padding: 0 10px; border: 0; }
+columnview.elenco .valore { color: var(--testo-secondario); font-size: 9pt; }
+
+.colonna { border-right: 1px solid var(--linea); }
+.colonna > listview { padding: 8px 5px; }
+.colonna > listview > row { border-radius: 5px; min-height: 26px; padding: 1px 8px; background: none; }
+.colonna > listview > row:selected { background: var(--laterale); color: var(--testo); }
+.colonna > listview:focus-within > row:selected { background: #9DB7C9; color: #1D1D1B; }
+.dati { padding: 0 21px; }
+.titolo-dati { font-weight: 700; font-size: 12pt; }
+
+.galleria { padding: 21px 21px 13px 21px; }
+.quadro { background: var(--laterale); border-radius: 8px; padding: 21px; }
+.striscia { padding: 21px 13px; min-height: 63px; }
+window.file listview.striscia { background: var(--laterale); }
+.striscia > row { padding: 9px; margin: 0 3px; border-radius: 8px; background: none; }
+.striscia > row:selected { background: var(--finestra); }
+
+listview.risultati { padding: 4px 8px; }
+listview.risultati > row { border-radius: 5px; padding: 5px 13px; background: none; }
+listview.risultati > row:selected { background: var(--laterale); color: var(--testo); }
+.filtri { padding: 8px 21px; }
+window.file button.pastiglia { background: var(--pulsante); color: var(--testo); border: 0; box-shadow: none; border-radius: 5px; min-height: 26px; padding: 0 11px; font-weight: 400; }
+window.file button.pastiglia.scelta { background: var(--primario); color: var(--su-primario); }
+
+.testata { padding: 11px 16px 8px 16px; }
+.titolo-luogo { font-family: "Allerta Stencil"; font-size: 15.75pt; }
+.vuota { color: var(--testo-secondario); font-size: 10.5pt; }
+.percorso { background: var(--laterale); min-height: 34px; padding: 0 13px; color: var(--testo-secondario); font-size: 9pt; }
+window.file .percorso button.pezzo { background: none; border: 0; box-shadow: none; padding: 0 5px; min-height: 24px; font-weight: 400; font-size: 9pt; color: var(--testo-secondario); border-radius: 5px; opacity: 1; filter: none; }
+.percorso button.pezzo:disabled label { color: var(--testo-secondario); opacity: 1; filter: none; }
+window.file .percorso button.pezzo:hover { background: var(--sopra); }
+
+window.file tabbar .box { background: var(--finestra); min-height: 30px; padding: 0; box-shadow: none; }
+window.file tabbar tab { background: var(--pulsante); color: var(--testo); border-radius: 0; min-height: 28px; margin: 0 2px 0 0; font-size: 9pt; }
+window.file tabbar tab:selected { background: var(--finestra); color: var(--testo); font-weight: 600; }
+
+.avviso { background: #1D1D1B; color: #EFEADC; border-radius: 999px; padding: 6px 8px 6px 21px; min-width: 420px; box-shadow: 0 8px 21px rgb(0 0 0 / 34%); margin: 8px 21px 21px 21px; font-family: "Inter Variable"; font-size: 9pt; }
+@media (prefers-color-scheme: dark) { .avviso { outline: 1px solid rgb(239 234 220 / 21%); outline-offset: -1px; } }
+window.file .avviso button { background: #EFEADC; color: #1D1D1B; border-radius: 999px; min-height: 34px; padding: 0 34px; border: 0; box-shadow: none; }
+
+popover.menu-frentani .intestazione { min-height: 26px; }
+popover.menu-frentani button.punto { min-width: 26px; min-height: 26px; padding: 0; }
+popover.menu-frentani button.punto:hover { background: rgb(239 234 220 / 20%); }
+.scelte { background: none; }
+.scelte > row { background: var(--riga); border-radius: 8px; margin-bottom: 4px; padding: 8px 13px; }
+.scelte > row:selected { background: var(--laterale); color: var(--testo); }
+
+.corpo-anteprima { background: #1D1D1B; color: #EFEADC; padding: 13px 21px; }
+.anteprima button.legno { background: none; color: #EFEADC; min-width: 28px; min-height: 28px; padding: 0; border: 0; box-shadow: none; }
+.anteprima .foglio { background: #F7F4EA; color: #1D1D1B; border-radius: 5px; }
+.anteprima .foglio textview, .anteprima .foglio textview > text { background: none; color: #1D1D1B; font-family: "IBM Plex Mono"; font-size: 9pt; }
+.anteprima .piede { font-size: 8.25pt; color: #9DB7C9; }
+
+box.server { padding: 0 11px 8px 11px; }
+window.file button.server { background: var(--riga); color: var(--testo); border: 0; box-shadow: none; border-radius: 5px; min-height: 34px; padding: 0 13px; }
+window.file button.server:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--riga); }
+.dialogo-frentani button.collegamento, .riga-dialogo menubutton > button { background: none; border: 0; box-shadow: none; padding: 0; min-height: 36px; font-weight: 500; color: var(--testo); }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<style-scheme id="frentani-scuro" name="Frentani scuro" version="1.0">
+  <author>Desktop Frentani</author>
+  <metadata><property name="variant">dark</property><property name="light-variant">frentani</property></metadata>
+  <color name="testo" value="#EFEADC"/>
+  <color name="fondo" value="#302E29"/>
+  <color name="scelto" value="#8FAAD9"/>
+  <color name="sul_scelto" value="#1D1D1B"/>
+  <color name="riga" value="#3A372F"/>
+  <color name="righe" value="#24231F"/>
+  <color name="spento" value="#A9A69E"/>
+  <color name="rosso" value="#E8776B"/>
+  <color name="verde" value="#7FB08C"/>
+  <color name="blu" value="#8FAAD9"/>
+  <color name="siena" value="#D08A74"/>
+  <color name="ocra" value="#D29A3A"/>
+  <style name="text" foreground="testo" background="fondo"/>
+  <style name="selection" foreground="sul_scelto" background="scelto"/>
+  <style name="cursor" foreground="rosso"/>
+  <style name="current-line" background="riga"/>
+  <style name="line-numbers" foreground="spento" background="righe"/>
+  <style name="current-line-number" foreground="testo" background="righe"/>
+  <style name="right-margin" foreground="spento" background="riga"/>
+  <style name="bracket-match" foreground="ocra" background="riga"/>
+  <style name="search-match" foreground="fondo" background="ocra"/>
+  <style name="def:comment" foreground="spento"/>
+  <style name="def:string" foreground="verde"/>
+  <style name="def:keyword" foreground="blu" bold="true"/>
+  <style name="def:type" foreground="siena"/>
+  <style name="def:constant" foreground="siena"/>
+  <style name="def:number" foreground="siena"/>
+  <style name="def:identifier" foreground="testo"/>
+  <style name="def:statement" foreground="blu" bold="true"/>
+  <style name="def:preprocessor" foreground="siena"/>
+  <style name="def:heading" foreground="blu" bold="true"/>
+  <style name="def:error" foreground="rosso"/>
+</style-scheme>

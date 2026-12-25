@@ -1,0 +1,123 @@
+/* Le app di GNOME con i colori di Figma. Con "contrasto elevato" non vale nulla di
+   questo foglio: ogni regola sta dentro una @media. Specifiche/13-tema-altre-app.md */
+@media (prefers-contrast: no-preference) {
+  :root {
+    --window-bg-color: #F7F4EA; --window-fg-color: #1D1D1B;
+    --view-bg-color: #FFFFFF; --view-fg-color: #1D1D1B;
+    --headerbar-bg-color: #F7F4EA; --headerbar-fg-color: #1D1D1B; --headerbar-backdrop-color: #F7F4EA;
+    --sidebar-bg-color: #E3DDCB; --sidebar-fg-color: #1D1D1B; --sidebar-backdrop-color: #E3DDCB;
+    --secondary-sidebar-bg-color: #EFEADC; --secondary-sidebar-fg-color: #1D1D1B;
+    --secondary-sidebar-backdrop-color: #EFEADC;
+    --card-bg-color: #FFFFFF; --card-fg-color: #1D1D1B;
+    --popover-bg-color: #F7F4EA; --popover-fg-color: #1D1D1B;
+    --dialog-bg-color: #F7F4EA; --dialog-fg-color: #1D1D1B;
+    --overview-bg-color: #EFEADC; --overview-fg-color: #1D1D1B;
+    --accent-bg-color: #1D1D1B; --accent-fg-color: #F7F4EA; --accent-color: #24427A;
+    --destructive-bg-color: #C0352B; --destructive-fg-color: #F7F4EA; --destructive-color: #C0352B;
+    --error-bg-color: #C0352B; --error-fg-color: #F7F4EA; --error-color: #C0352B;
+    --success-bg-color: #4F7A5A; --success-fg-color: #FFFFFF; --success-color: #3F6A4A;
+    --warning-bg-color: #D29A3A; --warning-fg-color: #1D1D1B; --warning-color: #A4553A;
+    --thumbnail-bg-color: #FFFFFF; --thumbnail-fg-color: #1D1D1B;
+    --active-toggle-bg-color: #1D1D1B; --active-toggle-fg-color: #F7F4EA;
+    --yaru-link-color: #24427A; --yaru-link-visited-color: #8E4730;
+    --window-radius: 13px;
+    --tasto: #E3DDCB; --tasto-sopra: #D6CFB9;
+    --scelto: #1D1D1B; --sul-scelto: #F7F4EA;
+  }
+
+  /* Titoli in Allerta Stencil, tasti squadrati. */
+  windowtitle .title, headerbar .title, .title-1, .title-2 { font-family: "Allerta Stencil"; font-weight: 400; font-size: 13pt; }
+  .title-1 { font-size: 21pt; }
+  windowtitle .subtitle { font-size: 8pt; }
+  /* Giradischi ha i suoi tasti tondi. */
+  window:not(.giradischi) button, entry, spinbutton { border-radius: 8px; }
+  headerbar button, headerbar menubutton > button, headerbar splitbutton {
+    background-color: var(--tasto); border-radius: 8px;
+  }
+  headerbar button:hover, headerbar menubutton > button:hover { background-color: var(--tasto-sopra); }
+  headerbar button:checked, headerbar button:active { background-color: var(--scelto); color: var(--sul-scelto); }
+  headerbar splitbutton button, headerbar .linked button { background-color: transparent; }
+  headerbar windowcontrols > button { background: none; }
+  headerbar windowcontrols > button > image { background-color: var(--tasto); border-radius: 8px; }
+  headerbar windowcontrols > button:hover > image { background-color: var(--tasto-sopra); }
+  headerbar windowcontrols > button.close:hover > image { background-color: #C0352B; color: #F7F4EA; }
+
+  /* Schede: attiva nera, le altre carta scura. */
+  tabbar tab { background-color: var(--tasto); border-radius: 5px; }
+  tabbar tab:hover { background-color: var(--tasto-sopra); }
+  tabbar tab:selected { background-color: var(--scelto); color: var(--sul-scelto); }
+
+  .navigation-sidebar row, .navigation-sidebar > row { border-radius: 5px; }
+  .navigation-sidebar row:selected { background-color: var(--scelto); color: var(--sul-scelto); }
+
+  /* Elenchi: ogni riga è una tessera. */
+  list.boxed-list { background: none; box-shadow: none; }
+  list.boxed-list > row { background-color: var(--card-bg-color); border: none; border-radius: 8px; margin-bottom: 4px; }
+  .card { border-radius: 13px; box-shadow: none; }
+
+  /* File: testata di legno, pagina di carta, scelta col punto rosso. */
+  window.view { font-family: "Ubuntu Sans"; --view-bg-color: #F7F4EA; }
+  window.view toolbarview > .top-bar {
+    background-color: #1A0C06; color: #ECEBE7;
+    background-image: linear-gradient(to top, #170603 3px, transparent 3px), url("legno.jpg");
+    background-size: auto, 1920px 55px;
+    box-shadow: 0 1px 0 #FFD1B3;
+    --headerbar-fg-color: #ECEBE7; --headerbar-shade-color: transparent;
+    --tasto: rgb(255 255 255 / 10%); --tasto-sopra: rgb(255 255 255 / 20%);
+    --scelto: #EFEADC; --sul-scelto: #1D1D1B;
+  }
+  window.view headerbar { background: none; color: #ECEBE7; min-height: 55px; }
+  window.view .top-bar .collapse-spacing, window.view .top-bar headerbar > windowhandle > box { padding-top: 0; padding-bottom: 0; }
+  window.view headerbar button { background-color: transparent; }
+  window.view headerbar button:hover { background-color: var(--tasto-sopra); }
+  window.view headerbar button:checked { background-color: var(--scelto); }
+  window.view headerbar windowcontrols > button > image { background-color: transparent; }
+  window.view headerbar .title { font-family: "Ubuntu Sans"; font-weight: 700; font-size: 12pt; }
+  window.view .nautilus-pathbar { background-color: rgb(255 255 255 / 14%); border-radius: 8px; }
+  window.view .navigation-sidebar row:selected {
+    color: #1D1D1B; background-color: #EFEADC;
+    background-image: linear-gradient(#C0352B, #C0352B); background-size: 8px 8px;
+    background-repeat: no-repeat; background-position: 96% 50%;
+  }
+  .nautilus-grid-view gridview > child, .nautilus-grid-view .nautilus-view-cell { border-radius: 8px; }
+  .nautilus-grid-view gridview > child:selected,
+  .nautilus-list-view columnview > listview > row:selected { background-color: #E3DDCB; color: #1D1D1B; }
+
+  /* Calcolatrice: quadrante nero, cifre bianche, uguale rosso. */
+  .display-container { background-color: #1D1D1B; color: #EFEADC; border-radius: 8px; }
+  .display-container textview, .display-container textview text, .display-container .history-view {
+    background: none; color: #EFEADC; font-family: "IBM Plex Mono"; caret-color: #C0352B;
+  }
+  .display-container .history-entry { border-top-color: rgb(239 234 220 / 13%); }
+  .math-buttons button { background-color: var(--tasto); border-radius: 8px; font-family: "IBM Plex Mono"; font-weight: 400; }
+  .math-buttons button:hover { background-color: var(--tasto-sopra); }
+  .math-buttons button.number-button, .math-buttons button.numeric-point-button { background-color: var(--card-bg-color); }
+  .math-buttons button.suggested-action, .math-buttons button.result-button { background-color: #C0352B; color: #F7F4EA; }
+}
+
+@media (prefers-contrast: no-preference) and (prefers-color-scheme: dark) {
+  :root {
+    --window-bg-color: #24231F; --window-fg-color: #EFEADC;
+    --view-bg-color: #302E29; --view-fg-color: #EFEADC;
+    --headerbar-bg-color: #1A1917; --headerbar-fg-color: #EFEADC; --headerbar-backdrop-color: #1A1917;
+    --sidebar-bg-color: #1A1917; --sidebar-fg-color: #EFEADC; --sidebar-backdrop-color: #1A1917;
+    --secondary-sidebar-bg-color: #24231F; --secondary-sidebar-fg-color: #EFEADC;
+    --secondary-sidebar-backdrop-color: #24231F;
+    --card-bg-color: #302E29; --card-fg-color: #EFEADC;
+    --popover-bg-color: #302E29; --popover-fg-color: #EFEADC;
+    --dialog-bg-color: #24231F; --dialog-fg-color: #EFEADC;
+    --overview-bg-color: #1A1917; --overview-fg-color: #EFEADC;
+    --accent-bg-color: #EFEADC; --accent-fg-color: #1D1D1B; --accent-color: #8FAAD9;
+    --destructive-color: #E8776B; --error-color: #E8776B;
+    --success-color: #7FB08C; --warning-color: #D29A3A;
+    --thumbnail-bg-color: #302E29; --thumbnail-fg-color: #EFEADC;
+    --active-toggle-bg-color: #EFEADC; --active-toggle-fg-color: #1D1D1B;
+    --yaru-link-color: #8FAAD9; --yaru-link-visited-color: #D98A6C;
+    --tasto: #302E29; --tasto-sopra: #45423A;
+    --scelto: #EFEADC; --sul-scelto: #1D1D1B;
+  }
+  window.view { --view-bg-color: #24231F; }
+  window.view .navigation-sidebar row:selected { color: #EFEADC; background-color: #302E29; }
+  .nautilus-grid-view gridview > child:selected,
+  .nautilus-list-view columnview > listview > row:selected { background-color: #45423A; color: #EFEADC; }
+}

@@ -1,0 +1,933 @@
+#panel {
+    height: 32px;
+    background-color: #22150f;
+    background-image: url("immagini/barra.png");
+    background-size: cover;
+    color: #ecebe7;
+    font-family: "Ubuntu Sans";
+    font-weight: bold;
+    font-size: 10.5pt;
+}
+
+#panel .panel-button {
+    color: #ecebe7;
+}
+
+#panel .clock {
+    font-weight: bold;
+    font-size: 10.5pt;
+}
+
+#panel #panelActivities {
+    -natural-hpadding: 0;
+    -minimum-hpadding: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+/* I margini vanno qui: St sovrascrive quelli impostati da codice. */
+#frentani-segno {
+    icon-size: 20px;
+    margin: 5px 8px 0 16px;
+}
+
+.frentani-dock-campo,
+.frentani-dock-blocco {
+    border-radius: 13px;
+    box-shadow: 0 8px 21px rgba(0, 0, 0, 0.3);
+}
+
+.frentani-dock-campo {
+    background-color: #efeadc;
+}
+
+.frentani-dock-blocco {
+    background-color: #1d1d1b;
+}
+
+.frentani-dock-tasto {
+    border-radius: 13px;
+}
+
+.frentani-dock-tasto:focus {
+    box-shadow: inset 0 0 0 2px #24427a;
+}
+
+.frentani-trattino {
+    border-radius: 2.5px;
+    background-color: #1d1d1b;
+}
+
+.frentani-trattino.attiva {
+    background-color: #c0352b;
+}
+
+.frentani-dock-linea {
+    width: 1px;
+    height: 34px;
+    background-color: #cad5e9;
+}
+
+/* Parte destra: simboli 16×16 ogni 30 px, a 7 px dall'alto, fino a 1904. */
+#panel #frentani-controllo { padding: 0 8px; margin: 0 4px 0 0; border-width: 0; }
+#panel #frentani-stato { spacing: 14px; }
+#panel #frentani-stato .panel-status-indicators-box { spacing: 14px; margin: 0 0 2px 0; padding: 0; }
+#panel #frentani-stato .system-status-icon { icon-size: 16px; padding: 0; margin: 0; }
+#panel #frentani-stato #frentani-sfondo-app { spacing: 8px; }
+
+#frentani-in-background {
+    width: 16px;
+    height: 16px;
+    background-color: rgba(236, 235, 231, 0.85);
+}
+#frentani-in-background.quadra { border-radius: 5px; }
+#frentani-in-background.tonda { border-radius: 8px; }
+
+.frentani-dock-nome {
+    background-color: #1d1d1b;
+    color: #efeadc;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-family: 'Ubuntu Sans';
+    font-weight: bold;
+    font-size: 10.5pt;
+}
+
+.frentani-dock-numero {
+    background-color: #c0352b;
+    color: #efeadc;
+    border-radius: 10px;
+    min-width: 8px;
+    height: 20px;
+    padding: 0 6px;
+    font-family: 'Ubuntu Sans';
+    font-weight: bold;
+    font-size: 9pt;
+    text-align: center;
+}
+.frentani-dock-avanzamento-fondo { background-color: #cad5e9; border-radius: 1.5px; }
+.frentani-dock-avanzamento { background-color: #24427a; border-radius: 1.5px; }
+
+/* Pannelli sul metallo: senza il guscio dei menu di GNOME. */
+.frentani-menu {
+    -arrow-rise: 0; -arrow-base: 0; -arrow-border-width: 0;
+    -arrow-background-color: transparent; -arrow-box-shadow: none;
+    padding: 0; margin: 0; -boxpointer-gap: 0;
+}
+.frentani-menu .popup-menu-content {
+    padding: 0; margin: 0; border: 0; border-radius: 21px;
+    background-color: transparent; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34);
+}
+#frentani-radice { color: #efeadc; font-family: 'Inter Variable'; font-size: 9.75pt; }
+.frentani-titolo { font-family: 'Allerta Stencil'; font-size: 25.5pt; }
+.frentani-titolo-piccolo { font-family: 'Allerta Stencil'; font-size: 18pt; }
+.frentani-nome { font-weight: bold; font-size: 10.5pt; }
+.frentani-stato-testo { font-size: 9pt; color: #c9c4b8; }
+.frentani-data { font-size: 9.75pt; color: #c9c4b8; }
+.frentani-power { font-weight: bold; font-size: 9.75pt; letter-spacing: 1px; }
+.frentani-scorciatoia, .frentani-sfondo-riga, .frentani-piccolo {
+    background-color: rgba(0, 0, 0, 0.45); border-radius: 8px;
+    font-weight: 500; font-size: 9pt;
+}
+.frentani-sfondo-riga { padding: 0 13px; }
+.frentani-azione {
+    background-color: rgba(0, 0, 0, 0.55); border-radius: 13px;
+    font-weight: 500; font-size: 9.75pt;
+}
+.frentani-con-icona { spacing: 8px; }
+.frentani-voce {
+    background-color: rgba(0, 0, 0, 0.45); border-radius: 8px;
+    padding: 0 13px; height: 44px; spacing: 13px;
+}
+.frentani-elenco { spacing: 5px; }
+.frentani-riga { background-color: rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 0; color: #efeadc; }
+.frentani-riga:hover { background-color: rgba(0, 0, 0, 0.7); }
+.frentani-riga:focus, .frentani-campo:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-nome-riga { font-weight: 600; font-size: 10.5pt; }
+.frentani-destra { font-size: 9.75pt; color: #c9c4b8; text-align: right; }
+.frentani-anello { border: 5px solid #ffffff; border-radius: 11px; background-color: #1d1d1b; }
+.frentani-spiega { font-size: 9.75pt; color: #c9c4b8; }
+.frentani-spiega.frentani-errore { color: #efeadc; font-weight: 600; }
+.frentani-campo {
+    background-color: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px;
+    color: #efeadc; caret-color: #efeadc; selection-background-color: #24427a; padding: 0 12px; font-size: 9.75pt;
+}
+.frentani-campo StLabel.hint-text { color: #8d8a83; }
+.frentani-azione.frentani-basso, .frentani-azione.frentani-tasto-riga { border-radius: 8px; }
+.frentani-azione.frentani-tasto-riga { font-size: 9pt; background-color: #2c2c29; }
+.frentani-azione.frentani-principale { background-color: #efeadc; color: #1d1d1b; }
+.frentani-azione.frentani-principale:hover { background-color: #ffffff; }
+.frentani-profilo { border-radius: 8px; color: #efeadc; }
+.frentani-profilo:checked { background-color: #efeadc; color: #1d1d1b; }
+.frentani-profilo:checked .frentani-stato-testo { color: #1d1d1b; }
+.frentani-cursore {
+    -barlevel-height: 5px; -barlevel-background-color: rgba(239, 234, 220, 0.22);
+    -barlevel-active-background-color: #efeadc; -barlevel-border-width: 0;
+    -barlevel-active-border-color: #efeadc; -slider-handle-radius: 10.5px;
+    -slider-handle-border-width: 0; color: #efeadc; height: 34px; padding: 0 10px;
+}
+.frentani-scheda:focus, .frentani-azione:focus, .frentani-voce:focus,
+.frentani-scorciatoia:focus, .frentani-profilo:focus, .frentani-accensione:focus {
+    box-shadow: inset 0 0 0 2px #9db7c9;
+}
+.frentani-scheda { border-radius: 13px; }
+.frentani-voce:hover, .frentani-azione:hover, .frentani-scorciatoia:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.frentani-linea { background-color: rgba(239, 234, 220, 0.15); }
+
+/* Finestrella del volume. */
+#frentani-finestrella { color: #efeadc; font-family: 'Inter Variable'; }
+.frentani-finestrella-etichetta { font-family: 'Michroma'; font-size: 6.75pt; }
+.frentani-finestrella-valore { font-weight: 500; font-size: 15.75pt; text-align: right; }
+.frentani-tacca { background-color: #50504c; border-radius: 1px; }
+.frentani-tacca.accesa { background-color: #efeadc; }
+.frentani-tacca.rossa { background-color: #c0352b; }
+
+/* Conferme di spegnimento, riavvio, uscita. */
+.modal-dialog.end-session-dialog {
+    width: 460px; padding: 0; spacing: 0; margin-bottom: 113px; border: 0; border-radius: 21px;
+    background-color: transparent; border-image: url("immagini/metallo-dialogo.png") 21 21 21 21;
+    color: #efeadc; font-family: 'Inter Variable'; box-shadow: none;
+}
+.end-session-dialog .message-dialog-title {
+    font-family: 'Allerta Stencil'; font-size: 18pt; font-weight: normal; text-align: left; padding: 0 8px 5px;
+}
+.end-session-dialog .message-dialog-description { font-size: 9.75pt; color: #c9c4b8; text-align: left; padding: 0 8px; }
+.modal-dialog.end-session-dialog .modal-dialog-content-box { margin: 0; padding: 0; spacing: 8px; }
+.modal-dialog.end-session-dialog .message-dialog-content { padding: 17px 13px 0; spacing: 10px; }
+.modal-dialog.end-session-dialog .modal-dialog-button-box { spacing: 8px; padding: 10px 21px 23px; }
+.modal-dialog.end-session-dialog .modal-dialog-button-box .modal-dialog-button {
+    background-color: rgba(0, 0, 0, 0.55); color: #efeadc; border-radius: 8px;
+    font-size: 9.75pt; font-weight: 500; margin: 0; padding: 0; border: 0; height: 40px;
+}
+.modal-dialog.end-session-dialog .modal-dialog-button-box .modal-dialog-button:last-child {
+    background-color: #efeadc; color: #1d1d1b;
+}
+.modal-dialog.end-session-dialog .modal-dialog-button-box .modal-dialog-button:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.modal-dialog.end-session-dialog .modal-dialog-button-box .modal-dialog-button:last-child:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-aggiorna { height: 44px; border-radius: 8px; padding: 0 13px; background-color: rgba(0, 0, 0, 0.45); }
+.frentani-aggiorna:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-aggiorna StLabel { font-size: 10.5pt; font-weight: 600; }
+.end-session-dialog .end-session-dialog-battery-warning, .end-session-dialog .dialog-list-title { background-color: transparent; border: 0; border-radius: 0; margin: 0; }
+.modal-dialog.end-session-dialog .end-session-dialog-battery-warning { color: #efeadc; font-size: 9.75pt; padding: 0 8px; }
+.end-session-dialog .dialog-list { margin: 0 13px; spacing: 8px; }
+.end-session-dialog .dialog-list-title { color: #a8a59c; font-size: 8.25pt; font-weight: 600; padding: 0 8px; text-align: left; }
+.end-session-dialog .dialog-list-box { spacing: 5px; }
+.end-session-dialog .dialog-list-item {
+    background-color: rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 8px 13px; spacing: 13px;
+}
+.end-session-dialog .dialog-list-item-title { font-size: 10.5pt; font-weight: 600; }
+.end-session-dialog .dialog-list-item .dialog-list-item-description { font-size: 9pt; color: #c9c4b8; }
+
+/* Centro audio. */
+.frentani-indietro-audio, .frentani-linguetta, .frentani-largo,
+.frentani-riga-audio, .frentani-dispositivo, .frentani-app {
+    background-color: #111110; border-radius: 8px; color: #efeadc;
+}
+.frentani-indietro-audio { font-size: 16.5pt; }
+.frentani-linguetta, .frentani-largo { font-size: 9.75pt; }
+.frentani-linguetta:checked { background-color: #efeadc; color: #1d1d1b; }
+.frentani-riga-audio { padding: 0; font-size: 9.75pt; }
+.frentani-centrato { text-align: center; }
+.frentani-app { border-radius: 13px; }
+.frentani-app-nome { font-weight: 500; font-size: 9pt; }
+.frentani-dispositivo { border: 2px solid transparent; padding: 0; }
+.frentani-dispositivo-nome, .frentani-stampato-chiaro { font-family: 'Michroma'; font-size: 7.5pt; }
+.frentani-stampato-chiaro { font-size: 6.75pt; }
+.frentani-stampato { font-family: 'Michroma'; font-size: 9pt; color: #8d8a83; }
+.frentani-banda { font-family: 'Michroma'; font-size: 5.25pt; color: #8d8a83; }
+.frentani-collegamento, .frentani-chiaro { font-size: 9.75pt; }
+.frentani-tenue { font-size: 9.75pt; color: #8d8a83; }
+.frentani-percento { font-weight: 500; font-size: 15.75pt; }
+.frentani-percento-piccolo { font-weight: 500; font-size: 8.625pt; }
+.frentani-riga-divide, .frentani-pista { background-color: #50504c; }
+.frentani-centro { background-color: #8d8a83; }
+.frentani-pallino { background-color: #efeadc; border-radius: 11px; }
+.frentani-spia { background-color: #50504c; }
+.frentani-spia.accesa { background-color: #ffffff; box-shadow: 0 0 8px rgba(255, 237, 191, 0.9); }
+.frentani-segmento { background-color: #464642; }
+.frentani-segmento.acceso { background-color: #efeadc; }
+.frentani-scorri { background-color: #8d8a83; border-radius: 12px; }
+.frentani-scorri.acceso { background-color: #1d1d1b; }
+.frentani-scorri-pallino { background-color: #efeadc; border-radius: 9px; }
+.frentani-freccia { color: #efeadc; font-size: 16.5pt; }
+.frentani-dispositivo:focus, .frentani-linguetta:focus, .frentani-largo:focus,
+.frentani-riga-audio:focus, .frentani-muto:focus, .frentani-scegli:focus,
+.frentani-indietro-audio:focus, #frentani-volume:focus, #frentani-mixer:focus,
+#frentani-volume-app:focus, #frentani-bilanciamento:focus {
+    box-shadow: inset 0 0 0 2px #9db7c9;
+}
+#frentani-volume, #frentani-mixer, #frentani-volume-app { border-radius: 999px; }
+
+/* Centro notifiche e calendario. */
+.frentani-menu.frentani-centro-menu { -boxpointer-gap: 8px; }
+.frentani-centro.popup-menu-content {
+    width: 878px; height: 782px; padding: 13px; margin: 0;
+    border-radius: 13px; background-color: #1d1d1b; color: #efeadc; border: 0;
+    box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34); font-family: 'Inter Variable';
+}
+.frentani-centro #calendarArea { padding: 0; }
+.frentani-centro .message-list { width: 448px; padding: 0; margin: 0 21px 0 0; border: 0; }
+.frentani-centro .message-view { padding: 0; margin: 0; }
+.frentani-notifiche-testa { padding: 4px 8px 8px; }
+.frentani-notifiche-titolo { font-family: 'Allerta Stencil'; font-size: 15.75pt; }
+.frentani-mono { font-family: 'IBM Plex Mono'; font-size: 9pt; color: #8d8a83; }
+.frentani-nome-piccolo { font-weight: 600; font-size: 9.75pt; }
+.frentani-disturbo { spacing: 13px; }
+.frentani-centro .message-list-controls {
+    padding: 8px 0 0; margin: 0; border-top: 1px solid #2c2c29; spacing: 13px;
+}
+.frentani-centro .message-list-clear-button {
+    width: 148px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 8px;
+    background-color: #2c2c29; color: #efeadc; font-weight: 600; font-size: 9.75pt;
+}
+
+.frentani-centro .message-list-placeholder { spacing: 13px; color: #8d8a83; }
+.frentani-centro .message-list-placeholder StLabel { font-family: 'Allerta Stencil'; font-size: 15.75pt; color: #efeadc; }
+.frentani-centro .message-list-placeholder .frentani-vuoto-spiega {
+    font-family: 'Inter Variable'; font-size: 9.75pt; color: #8d8a83; text-align: center; max-width: 300px;
+}
+.frentani-centro .message-list-clear-button:insensitive { color: #8d8a83; }
+
+.frentani-centro .message {
+    background-color: #f7f4ea; color: #1d1d1b; border-radius: 8px; border: 0;
+    box-shadow: none; margin: 0 0 8px; padding: 0;
+}
+.frentani-centro .message:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-centro .message:second-in-stack { background-color: #9c998f; }
+.frentani-centro .message:lower-in-stack { background-color: #5f5d57; }
+.frentani-centro .message-notification-group { margin: 0; padding: 0; }
+.frentani-centro .message .message-header { padding: 6px 8px 0 13px; margin: 0; spacing: 6px; }
+.frentani-centro .message .message-header-content { spacing: 8px; padding: 0; margin: 0; }
+.frentani-centro .message .message-title { color: #1d1d1b; font-weight: 600; font-size: 9.75pt; }
+.frentani-centro .message .event-time { font-family: 'IBM Plex Mono'; font-size: 8.25pt; color: #5f5c56; padding: 0; }
+.frentani-centro .message .message-box { padding: 0 13px 11px; margin: 0; spacing: 13px; }
+.frentani-centro .message .message-content { padding: 0; margin: 0; spacing: 0; }
+.frentani-centro .message .message-body { color: #5f5c56; font-size: 9.75pt; }
+.frentani-centro .message .message-icon { icon-size: 34px; border-radius: 5px; margin: 0; padding: 0; }
+.frentani-centro .message .message-close-button,
+.frentani-centro .message .message-expand-button {
+    width: 29px; height: 29px; padding: 0; margin: 0; border-radius: 8px;
+    background-color: #e3decd; color: #1d1d1b;
+}
+.frentani-centro .message .message-close-button StIcon,
+.frentani-centro .message .message-expand-button StIcon { icon-size: 14px; }
+.frentani-centro .message .message-close-button:focus,
+.frentani-centro .message .message-expand-button:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-centro .message .message-action-bin { padding: 0 13px 13px; }
+.frentani-centro .message .notification-buttons-bin, .frentani-risposta { spacing: 8px; padding: 0; margin: 0; }
+.frentani-centro .message .notification-button {
+    height: 34px; padding: 0 13px; margin: 0; border-radius: 8px; border: 0; font-size: 9.75pt; font-weight: 600;
+    background-color: #e3decd; color: #1d1d1b;
+}
+.frentani-centro .message .notification-button:first-child,
+.frentani-centro .message .notification-button.frentani-principale { background-color: #1d1d1b; color: #efeadc; }
+.frentani-centro .message .notification-button:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-risposta-campo {
+    height: 34px; padding: 0 11px; border-radius: 8px; border: 0; font-size: 9.75pt;
+    background-color: #ffffff; color: #1d1d1b; caret-color: #1d1d1b; selection-background-color: #9db7c9;
+}
+.frentani-risposta-campo:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-risposta-campo StLabel.hint-text { color: #5f5c56; }
+
+.frentani-gruppo-testa { padding: 0 0 0 8px; margin: 0; spacing: 8px; }
+.frentani-centro .message-group-title { color: #efeadc; font-weight: 600; font-size: 9.75pt; padding: 0; margin: 0; }
+.frentani-gruppo-tasto {
+    height: 26px; padding: 0 13px; border-radius: 8px; background-color: #2c2c29; color: #efeadc;
+    font-size: 9pt; font-weight: 500;
+}
+.frentani-gruppo-tasto:hover { background-color: #3a3a36; }
+.frentani-gruppo-tasto:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-gruppo-chiudi { width: 34px; padding: 0; }
+.frentani-gruppo-chiudi StIcon { icon-size: 12px; }
+
+.frentani-centro .message.media-message { background-color: #24427a; color: #efeadc; border-radius: 13px; margin: 0 0 13px; }
+.frentani-centro .message.media-message:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-centro .message.media-message .message-title { color: #efeadc; font-size: 11.25pt; }
+.frentani-centro .message.media-message .message-body { color: #9db7c9; }
+.frentani-centro .message.media-message .message-icon { icon-size: 89px; border-radius: 8px; color: #efeadc; }
+.frentani-lettore-app { color: #9db7c9; font-size: 9pt; }
+.frentani-lettore-comandi { spacing: 8px; }
+.frentani-centro .message.media-message .message-media-control {
+    width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 8px; background-color: transparent; color: #efeadc;
+}
+.frentani-centro .message.media-message .message-media-control:hover { background-color: rgba(239, 234, 220, 0.13); }
+.frentani-centro .message.media-message .message-media-control:insensitive { color: rgba(239, 234, 220, 0.4); }
+.frentani-centro .message.media-message .message-media-control:focus { box-shadow: inset 0 0 0 2px #d29a3a; }
+.frentani-centro .message.media-message .message-media-control.frentani-lettore-pausa {
+    width: 55px; background-color: #f7f4ea; color: #1d1d1b;
+}
+.frentani-lettore-barra { background-color: rgba(239, 234, 220, 0.3); border-radius: 1px; }
+.frentani-lettore-passata { background-color: #f7f4ea; border-radius: 1px; }
+.frentani-lettore-tempo { font-family: 'IBM Plex Mono'; font-size: 8.25pt; color: #9db7c9; }
+
+.frentani-centro .datemenu-calendar-column {
+    width: 409px; padding: 0; margin: 0; border: 0; spacing: 8px;
+}
+.frentani-centro .datemenu-today-button { padding: 0 8px; margin: 0; color: #efeadc; background-color: transparent; }
+.frentani-centro .datemenu-today-button .day-label { font-weight: 500; font-size: 9.75pt; color: #8d8a83; }
+.frentani-centro .datemenu-today-button .date-label { font-family: 'Allerta Stencil'; font-size: 25.5pt; font-weight: normal; }
+.frentani-centro .calendar {
+    background-color: #f7f4ea; color: #1d1d1b; border-radius: 13px; margin: 0; padding: 9px 12px 8px; border: 0;
+}
+.frentani-centro.popup-menu-content .calendar .calendar-month-label {
+    font-family: 'Allerta Stencil'; font-size: 13.5pt; font-weight: normal; color: #1d1d1b;
+    background-color: transparent; border: 0; box-shadow: none; text-align: left;
+}
+.frentani-centro .calendar .pager-button {
+    width: 34px; height: 34px; border-radius: 8px; background-color: #e3decd; color: #1d1d1b;
+}
+.frentani-centro.popup-menu-content .calendar .calendar-day {
+    width: 53px; height: 36px; margin: 1px 1px 2px; padding: 0; border-radius: 8px;
+    background-color: transparent; border: 0; box-shadow: none;
+    color: #1d1d1b; font-family: 'IBM Plex Mono'; font-size: 9.75pt; font-weight: normal;
+}
+.frentani-centro.popup-menu-content .calendar .calendar-day-heading {
+    width: 53px; margin: 1px; padding: 0; background-color: transparent; color: #8d8a83; font-family: 'IBM Plex Mono'; font-size: 8.25pt;
+}
+.frentani-centro.popup-menu-content .calendar .calendar-day.calendar-other-month { color: #a8a59c; }
+.frentani-centro.popup-menu-content .calendar .calendar-day.calendar-day-with-events { background-image: none; font-weight: normal; }
+.frentani-centro.popup-menu-content .calendar .calendar-day:focus,
+.frentani-centro.popup-menu-content .calendar .pager-button:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-centro.popup-menu-content .calendar .calendar-day.calendar-today { background-color: #1d1d1b; color: #efeadc; }
+.frentani-centro .calendar .calendar-day:selected { box-shadow: inset 0 0 0 2px #1d1d1b; }
+.frentani-centro .calendar .calendar-today:selected { box-shadow: none; }
+.frentani-centro .calendar .calendar-week-number { font-family: 'IBM Plex Mono'; color: #8d8a83; }
+
+.frentani-centro .datemenu-displays-section { padding: 0; margin: 0; }
+.frentani-centro .datemenu-displays-box { spacing: 8px; padding: 0; }
+.frentani-scheda-calendario {
+    background-color: #2c2c29; color: #efeadc; border-radius: 13px; padding: 13px; margin: 0; spacing: 8px; border: 0;
+}
+.frentani-scheda-calendario.frentani-solo-invito { padding: 0; }
+.frentani-invito { padding: 13px; border-radius: 13px; background-color: #2c2c29; color: #efeadc; }
+.frentani-invito:hover, .frentani-evento:hover { background-color: #3a3a36; }
+.frentani-invito:focus, .frentani-evento:focus, .frentani-scheda-calendario:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-invito-testo { font-size: 9.75pt; font-weight: 500; }
+.frentani-scheda-titolo { color: #a8a59c; font-size: 8.25pt; font-weight: 600; }
+.frentani-eventi-nessuno { color: #a8a59c; font-size: 9.75pt; }
+.frentani-eventi { padding: 13px 8px 8px 13px; }
+.frentani-eventi-elenco { spacing: 4px; }
+.frentani-eventi-scorre .frentani-eventi-elenco { padding-right: 13px; }
+.frentani-evento { height: 38px; border-radius: 8px; padding: 0 5px 0 0; color: #efeadc; background-color: transparent; }
+.frentani-evento-dentro { spacing: 12px; }
+.frentani-evento-nome { font-size: 9.75pt; font-weight: 500; }
+.frentani-evento-ora { font-family: 'IBM Plex Mono'; font-size: 8.25pt; color: #a8a59c; }
+.frentani-citta { height: 32px; padding: 0 11px; font-size: 9.75pt; text-align: left; }
+.frentani-dettaglio-titolo { font-family: 'Allerta Stencil'; font-size: 15.75pt; }
+.frentani-dettaglio-quando { font-family: 'IBM Plex Mono'; font-size: 9pt; color: #a8a59c; }
+.frentani-dettaglio-dati { spacing: 8px; padding: 8px 0; }
+.frentani-dettaglio-chiave { font-size: 9.75pt; color: #a8a59c; }
+.frentani-dettaglio-tasti { spacing: 8px; }
+.frentani-dettaglio .frentani-gruppo-tasto, .frentani-gruppo-tasto.frentani-alto { height: 34px; background-color: #1d1d1b; }
+.frentani-orologi { spacing: 5px; }
+.frentani-orologio-ora { spacing: 8px; }
+.frentani-orologio-cifre { font-family: 'IBM Plex Mono'; font-size: 13.5pt; }
+.frentani-meteo, .frentani-meteo-guscio { background-color: #9db7c9; color: #1d1d1b; border-radius: 13px; }
+.frentani-meteo { padding: 11px 13px; spacing: 5px; }
+.frentani-meteo-guscio:hover .frentani-meteo { background-color: #a9c1d1; }
+.frentani-meteo-guscio:focus .frentani-meteo { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-meteo-titolo { font-size: 8.25pt; font-weight: 600; }
+.frentani-meteo-gradi { font-family: 'Allerta Stencil'; font-size: 25.5pt; }
+.frentani-meteo-descrizione { font-size: 9.75pt; font-weight: 500; }
+.frentani-meteo-estremi, .frentani-meteo-ora { font-family: 'IBM Plex Mono'; font-size: 8.25pt; }
+.frentani-meteo-forte { font-weight: 600; font-size: 9pt; }
+.frentani-meteo-ore { border-top: 1px solid rgba(29, 29, 27, 0.25); padding-top: 6px; }
+.frentani-meteo-grande { font-family: 'Allerta Stencil'; font-size: 13.5pt; margin-top: 13px; }
+.frentani-meteo-nota { font-size: 9.75pt; }
+.frentani-meteo-tasto {
+    width: 100px; height: 31px; border-radius: 8px; margin-top: 5px;
+    background-color: #1d1d1b; color: #efeadc; font-size: 9.75pt; font-weight: 600;
+}
+.frentani-meteo-tasto:focus { box-shadow: inset 0 0 0 2px #d29a3a; }
+
+/* Avvisi a comparsa. */
+.notification-banner {
+    width: 448px; min-height: 0; background-color: #1d1d1b; color: #efeadc; border-radius: 13px;
+    border: 0; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34); margin: 6px 0 0; padding: 0;
+    font-family: 'Inter Variable';
+}
+.frentani-avviso-alto { padding: 10px 13px 21px; spacing: 13px; }
+.frentani-avviso-icona { icon-size: 34px; margin-top: 3px; color: #efeadc; }
+.frentani-avviso-testi { spacing: 1px; margin-top: 1px; }
+.notification-banner .message-header-content { spacing: 4px; margin: 0; padding: 0; }
+.notification-banner .message-title { font-weight: 600; font-size: 9.75pt; color: #efeadc; }
+.notification-banner .message-body { font-size: 9.75pt; color: #a8a59c; margin-top: 3px; }
+.notification-banner .message-source-title,
+.notification-banner .event-time { font-weight: 500; font-size: 8.25pt; color: #a8a59c; padding: 0; margin: 0; }
+.notification-banner .message-action-bin { padding: 0 13px 13px; }
+.notification-banner .notification-buttons-bin { spacing: 8px; padding: 0; margin: 0; }
+.notification-banner .notification-button {
+    height: 34px; padding: 0 13px; margin: 0; border: 0; border-radius: 8px;
+    background-color: #2c2c29; color: #efeadc; font-size: 9.75pt; font-weight: 600;
+}
+.notification-banner .notification-button:first-child,
+.notification-banner .notification-button.frentani-principale { background-color: #efeadc; color: #1d1d1b; }
+.notification-banner .notification-button:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.notification-banner .message-close-button {
+    width: 29px; height: 29px; padding: 0; margin: 0; background-color: #2c2c29; color: #efeadc; border-radius: 8px;
+}
+.notification-banner .message-close-button StIcon { icon-size: 12px; }
+
+.frentani-centro.popup-menu-content .calendar .pager-button.frentani-oggi {
+    width: 68px; font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 600; margin: 0 6px;
+}
+
+/* Attività, griglia e ricerca. */
+#overviewGroup .search-entry {
+    width: 474px; height: 20px; padding: 12px 13px; border-radius: 22px; border: 0;
+    background-color: rgba(0, 0, 0, 0.5); color: #efeadc; box-shadow: none;
+    font-family: 'Inter Variable'; font-size: 9.75pt;
+}
+#overviewGroup .search-entry:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+#overviewGroup .search-entry .search-entry-icon { width: 0; icon-size: 0; }
+#overviewGroup .search-entry.frentani-cerca-grande {
+    width: 1215px; height: 31px; border-radius: 13px; background-color: #1d1d1b;
+    border-left: 2px solid #c0352b;
+}
+.frentani-tutte {
+    width: 140px; height: 40px; border-radius: 13px; background-color: #efeadc; color: #1d1d1b;
+    font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 600;
+}
+.frentani-tutte:hover, .frentani-tutte:focus { background-color: #ffffff; }
+#overviewGroup .workspace-thumbnails { spacing: 20px; margin-top: 17px; }
+#overviewGroup .workspace-thumbnail { border: 1px solid rgba(239, 234, 220, 0.4); border-radius: 8px; }
+#overviewGroup .workspace-thumbnail-indicator {
+    border: 0; background-color: rgba(239, 234, 220, 0.35); border-radius: 8px;
+}
+
+#overviewGroup .icon-grid {
+    row-spacing: 34px; column-spacing: 13px; max-row-spacing: 34px; max-column-spacing: 13px;
+    page-padding-top: 0; page-padding-bottom: 0;
+}
+#overviewGroup .overview-tile {
+    width: 118px; height: 118px; padding: 13px; border-radius: 13px;
+    font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 500; color: #efeadc;
+}
+/* Schermi bassi: le stesse 40 app, più fitte. */
+#overviewGroup.frentani-fitta .icon-grid {
+    row-spacing: 8px; column-spacing: 13px; max-row-spacing: 21px; max-column-spacing: 21px;
+}
+#overviewGroup.frentani-fitta .overview-tile { width: 84px; height: 84px; padding: 5px; font-size: 8.25pt; }
+#overviewGroup .overview-tile:hover, #overviewGroup .overview-tile:focus {
+    background-color: rgba(239, 234, 220, 0.18);
+}
+#overviewGroup.frentani-griglia .overview-tile { color: #1d1d1b; }
+#overviewGroup.frentani-griglia .overview-tile:hover,
+#overviewGroup.frentani-griglia .overview-tile:focus { background-color: #e3ddcb; }
+#overviewGroup .overview-tile.app-folder { background-color: #e3ddcb; color: #1d1d1b; }
+#overviewGroup .page-indicator { width: 34px; height: 34px; padding: 0; }
+#overviewGroup .page-indicator .page-indicator-icon {
+    width: 13px; height: 13px; border-radius: 0; background-color: transparent; border: 2px solid #1d1d1b;
+}
+#overviewGroup .page-indicator.frentani-attuale .page-indicator-icon { background-color: #c0352b; border-color: #c0352b; }
+/* Cartella aperta (42:1832). */
+.app-folder-dialog {
+    border-radius: 21px; padding: 0; color: #efeadc; border: 0;
+    background-color: #222220; background-image: url("immagini/metallo-grande.png");
+}
+.app-folder-dialog .folder-name-container { padding: 21px 21px 0 34px; spacing: 13px; }
+.app-folder-dialog .folder-name-label, .app-folder-dialog .folder-name-entry {
+    font-family: 'Allerta Stencil'; font-size: 21pt; font-weight: normal; color: #efeadc; text-align: left;
+}
+.app-folder-dialog .folder-name-entry { width: 474px; border-radius: 13px; background-color: rgba(0, 0, 0, 0.45); }
+.app-folder-dialog .icon-button { border: 0; box-shadow: none; color: #efeadc; background-color: transparent; border-radius: 13px; padding: 9px; }
+.app-folder-dialog .icon-button:hover, .app-folder-dialog .icon-button:focus,
+.app-folder-dialog .icon-button:checked { background-color: rgba(239, 234, 220, 0.18); }
+#overviewGroup .app-folder-dialog .overview-tile { color: #efeadc; }
+#overviewGroup .app-folder-dialog .overview-tile:hover,
+#overviewGroup .app-folder-dialog .overview-tile:focus { background-color: rgba(239, 234, 220, 0.18); }
+
+/* Anteprime delle finestre (42:1609). */
+.frentani-anteprima { padding: 0 5px 13px 13px; spacing: 8px; border-radius: 13px 13px 0 0; background-color: #1d1d1b; }
+.frentani-anteprima:hover { background-color: #3a3a36; }
+.frentani-anteprima-titolo { font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 600; color: #efeadc; }
+.frentani-anteprima-chiudi { width: 26px; height: 26px; border-radius: 8px; color: #efeadc; icon-size: 16px; }
+.frentani-anteprima-chiudi:hover, .frentani-anteprima-chiudi:focus { background-color: #c0352b; }
+
+/* Ricerca (42:1885). */
+.frentani-ricerca {
+    width: 758px; padding: 21px; border-radius: 21px; color: #efeadc;
+    background-color: #222220; background-image: url("immagini/metallo-grande.png");
+}
+#searchResults { margin-top: 48px; }
+#searchResultsContent { max-width: 758px; spacing: 13px; padding: 0; }
+.search-section, .search-section-content, .list-search-results {
+    margin: 0; padding: 0; spacing: 5px; border: 0; background-color: transparent; color: #efeadc; box-shadow: none;
+}
+.search-section-separator { height: 0; }
+.frentani-ricerca-testa { padding: 0 13px 8px; min-height: 21px; }
+.frentani-ricerca-testa StLabel { font-family: 'Inter Variable'; font-size: 9pt; font-weight: 700; color: #c9c4b8; }
+.frentani-ricerca-altri { font-family: 'Inter Variable'; font-size: 9pt; color: #efeadc; border-radius: 8px; padding: 2px 8px; }
+.frentani-ricerca-altri:hover, .frentani-ricerca-altri:focus { background-color: rgba(239, 234, 220, 0.18); }
+.list-search-result {
+    height: 44px; padding: 0 13px; border-radius: 8px; background-color: rgba(0, 0, 0, 0.45); color: #efeadc;
+}
+.list-search-result:hover, .list-search-result:focus, .list-search-result:selected,
+.grid-search-result:hover, .grid-search-result:focus, .grid-search-result:selected {
+    background-color: rgba(239, 234, 220, 0.18);
+}
+.list-search-result-title, .list-search-result-description { font-family: 'Inter Variable'; font-size: 9.75pt; color: #efeadc; }
+.list-search-result-description { color: #c9c4b8; }
+.grid-search-results { spacing: 13px; }
+#overviewGroup .grid-search-results .overview-tile { color: #efeadc; }
+.search-statustext { font-family: 'Inter Variable'; font-size: 15.75pt; font-weight: 500; color: #1d1d1b; }
+
+/* Cambio finestra. */
+.switcher-list {
+    border-radius: 21px; border: 0; padding: 21px 33px 24px; color: #efeadc;
+    background-color: transparent; border-image: url("immagini/metallo-dialogo.png") 21 21 21 21;
+    font-family: 'Inter Variable'; font-size: 10.5pt; font-weight: 500;
+}
+.switcher-list .switcher-list-item-container { spacing: 34px; }
+.switcher-list .item-box { border-radius: 13px; padding: 13px; }
+.switcher-list .item-box:outlined { background-color: rgba(239, 234, 220, 0.09); }
+.switcher-list .item-box:selected { background-color: rgba(239, 234, 220, 0.18); color: #efeadc; }
+.switcher-list .alt-tab-app { width: 129px; height: 129px; }
+
+/* Blocco e sblocco. */
+.frentani-velo-blocco { background-color: #1d1d1b; }
+.unlock-dialog-clock-time {
+    font-family: 'Allerta Stencil'; font-size: 108pt; font-weight: normal; color: #efeadc;
+}
+.unlock-dialog-clock-date { font-family: 'Inter Variable'; font-size: 18pt; font-weight: normal; color: #efeadc; }
+.unlock-dialog-clock-hint { font-family: 'Inter Variable'; font-size: 10.5pt; color: #8d8a83; }
+.unlock-dialog .user-widget-label {
+    font-family: 'Inter Variable'; font-size: 18pt; font-weight: 600; color: #efeadc;
+}
+.unlock-dialog .login-dialog-prompt-entry {
+    width: 374px; height: 22px; padding: 13px; border: 0; border-radius: 13px;
+    background-color: #efeadc; color: #1d1d1b; box-shadow: none; caret-color: #c0352b;
+}
+.unlock-dialog .login-dialog-prompt-entry:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.unlock-dialog .switch-user-button {
+    width: 200px; height: 44px; padding: 0; font-family: 'Inter Variable'; font-size: 10.5pt; font-weight: 500;
+    border-radius: 13px; background-color: rgba(239, 234, 220, 0.12); color: #efeadc;
+}
+.unlock-dialog .switch-user-button:hover, .unlock-dialog .switch-user-button:focus { background-color: rgba(239, 234, 220, 0.25); }
+#unlockDialogNotifications, .unlock-dialog-notifications-container { width: 400px; padding: 0; margin: 0; spacing: 8px; }
+.unlock-dialog-notification-source {
+    padding: 13px 21px; min-height: 40px; border-radius: 13px; background-color: #222220; color: #efeadc; border: 0;
+}
+.unlock-dialog-notification-source.critical { border-left: 3px solid #c0352b; }
+.unlock-dialog-notification-icon { width: 0; height: 0; icon-size: 0; padding: 0; margin: 0; }
+.unlock-dialog-notification-label { font-family: 'Inter Variable'; font-size: 10.5pt; font-weight: 600; color: #efeadc; padding: 0; }
+.unlock-dialog-notification-count-text {
+    font-family: 'Inter Variable'; font-size: 9pt; font-weight: 400; color: #c9c4b8;
+    padding: 0; margin: 0; background-color: transparent; border-radius: 0;
+}
+.unlock-dialog .login-dialog-message, .unlock-dialog .caps-lock-warning-label {
+    font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 400; color: #c9c4b8; text-align: center;
+}
+.unlock-dialog .login-dialog-message-warning { color: #ff9384; }
+.unlock-dialog .user-widget { margin-bottom: 98px; }
+.unlock-dialog .user-widget .user-icon { icon-size: 136px; }
+
+/* Menu contestuali (42:1995). */
+.popup-menu-content {
+    background-color: #1d1d1b; color: #efeadc; border: 0; border-radius: 13px; padding: 8px;
+    min-width: 254px; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34);
+    font-family: 'Inter Variable'; font-size: 9.75pt;
+}
+.popup-menu-content .popup-menu-item { border-radius: 8px; min-height: 22px; padding-top: 6px; padding-bottom: 6px; }
+.popup-menu-content .popup-menu-item:hover, .popup-menu-content .popup-menu-item:focus {
+    background-color: #efeadc; color: #1d1d1b;
+}
+.popup-menu-content .popup-separator-menu-item-separator { background-color: #3a3a36; }
+
+/* Cambio area di lavoro e lingua. */
+.workspace-switcher, .resize-popup {
+    background-color: #1d1d1b; color: #efeadc; border: 0; border-radius: 21px;
+    font-family: 'Inter Variable';
+}
+.workspace-switcher.frentani-cambio-area {
+    padding: 0; margin-bottom: 170px; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34);
+}
+.frentani-area { background-color: #3a3a36; border-radius: 8px; }
+.frentani-area.attiva { background-color: #9db7c9; }
+.frentani-area-finestra { background-color: rgba(239, 234, 220, 0.55); border-radius: 3px; }
+.frentani-area.attiva .frentani-area-finestra { background-color: #1d1d1b; }
+.frentani-area-nome { color: #8d8a83; font-size: 9pt; text-align: center; }
+.frentani-area-nome.attiva { color: #efeadc; font-weight: 600; }
+.frentani-cambio-aiuto { font-family: 'IBM Plex Mono'; font-size: 8.25pt; color: #8d8a83; }
+.switcher-list.frentani-cambio-lingua { border-image: none; background-color: #1d1d1b; padding: 21px 21px 49px 21px; }
+.switcher-list.frentani-cambio-lingua .switcher-list-item-container { spacing: 11px; }
+.switcher-list.frentani-cambio-lingua .item-box {
+    width: 96px; height: 100px; padding: 0; background-color: #3a3a36;
+}
+.switcher-list.frentani-cambio-lingua .item-box:selected { background-color: #24427a; }
+.frentani-cambio-lingua .input-source-switcher-symbol {
+    width: 96px; height: 66px; font-family: 'Allerta Stencil'; font-size: 25.5pt; font-weight: normal;
+}
+.frentani-cambio-lingua .item-box StLabel { font-size: 9pt; }
+.frentani-cambio-lingua .input-source-switcher-symbol StLabel { font-size: 25.5pt; }
+
+/* Menu della barra (54:57013, 115:102984) e disposizione dei tasti (54:57509). */
+#panel .panel-button.frentani-tasto-barra {
+    width: 30px; height: 26px; margin: 3px 1px; padding: 0; border: 0; border-radius: 8px;
+    -natural-hpadding: 7px; -minimum-hpadding: 7px;
+}
+#panel .panel-button.frentani-tasto-barra:hover, #panel .panel-button.frentani-tasto-barra:active,
+#panel .panel-button.frentani-tasto-barra:checked { background-color: rgba(236, 235, 231, 0.16); box-shadow: none; }
+#panel .frentani-tasto-barra .system-status-icon { icon-size: 16px; padding: 0; margin: 0; }
+.popup-menu-content.frentani-menu-barra { width: 254px; min-width: 254px; margin: 0; }
+.frentani-menu-barra .popup-menu-item { padding: 6px 8px; spacing: 9px; min-height: 22px; max-height: 22px; }
+.frentani-menu-barra .popup-separator-menu-item, .frentani-sottomenu .popup-separator-menu-item {
+    padding: 8px; min-height: 1px; max-height: 1px; background-color: transparent;
+}
+.frentani-menu-dock { -boxpointer-gap: 34px; }
+.frentani-menu-icona { icon-size: 16px; }
+.frentani-menu-tasti { font-family: 'IBM Plex Mono'; font-size: 8.25pt; color: #8d8a83; }
+.popup-menu-item:hover .frentani-menu-tasti, .popup-menu-item:focus .frentani-menu-tasti { color: #1d1d1b; }
+.messages-indicator { icon-size: 5px; width: 5px; height: 5px; margin: 0 8px; border-radius: 2.5px; background-color: #c0352b; }
+.messages-indicator.zitto { icon-size: 14px; width: 14px; height: 14px; border-radius: 0; background-color: transparent; color: #ecebe7; }
+.frentani-velo { background-color: rgba(29, 29, 27, 0.55); }
+.frentani-disposizione {
+    background-color: #f7f4ea; color: #1d1d1b; border-radius: 21px;
+    box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34);
+}
+.frentani-disposizione-titolo { font-family: 'Allerta Stencil'; font-size: 15.75pt; }
+.frentani-disposizione-chiudi { border-radius: 8px; color: #1d1d1b; font-size: 9.75pt; }
+.frentani-disposizione-chiudi:hover { background-color: #e3ddcb; }
+.frentani-disposizione-chiudi:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-disposizione-tasto {
+    background-color: #ffffff; border: 1px solid #cfc9b8; border-radius: 8px; text-align: center;
+    font-family: 'IBM Plex Mono'; font-size: 12pt; padding-top: 16px;
+}
+
+/* Dialoghi della Shell (42:2368): larghi 500, margini 34, pulsanti 210×44. */
+.modal-dialog {
+    width: 500px; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 21px; color: #efeadc;
+    background-color: transparent; border-image: url("immagini/metallo-dialogo.png") 21 21 21 21;
+    box-shadow: none; font-family: 'Inter Variable'; font-size: 10.5pt;
+}
+.modal-dialog .modal-dialog-content-box { margin: 0; padding: 26px 34px 21px; spacing: 13px; }
+.modal-dialog .message-dialog-content { spacing: 8px; }
+.modal-dialog .message-dialog-title {
+    font-family: 'Allerta Stencil'; font-size: 18pt; font-weight: normal; text-align: left; color: #efeadc;
+}
+.modal-dialog .message-dialog-description { font-size: 10.5pt; color: #c9c4b8; text-align: left; }
+.modal-dialog .modal-dialog-button-box { margin: 0; padding: 0 34px 32px; spacing: 12px; }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button {
+    height: 44px; margin: 0; padding: 0; border: 0; border-radius: 13px; box-shadow: none;
+    background-color: rgba(0, 0, 0, 0.55); color: #efeadc; font-weight: 500; font-size: 9.75pt;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover { background-color: rgba(0, 0, 0, 0.8); }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:last-child { background-color: #efeadc; color: #1d1d1b; }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:last-child:hover { background-color: #ffffff; }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:insensitive,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:last-child:insensitive {
+    background-color: rgba(239, 234, 220, 0.14); color: #a8a59c;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:last-child:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.modal-dialog StEntry, .modal-dialog .run-dialog-entry, .prompt-dialog .prompt-dialog-password-entry,
+.prompt-dialog .prompt-dialog-password-grid .prompt-dialog-password-entry {
+    width: 406px; min-height: 24px; margin: 0; padding: 8px 13px; border: 0; border-radius: 8px; box-shadow: none;
+    background-color: rgba(0, 0, 0, 0.6); color: #efeadc; caret-color: #c0352b;
+    font-family: 'IBM Plex Mono'; font-size: 10.5pt;
+}
+.prompt-dialog .prompt-dialog-password-grid .prompt-dialog-password-entry { width: 382px; }
+.modal-dialog StEntry:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.modal-dialog StEntry StLabel.hint-text { color: #a8a59c; font-family: 'Inter Variable'; }
+.modal-dialog StEntry StIcon { color: #c9c4b8; }
+/* Esegui: l'errore sta nello spazio tra il campo e i pulsanti. */
+.run-dialog .message-dialog-content { spacing: 8px; }
+.run-dialog .run-dialog-entry { margin-top: 34px; }
+.run-dialog .run-dialog-description { color: #ff9384; font-size: 9pt; text-align: left; min-height: 16px; }
+.run-dialog .modal-dialog-content-box { padding-bottom: 8px; }
+.prompt-dialog .prompt-dialog-password-layout { spacing: 5px; }
+.prompt-dialog .prompt-dialog-error-label, .prompt-dialog .prompt-dialog-info-label,
+.prompt-dialog .prompt-dialog-null-label, .modal-dialog .caps-lock-warning-label {
+    margin: 0; padding: 3px 0; border-radius: 0; background-color: transparent; text-align: left; font-size: 9pt;
+}
+.prompt-dialog .prompt-dialog-error-label { color: #ff9384; }
+.prompt-dialog .prompt-dialog-info-label { color: #c9c4b8; }
+.modal-dialog .caps-lock-warning-label { color: #d29a3a; }
+/* Permessi (53:59476): chiari, larghi 480, pulsanti uno sotto l'altro. */
+.frentani-permesso .modal-dialog {
+    width: 480px; border-radius: 13px; border-image: none; background-color: #f7f4ea; color: #1d1d1b; font-size: 9.75pt;
+}
+.frentani-permesso .modal-dialog-content-box { padding: 13px 13px 34px; }
+.frentani-permesso .message-dialog-content { padding: 0 42px; spacing: 5px; }
+.frentani-permesso .message-dialog-title { font-size: 15.75pt; color: #1d1d1b; text-align: center; }
+.frentani-permesso .message-dialog-description { font-size: 9.75pt; color: #6f6b60; text-align: center; }
+.frentani-permesso .modal-dialog-button-box { padding: 0 21px 21px; spacing: 8px; }
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button,
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button:last-child {
+    height: 34px; border-radius: 8px; background-color: #e3ddcb; color: #1d1d1b;
+}
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button:hover,
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button:last-child:hover { background-color: #d6cfba; }
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button.frentani-permesso-si { background-color: #1d1d1b; color: #f7f4ea; }
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button.frentani-permesso-si:hover { background-color: #000000; }
+.frentani-permesso .modal-dialog-button-box .modal-dialog-button.frentani-permesso-si:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-permesso-chiudi { width: 34px; height: 34px; border-radius: 8px; background-color: #e3ddcb; color: #1d1d1b; }
+.frentani-permesso-chiudi:hover { background-color: #d6cfba; }
+.frentani-permesso-chiudi:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.frentani-permesso-chiudi StIcon { icon-size: 13px; }
+.frentani-permesso .check-box { color: #1d1d1b; }
+.frentani-permesso .check-box StIcon { border-color: #8d8a83; }
+.frentani-permesso .check-box:checked StIcon { background-color: #1d1d1b; color: #f7f4ea; }
+.modal-dialog .polkit-dialog-user-layout { spacing: 13px; margin: 0; padding-top: 8px; }
+.modal-dialog .polkit-dialog-user-layout .user-icon { icon-size: 34px; border-radius: 17px; background-color: rgba(0, 0, 0, 0.45); color: #efeadc; }
+.modal-dialog .polkit-dialog-user-label, .modal-dialog .polkit-dialog-user-root-label {
+    color: #efeadc; font-size: 9.75pt; font-weight: 600; text-align: center;
+}
+.frentani-dettagli-tasto { color: #c9c4b8; font-size: 9pt; padding: 3px 8px; border-radius: 8px; }
+.frentani-dettagli-tasto:hover, .frentani-dettagli-tasto:checked { color: #efeadc; background-color: rgba(0, 0, 0, 0.45); }
+.frentani-dettagli-tasto:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-dettagli { color: #c9c4b8; font-family: 'IBM Plex Mono'; font-size: 8.25pt; }
+.modal-dialog .check-box StIcon { border: 2px solid #a8a59c; }
+.modal-dialog .check-box:checked StIcon { background-color: #efeadc; color: #1d1d1b; border-color: transparent; }
+.modal-dialog .check-box StLabel { font-size: 9.75pt; font-weight: 400; }
+.modal-dialog .check-box:focus { box-shadow: inset 0 0 0 2px #9db7c9; border-radius: 8px; }
+/* Elenchi dentro un dialogo: programmi che usano un disco. */
+.modal-dialog .dialog-list { margin: 0; spacing: 8px; }
+.modal-dialog .dialog-list-title { color: #a8a59c; font-size: 8.25pt; font-weight: 600; text-align: left; }
+.modal-dialog .dialog-list-box { spacing: 5px; }
+.modal-dialog .dialog-list-item { background-color: rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 8px 13px; spacing: 13px; }
+.modal-dialog .dialog-list-item-title { font-size: 10.5pt; font-weight: 600; color: #efeadc; }
+.modal-dialog .dialog-list-item .dialog-list-item-description { font-size: 9pt; color: #c9c4b8; }
+/* Dispositivo audio (105:100352): tre caselle da 138×144. */
+.modal-dialog.audio-device-selection-dialog .modal-dialog-content-box { padding-bottom: 8px; }
+.audio-device-selection-dialog .audio-selection-box { spacing: 9px; padding-top: 13px; }
+.audio-device-selection-dialog .audio-selection-box .audio-selection-device {
+    background-color: rgba(0, 0, 0, 0.55); color: #efeadc; border-radius: 13px; padding: 3px 0;
+}
+.audio-device-selection-dialog .audio-selection-box .audio-selection-device:hover { background-color: rgba(0, 0, 0, 0.8); color: #efeadc; }
+.audio-device-selection-dialog .audio-selection-box .audio-selection-device:focus {
+    background-color: rgba(0, 0, 0, 0.55); color: #efeadc; box-shadow: inset 0 0 0 2px #9db7c9;
+}
+.audio-device-selection-dialog .audio-selection-box .audio-selection-device .audio-selection-device-box { height: 90px; padding: 24px 0; spacing: 13px; }
+.audio-device-selection-dialog .audio-selection-box .audio-selection-device .audio-selection-device-icon { icon-size: 55px; }
+.audio-selection-device-label { font-size: 9pt; font-weight: 500; }
+/* Cambio schermo (105:99800): quattro caselle da 144. */
+.switcher-list.frentani-cambio-schermo { padding: 21px; }
+.switcher-list.frentani-cambio-schermo .switcher-list-item-container { spacing: 8px; }
+.switcher-list.frentani-cambio-schermo .item-box { padding: 0; border-radius: 13px; }
+.switcher-list.frentani-cambio-schermo .item-box:selected { background-color: rgba(239, 234, 220, 0.14); }
+.switcher-list.frentani-cambio-schermo .alt-tab-app { width: 144px; height: 113px; padding: 24px 0 7px; spacing: 8px; }
+.frentani-barra-rossa { width: 34px; height: 5px; }
+.item-box:selected .frentani-barra-rossa { background-color: #c0352b; }
+/* Menu di una finestra (42:1943). */
+.popup-menu-content.frentani-menu-finestra { width: 334px; min-width: 334px; }
+
+/* Messaggio in alto con Annulla (53:32097): 450×74. */
+.frentani-messaggio {
+    width: 408px; min-height: 74px; padding: 0 21px; spacing: 21px; border-radius: 13px;
+    background-color: #1d1d1b; color: #efeadc; box-shadow: 0 8px 21px rgba(0, 0, 0, 0.34);
+    font-family: 'Inter Variable'; font-size: 9.75pt;
+}
+.frentani-messaggio-scritte { spacing: 5px; }
+.frentani-messaggio-titolo { font-weight: 600; }
+.frentani-messaggio-testo { color: #a9a59a; font-size: 9pt; }
+.frentani-messaggio-tasto {
+    height: 33px; min-width: 97px; border-radius: 8px; background-color: #3a3a36; color: #efeadc; font-weight: 500;
+}
+.frentani-messaggio-tasto:hover { background-color: #4a4a45; }
+.frentani-messaggio-tasto:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+
+/* Affiancamento. */
+.tile-preview {
+    background-color: rgba(239, 234, 220, 0.2); border: 2px solid #efeadc; border-radius: 13px;
+}
+
+/* Selettore emoji (54:66148). */
+.frentani-emoji {
+    background-color: #1d1d1b; border-radius: 13px; color: #efeadc;
+    box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34); font-family: 'Inter Variable'; font-size: 9.75pt;
+}
+.frentani-punto { background-color: #c0352b; border-radius: 6px; }
+.frentani-emoji-cerca {
+    background-color: #3a3a36; color: #efeadc; border: 0; border-radius: 8px; padding: 0 13px;
+    caret-color: #c0352b; box-shadow: none;
+}
+.frentani-emoji-cerca:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-emoji-cerca StLabel.hint-text { color: #8d8a83; }
+.frentani-emoji-scheda, .frentani-emoji-tasto {
+    font-family: 'Noto Color Emoji'; border-radius: 8px; padding: 0; background-color: transparent;
+}
+.frentani-emoji-scheda { font-size: 12.75pt; }
+.frentani-emoji-tasto { font-size: 19.5pt; }
+.frentani-emoji-scheda:checked, .frentani-emoji-scheda:hover, .frentani-emoji-tasto:hover { background-color: #3a3a36; }
+.frentani-emoji-scheda:focus, .frentani-emoji-tasto:focus, .frentani-emoji-tono:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-emoji-titolo { color: #8d8a83; font-weight: 500; }
+.frentani-emoji-avviso { font-weight: 600; font-size: 10.5pt; }
+.frentani-emoji-spiega { color: #8d8a83; padding-top: 8px; }
+.frentani-emoji-tono { background-color: #3a3a36; color: #efeadc; border-radius: 8px; font-weight: 500; }
+.frentani-emoji-toni { background-color: #f7f4ea; border-radius: 13px; box-shadow: 0 8px 21px rgba(0, 0, 0, 0.3); }
+.frentani-emoji-toni .frentani-emoji-tasto:hover { background-color: #e3ddcb; }
+.frentani-emoji-toni .frentani-emoji-tasto:checked { background-color: #e3ddcb; box-shadow: inset 0 0 0 2px #c0352b; }
+
+/* Tastiera su schermo (54:67208). */
+#keyboard { background-color: #1d1d1b; padding: 0 0 54px 0; spacing: 0; box-shadow: none; border: 0; }
+#keyboard .key-container, .keyboard-subkeys-boxpointer .key-container { padding: 6px; spacing: 6px; }
+#keyboard .keyboard-key, #keyboard .keyboard-key.default-key {
+    background-color: #3a3a36; color: #efeadc; border: 0; border-radius: 8px; box-shadow: none;
+    font-family: 'Inter Variable'; font-size: 18pt; font-weight: 500;
+}
+#keyboard .keyboard-key.default-key { background-color: #111110; font-size: 10.5pt; }
+#keyboard .keyboard-key StIcon { icon-size: 21px; }
+#keyboard .keyboard-key:hover { background-color: #4a4a45; }
+#keyboard .keyboard-key:active, #keyboard .keyboard-key:checked, #keyboard .keyboard-key:latched {
+    background-color: #efeadc; color: #1d1d1b;
+}
+#keyboard .keyboard-key.invio { background-color: #c0352b; color: #efeadc; }
+#keyboard .keyboard-key.invio:active { background-color: #8f2a22; }
+.keyboard-subkeys-boxpointer { -arrow-background-color: #f7f4ea; -arrow-border-radius: 13px; -arrow-border-width: 0; -boxpointer-gap: 8px; -arrow-rise: 0; }
+.keyboard-subkeys-boxpointer .keyboard-key {
+    background-color: #e3ddcb; color: #1d1d1b; border-radius: 8px; font-family: 'Inter Variable'; font-size: 18pt;
+    max-width: 90px;
+}
+.keyboard-subkeys-boxpointer .keyboard-key:hover, .keyboard-subkeys-boxpointer .keyboard-key:active { background-color: #24427a; color: #efeadc; }
+.word-suggestions { font-family: 'Inter Variable'; font-size: 12pt; spacing: 21px; min-height: 34px; margin: 0; padding: 0; color: #efeadc; }
+.popup-menu-content.frentani-tastiera-lingue { background-color: #f7f4ea; color: #1d1d1b; width: 284px; }
+.frentani-tastiera-lingue .popup-menu-item { color: #1d1d1b; }
+.frentani-tastiera-lingue .popup-menu-item:hover, .frentani-tastiera-lingue .popup-menu-item:active { background-color: #e3ddcb; }
+.emoji-panel .keyboard-key StLabel { font-size: 25.5pt; }
+
+/* Cattura e registrazione (41:1927, 41:1950). */
+.frentani-cattura { margin-bottom: 94px; }
+.frentani-cattura-tasto, .frentani-cattura-puntatore {
+    background-color: #111110; color: #efeadc; border-radius: 8px;
+    font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 500;
+}
+.frentani-cattura-riga { spacing: 8px; }
+.frentani-cattura-tasto:hover, .frentani-cattura-puntatore:hover { background-color: #2c2c29; }
+.frentani-cattura-tasto:checked, .frentani-cattura-si { background-color: #efeadc; color: #1d1d1b; }
+.frentani-cattura-si:hover { background-color: #ffffff; }
+.frentani-cattura-tasto:insensitive { color: rgba(239, 234, 220, 0.35); }
+.frentani-cattura-tasto:focus, .frentani-cattura-puntatore:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.frentani-cattura-tasto:checked:focus, .frentani-cattura-si:focus { box-shadow: inset 0 0 0 2px #24427a; }
+.screenshot-ui-area-selector .screenshot-ui-area-indicator-selection { border: 2px solid #efeadc; background-color: rgba(239, 234, 220, 0.12); }
+.screenshot-ui-area-selector .screenshot-ui-area-selector-handle { background-color: #efeadc; border-radius: 99px; }
+.screenshot-ui-screen-selector:checked, .screenshot-ui-window-selector-window:checked .screenshot-ui-window-selector-window-border { border-color: #efeadc; }
+#panel .screen-recording-indicator {
+    background-color: #c0352b; color: #efeadc; border-radius: 13px; height: 27px; margin: 3px 8px 4px 0;
+    padding: 0 13px; box-shadow: none; border: 0;
+}
+#panel .screen-recording-indicator:hover { background-color: #8f2a22; }
+#panel .screen-recording-indicator StBoxLayout { spacing: 8px; }
+#panel .screen-recording-indicator .system-status-icon, #panel .screen-recording-indicator StIcon { icon-size: 13px; padding: 0; margin: 0; }
+.frentani-registra-punto { background-color: #efeadc; border-radius: 4px; }
+
+/* Indicatori delle app (54:54565) e sottomenu a lato. */
+.frentani-sottomenu { width: auto; min-width: 204px; background-color: #1d1d1b; color: #efeadc; border-radius: 13px; padding: 8px; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34); }
+.frentani-sottomenu StBoxLayout { padding: 0; margin: 0; background-color: transparent; }
+.frentani-indicatore-nome { font-family: 'Inter Variable'; font-size: 9.75pt; font-weight: 600; color: #efeadc; }
+.frentani-indicatore-stato { font-family: 'Inter Variable'; font-size: 9pt; color: #8d8a83; }
+.frentani-indicatore-testa { padding: 8px 8px 10px 8px; spacing: 2px; }
+#panel .appindicator-box { padding: 0; margin: 0; spacing: 5px; }
+#panel .panel-button .appindicator-box .appindicator-icon, #panel .panel-button .appindicator-box .status-notifier-icon { color: #ecebe7; margin: 0; padding: 0; }
+.frentani-suggerimento {
+    background-color: #1d1d1b; color: #efeadc; border-radius: 8px; padding: 7px 13px;
+    font-family: 'Inter Variable'; font-size: 9.75pt;
+}
+.popup-menu-content .popup-menu-item:insensitive, .frentani-sottomenu .popup-menu-item:insensitive { color: rgba(239, 234, 220, 0.4); }
+.frentani-dock-tasto:drop { background-color: rgba(36, 66, 122, 0.35); border-radius: 13px; }

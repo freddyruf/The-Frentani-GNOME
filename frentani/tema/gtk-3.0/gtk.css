@@ -1,0 +1,31 @@
+/* Le app rimaste a GTK 3 (Dischi e simili): stessi colori di gtk-4.0.css.
+   È un tema, non un foglio utente: col contrasto elevato GNOME passa a HighContrast. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+@define-color theme_bg_color #F7F4EA;
+@define-color theme_fg_color #1D1D1B;
+@define-color theme_base_color #FFFFFF;
+@define-color theme_text_color #1D1D1B;
+@define-color theme_selected_bg_color #1D1D1B;
+@define-color theme_selected_fg_color #F7F4EA;
+
+window.background, dialog, .background { background-color: #F7F4EA; color: #1D1D1B; }
+.view, textview text, list, treeview.view { background-color: #FFFFFF; color: #1D1D1B; }
+headerbar, .titlebar:not(headerbar) {
+  background: #F7F4EA; color: #1D1D1B; border-color: #E3DDCB; box-shadow: none; min-height: 46px;
+}
+headerbar .title { font-family: "Allerta Stencil"; font-weight: 400; font-size: 13pt; }
+button {
+  background: #E3DDCB; color: #1D1D1B; border-color: transparent;
+  border-radius: 8px; box-shadow: none; text-shadow: none;
+}
+button:hover { background: #D6CFB9; }
+button:checked, button:active, button.suggested-action { background: #1D1D1B; color: #F7F4EA; }
+button.destructive-action { background: #C0352B; color: #F7F4EA; }
+button.flat:not(:hover):not(:checked) { background: none; }
+entry { background: #FFFFFF; color: #1D1D1B; border-radius: 8px; }
+menu, popover.background { background-color: #F7F4EA; color: #1D1D1B; }
+.sidebar, .sidebar list, stacksidebar list { background-color: #E3DDCB; }
+row:selected, treeview.view:selected, *:selected { background-color: #1D1D1B; color: #F7F4EA; }
+progressbar progress, scale highlight, switch:checked { background: #1D1D1B; border-color: #1D1D1B; }
+window.csd:not(.maximized):not(.tiled), window.csd:not(.maximized):not(.tiled) > decoration { border-radius: 13px; }
+window.csd:not(.maximized):not(.tiled) headerbar { border-radius: 13px 13px 0 0; }

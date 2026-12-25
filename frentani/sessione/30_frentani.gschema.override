@@ -1,0 +1,43 @@
+# Valgono solo con XDG_CURRENT_DESKTOP=Frentani:…; il resto viene dai valori di Ubuntu.
+
+[org.gnome.desktop.interface:Frentani]
+font-name='Inter Variable 11'
+document-font-name='Inter Variable 11'
+monospace-font-name='IBM Plex Mono 11'
+gtk-theme='Frentani'
+icon-theme='Frentani'
+accent-color='red'
+
+[org.gnome.desktop.wm.preferences:Frentani]
+titlebar-font='Inter Variable Bold 11'
+
+[org.gnome.desktop.background:Frentani]
+picture-uri='file:///var/lib/frentani/attuale/overlay/ui/frentani/immagini/sfondo.jpg'
+picture-uri-dark='file:///var/lib/frentani/attuale/overlay/ui/frentani/immagini/sfondo.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver:Frentani]
+picture-uri='file:///var/lib/frentani/attuale/overlay/ui/frentani/immagini/sfondo.jpg'
+picture-options='zoom'
+
+[org.gnome.shell:Frentani]
+favorite-apps=['org.frentani.File.desktop', 'firefox_firefox.desktop', 'thunderbird_thunderbird.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'org.frentani.Giradischi.desktop', 'snap-store_snap-store.desktop', 'org.frentani.Impostazioni.desktop']
+
+[org.gnome.shell.extensions.ding:Frentani]
+show-home=false
+start-corner='top-left'
+arrangeorder='NAME'
+
+[org.gnome.shell.extensions.tiling-assistant:Frentani]
+window-gap=8
+single-screen-gap=8
+
+[org.gnome.Ptyxis:Frentani]
+interface-style='system'
+
+[org.gnome.Ptyxis.Profile:Frentani]
+palette='frentani'
+
+[org.gnome.TextEditor:Frentani]
+style-scheme='frentani'
+show-line-numbers=true

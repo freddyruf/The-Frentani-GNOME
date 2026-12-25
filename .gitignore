@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+frentani/build/
+frentani/prove/finestra/
+frentani/prove/ultima-*
+frentani/pacchetto/uscita/

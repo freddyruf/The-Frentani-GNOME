@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.frentani.libreria" path="/org/frentani/libreria/">
+    <key name="steam" type="b"><default>true</default><summary>Cerca i giochi di Steam</summary></key>
+    <key name="lutris" type="b"><default>true</default><summary>Cerca i giochi di Lutris</summary></key>
+    <key name="heroic" type="b"><default>true</default><summary>Cerca i giochi di Heroic</summary></key>
+    <key name="cartelle" type="b"><default>true</default><summary>Cerca nelle cartelle personali</summary></key>
+    <key name="elenco-cartelle" type="as"><default>['~/Games']</default><summary>Cartelle personali</summary></key>
+    <key name="scarica" type="b"><default>true</default><summary>Scarica le copertine, se ci sono le chiavi</summary></key>
+    <key name="posto-a-caso" type="b"><default>true</default><summary>Posto a caso per i nuovi giochi</summary></key>
+    <key name="appoggia" type="b"><default>true</default><summary>I giochi possono inclinarsi contro gli oggetti</summary></key>
+    <key name="finestra" type="(iib)"><default>(1440,840,true)</default><summary>Larghezza, altezza, ingrandita</summary></key>
+  </schema>
+</schemalist>

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# I file della Shell si ricavano da quella installata: all'installazione e quando apt la aggiorna.
+# Se non riesce apt non deve fermarsi: all'accesso la sessione se ne accorge e usa la Shell di Ubuntu.
+case "$1" in
+    configure|triggered)
+        python3 -B /usr/share/frentani/frentani/strumenti/sessione.py costruisci >/dev/null ||
+            echo "desktop-frentani: la Shell installata non è compatibile, per ora la sessione Frentani avrà l'aspetto di Ubuntu" >&2
+        ;;
+esac

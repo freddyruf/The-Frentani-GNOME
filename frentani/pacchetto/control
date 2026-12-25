@@ -1,0 +1,13 @@
+Package: desktop-frentani
+Version: 0.1.0
+Architecture: all
+Maintainer: Progetto Desktop Frentani <frentani@localhost>
+Section: gnome
+Priority: optional
+Depends: gnome-shell (>= 50~), gnome-shell-ubuntu-extensions, gnome-session-bin (>= 50~), ubuntu-session, yaru-theme-gnome-shell, dconf-cli, dconf-gsettings-backend, libglib2.0-bin, python3 (>= 3.12), python3-cairo, python3-gi, python3-gi-cairo, python3-pil, gir1.2-adw-1 (>= 1.9), gir1.2-gtk-4.0, gir1.2-graphene-1.0, gir1.2-gdkpixbuf-2.0, gir1.2-gnomeautoar-0.1, gir1.2-gnomedesktop-4.0, gir1.2-gweather-4.0, gir1.2-ibus-1.0, gir1.2-nm-1.0, gir1.2-secret-1, gir1.2-webkit-6.0, ibus-data
+Recommends: gnome-control-center, nautilus, pulseaudio-utils, python3-cups, wireplumber
+Description: Desktop Frentani, una sessione accanto a quella di Ubuntu
+ Aggiunge alla schermata di accesso la sessione "Frentani": GNOME Shell con un
+ altro aspetto e le app File, Impostazioni, Risorse, Giradischi e Libreria.
+ .
+ Non sostituisce nessun file di Ubuntu: la sessione Ubuntu resta com'è.

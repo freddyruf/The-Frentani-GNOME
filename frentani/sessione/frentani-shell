@@ -1,0 +1,7 @@
+#!/bin/sh
+# G_RESOURCE_OVERLAYS sta solo qui: nella sessione Ubuntu cambierebbe la Shell.
+if [ -n "$FRENTANI_BUILD" ]; then
+    export G_RESOURCE_OVERLAYS="/org/gnome/shell=$FRENTANI_BUILD/overlay"
+    exec gnome-shell --mode=frentani "$@"
+fi
+exec gnome-shell --mode=ubuntu "$@"

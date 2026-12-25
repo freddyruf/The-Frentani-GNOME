@@ -1,0 +1,58 @@
+/* Colori per ruolo: Specifiche/01-stile.md. Le finestre li usano sempre per nome. */
+:root {
+  --finestra: #F7F4EA; --laterale: #E3DDCB; --riga: #FFFFFF; --riga-alterna: #EDE8D8;
+  --pulsante: #E3DDCB; --testo: #1D1D1B; --testo-secondario: #5F5C56; --segno: #8D8A83;
+  --primario: #1D1D1B; --su-primario: #F7F4EA; --errore-testo: #C0352B; --linea: rgb(29 29 27 / 13%);
+  --sopra: rgb(29 29 27 / 6%); --premuto: rgb(29 29 27 / 12%); --fuoco: #24427A;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --finestra: #24231F; --laterale: #1A1917; --riga: #302E29; --riga-alterna: #2A2824;
+    --pulsante: #3D3A34; --testo: #EFEADC; --testo-secondario: #B5B0A3; --segno: #7A766B;
+    --primario: #EFEADC; --su-primario: #1D1D1B; --errore-testo: #E8776B; --linea: rgb(239 234 220 / 13%);
+    --sopra: rgb(239 234 220 / 8%); --premuto: rgb(239 234 220 / 14%); --fuoco: #8FAAD9;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --testo-secondario: var(--testo); --segno: var(--testo); --linea: var(--testo); }
+  .dialogo-frentani button, .tasto-frentani { outline: 1px solid currentColor; }
+}
+window.frentani { background-color: var(--finestra); color: var(--testo); font-family: "Inter Variable"; font-size: 9.75pt; }
+window.frentani button { font-weight: 500; }
+.secondario { color: var(--testo-secondario); }
+.errore { color: var(--errore-testo); }
+.tasto-frentani { background: var(--pulsante); color: var(--testo); border-radius: 8px; padding: 0 16px; min-height: 36px; border: 0; box-shadow: none; }
+.tasto-frentani:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
+.tasto-frentani.quadrato { padding: 0; min-width: 34px; min-height: 34px; }
+.tasto-frentani.primario { background: var(--primario); color: var(--su-primario); }
+.tasto-frentani.distruttivo { background: #C0352B; color: #FFFFFF; }
+
+popover.menu-frentani > contents {
+  background: #1D1D1B; color: #EFEADC; border-radius: 13px; padding: 8px; border: 0;
+  box-shadow: 0 13px 34px rgb(0 0 0 / 34%); font-family: "Inter Variable"; font-size: 9.75pt;
+}
+popover.menu-frentani button {
+  background: none; color: #EFEADC; min-height: 34px; min-width: 238px; padding: 0 8px; border-radius: 8px;
+  border: 0; box-shadow: none; font-weight: 400;
+}
+popover.menu-frentani button:hover, popover.menu-frentani button:focus-visible { background: #EFEADC; color: #1D1D1B; outline: none; }
+popover.menu-frentani separator { background: rgb(239 234 220 / 14%); margin: 8px; min-height: 1px; }
+popover.menu-frentani .scorciatoia { font-family: "IBM Plex Mono"; font-size: 7.5pt; color: inherit; opacity: .75; }
+
+.dialogo-frentani { font-family: "Inter Variable"; font-size: 9.75pt; color: var(--testo); }
+.dialogo-frentani > floating-sheet > sheet, .dialogo-frentani > bottom-sheet > sheet { background: var(--finestra); border-radius: 13px; }
+.corpo-dialogo { padding: 21px; background: var(--finestra); color: var(--testo); }
+.titolo-dialogo { font-family: "Allerta Stencil"; font-size: 15.75pt; }
+.spiega { color: var(--testo-secondario); }
+.riga-dialogo { background: var(--riga); border-radius: 8px; padding: 0 13px; min-height: 36px; }
+.riga-dialogo .nome-riga { color: var(--testo-secondario); font-size: 9pt; }
+.riga-dialogo .valore { font-weight: 500; }
+.riga-dialogo entry, .riga-dialogo password, .riga-dialogo dropdown > button, .riga-dialogo dropdown > button:hover {
+  background: none; border: 0; box-shadow: none; outline: none; padding: 0; min-height: 36px; font-weight: 500; }
+.riga-dialogo:focus-within { outline: 2px solid var(--fuoco); outline-offset: -2px; }
+.dialogo-frentani button.text-button { background: var(--pulsante); color: var(--testo); min-height: 36px; padding: 0 13px; font-weight: 500; border-radius: 8px; box-shadow: none; }
+.dialogo-frentani button.text-button:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
+.dialogo-frentani button.primario { background: var(--primario); color: var(--su-primario); }
+.dialogo-frentani button.distruttivo { background: #C0352B; color: #FFFFFF; }
+
+.levetta, .levetta:hover, .levetta:active { background: none; border: 0; box-shadow: none; padding: 0; min-width: 30px; min-height: 37px; }

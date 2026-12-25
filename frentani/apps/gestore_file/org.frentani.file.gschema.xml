@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.frentani.file" path="/org/frentani/file/">
+    <key name="vista" type="s"><choices><choice value="icone"/><choice value="elenco"/><choice value="colonne"/><choice value="galleria"/></choices><default>'icone'</default><summary>Vista generale</summary></key>
+    <key name="viste-cartelle" type="a{ss}"><default>{}</default><summary>Vista ricordata per cartella</summary></key>
+    <key name="ordina-per" type="s"><choices><choice value="nome"/><choice value="data"/><choice value="dimensione"/><choice value="tipo"/><choice value="creazione"/></choices><default>'nome'</default><summary>Ordine</summary></key>
+    <key name="ordine-inverso" type="b"><default>false</default><summary>Ordine inverso</summary></key>
+    <key name="colonne" type="as"><default>['data','dimensione','tipo']</default><summary>Colonne dell'elenco</summary></key>
+    <key name="colonne-cartelle" type="a{sas}"><default>{}</default><summary>Colonne scelte solo per una cartella</summary></key>
+    <key name="server" type="as"><default>[]</default><summary>Server a cui ci si è collegati</summary></key>
+    <key name="didascalie" type="as"><default>[]</default><summary>Righe sotto il nome</summary></key>
+    <key name="grandezza" type="i"><range min="0" max="4"/><default>2</default><summary>Grandezza delle icone</summary></key>
+    <key name="cartelle-recenti" type="as"><default>[]</default><summary>Ultime cartelle aperte</summary></key>
+    <key name="etichette" type="a(ss)"><default>[('Studio','#24427A'),('Lavoro','#D29A3A'),('Personale','#4F7A5A')]</default><summary>Etichette: nome e colore</summary></key>
+    <key name="gruppi-chiusi" type="as"><default>[]</default><summary>Gruppi chiusi della barra laterale</summary></key>
+    <key name="barra-laterale" type="b"><default>true</default><summary>Barra laterale visibile</summary></key>
+    <key name="larghezza-barra" type="i"><range min="180" max="377"/><default>233</default><summary>Larghezza della barra laterale</summary></key>
+    <key name="finestra" type="(iib)"><default>(987,685,false)</default><summary>Larghezza, altezza, ingrandita</summary></key>
+    <key name="programmi-fidati" type="as"><default>[]</default><summary>Programmi già autorizzati</summary></key>
+  </schema>
+</schemalist>

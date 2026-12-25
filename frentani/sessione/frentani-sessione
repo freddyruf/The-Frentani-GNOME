@@ -1,0 +1,15 @@
+#!/bin/sh
+# Avvia la sessione Frentani. Se la scelta dei file non riesce si parte con la Shell di Ubuntu.
+qui=$(dirname "$(readlink -f "$0")")
+unset FRENTANI_BUILD FRENTANI_DATI DCONF_PROFILE
+# Prima i percorsi di flatpak e snap: gnome-session rilegge /etc/profile e li metterebbe davanti ai nostri.
+XDG_DATA_DIRS=$(. /etc/profile >/dev/null 2>&1; printf %s "$XDG_DATA_DIRS")
+XDG_DATA_DIRS=${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+scelta=$(timeout 90 python3 "$qui/../../share/frentani/frentani/strumenti/sessione.py" scegli) && eval "$scelta"
+[ -n "$FRENTANI_DATI" ] && XDG_DATA_DIRS=$FRENTANI_DATI:$XDG_DATA_DIRS
+# gnome-session passa queste variabili a D-Bus e a systemd, quindi a tutte le app della sessione.
+export XDG_DATA_DIRS FRENTANI_BUILD FRENTANI_DATI
+[ -n "$DCONF_PROFILE" ] && export DCONF_PROFILE
+# Appena installato il pacchetto systemd non conosce ancora le nostre unità.
+systemctl --user daemon-reload
+exec gnome-session --session=frentani "$@"

@@ -1,0 +1,62 @@
+window.risorse .barra { background: #1D1D1B; color: #EFEADC; }
+window.risorse .barra .nome-app { font-family: "Allerta Stencil"; font-size: 15.75pt; margin: 21px 21px 13px 21px; }
+window.risorse .barra button {
+  background: none; color: #EFEADC; border: 0; box-shadow: none; border-radius: 8px; padding: 0 13px; min-height: 47px; margin: 0 8px 8px 8px; }
+window.risorse .barra button:hover { background: rgb(239 234 220 / 7%); }
+window.risorse .barra button.scelta { background: rgb(239 234 220 / 14%); }
+window.risorse .barra button:focus-visible { outline: 2px solid #EFEADC; outline-offset: -2px; }
+window.risorse .barra .nome { font-weight: 500; font-size: 9.75pt; }
+window.risorse .barra .valore { font-family: "IBM Plex Mono"; font-size: 7.5pt; font-weight: 400; color: #A8A59C; }
+window.risorse .barra separator { background: rgb(239 234 220 / 21%); min-height: 1px; margin: 3px 21px 17px 21px; }
+.segno { min-width: 13px; min-height: 13px; }
+.segno.tondo { border-radius: 7px; background: #6E6B65; }
+.segno.cpu { background: #24427A; } .segno.memoria { background: #D29A3A; } .segno.disco { background: #4F7A5A; }
+.segno.rete { background: #9DB7C9; } .segno.gpu { background: #A4553A; } .segno.batteria { background: #8D8A83; }
+
+window.risorse .testata { padding: 13px 10px 0 21px; }
+window.risorse .titolo-pagina { font-family: "Allerta Stencil"; font-size: 25.5pt; margin-top: 4px; }
+window.risorse .sotto { color: var(--testo-secondario); }
+window.risorse .adesso { font-family: "IBM Plex Mono"; font-size: 25.5pt; margin-right: 11px; }
+window.risorse .testata .tondo-no, window.risorse .testata windowcontrols button > image {
+  background: var(--pulsante); color: var(--testo); min-width: 34px; min-height: 34px; padding: 0; border-radius: 8px; }
+window.risorse .testata windowcontrols, window.risorse .testata windowcontrols > box { border-spacing: 8px; }
+window.risorse .testata windowcontrols button { padding: 0; margin: 0; min-width: 34px; min-height: 34px; background: none; border: 0; box-shadow: none; }
+window.risorse .testata windowcontrols button:hover > image { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
+window.risorse .testata windowcontrols button.close:hover > image { background: #C0352B; color: #FFFFFF; }
+window.risorse .testata entry { background: var(--riga); color: var(--testo); border-radius: 8px; min-height: 34px; border: 0; box-shadow: none; outline-color: var(--fuoco); }
+
+.scheda-grafico { background: var(--riga); border-radius: 13px; padding: 13px 13px 8px 13px; }
+.scheda-grafico .valore { font-family: "IBM Plex Mono"; font-size: 9pt; }
+.scheda-grafico .fondo { font-family: "IBM Plex Mono"; font-size: 6.75pt; color: var(--testo-secondario); }
+.scheda-grafico.piccola { padding: 8px; border-radius: 8px; }
+.scheda-grafico.piccola label { font-family: "IBM Plex Mono"; font-size: 7.5pt; }
+grafico { color: #24427A; }
+grafico.memoria { color: #D29A3A; } grafico.disco { color: #4F7A5A; } grafico.rete { color: #9DB7C9; }
+grafico.gpu { color: #A4553A; } grafico.batteria { color: #8D8A83; }
+@media (prefers-color-scheme: dark) { grafico.cpu { color: #8FAAD9; } }
+
+.riquadro, window.risorse button.riquadro { background: var(--laterale); color: var(--testo); border-radius: 8px; padding: 8px 13px; min-height: 39px; border: 0; box-shadow: none; }
+window.risorse button.riquadro:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--laterale); }
+.riquadro .nome { font-size: 8.25pt; font-weight: 400; color: var(--testo-secondario); }
+.riquadro .valore { font-weight: 500; }
+
+window.risorse columnview, window.risorse columnview listview { background: none; color: var(--testo); }
+window.risorse columnview header button { background: none; border: 0; box-shadow: none; font-size: 8.25pt; font-weight: 400; color: var(--testo-secondario); padding: 0 13px; min-height: 26px; }
+window.risorse columnview header button:hover { color: var(--testo); }
+window.risorse columnview listview row { background: var(--riga); border-radius: 8px; margin-bottom: 8px; padding: 0; min-height: 47px; }
+window.risorse columnview listview row:hover { background: linear-gradient(var(--sopra), var(--sopra)), var(--riga); }
+window.risorse columnview listview row:selected { background: var(--laterale); color: var(--testo); }
+window.risorse columnview listview row:focus-visible { outline: 2px solid var(--fuoco); outline-offset: -2px; }
+window.risorse columnview listview row > cell { padding: 0 13px; border: 0; }
+.dato { font-family: "IBM Plex Mono"; font-size: 8.25pt; }
+.nome-app-riga { font-weight: 500; }
+.barretta { background: #D29A3A; min-height: 3px; }
+window.risorse .vuoto { color: var(--testo-secondario); }
+window.risorse toast { background: #1D1D1B; color: #EFEADC; border-radius: 21px; box-shadow: 0 8px 21px rgb(0 0 0 / 34%); }
+window.risorse toast button { background: #EFEADC; color: #1D1D1B; border-radius: 17px; }
+.dialogo-frentani button.core { min-width: 34px; padding: 0; font-family: "IBM Plex Mono"; font-size: 8.25pt; }
+.dialogo-frentani button.core:checked { background: var(--primario); color: var(--su-primario); }
+.dialogo-frentani button.riga-scelta { background: var(--riga); min-height: 36px; padding: 0 13px; border-radius: 8px; box-shadow: none; }
+@media (prefers-contrast: more) { .scheda-grafico, .riquadro, window.risorse columnview listview row { outline: 1px solid var(--testo); outline-offset: -1px; } }
+window.risorse flowboxchild { padding: 0; }
+.dialogo-frentani flowboxchild { padding: 0; }

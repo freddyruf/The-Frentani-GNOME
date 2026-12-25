@@ -1,0 +1,64 @@
+/* Scrivania di Figma (53:31522). */
+.file-item { padding: 1px 0 0; border-width: 0; border-radius: 8px; }
+.file-label, label.file-label:backdrop, .file-label-dark, label.file-label-dark:backdrop {
+    background-color: rgba(29, 29, 27, 0.45);
+    border-radius: 6px;
+    padding: 3px 4px;
+    margin-top: 7px;
+    min-width: 88px;
+    color: #efeadc;
+    font-family: 'Inter Variable';
+    font-size: 12px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.file-item.desktop-icons-selected, .file-item.desktop-icons-keyboard-selected {
+    background-color: rgba(239, 234, 220, 0.25);
+    box-shadow: none;
+}
+.file-item.desktop-icons-selected .file-label, .file-item.desktop-icons-selected .file-label-dark {
+    background-color: #24427a;
+}
+.file-item.file-item-hover { background-color: rgba(239, 234, 220, 0.14); }
+
+/* Menu della scrivania (48:4674). */
+window.desktopmenu { background-color: transparent; }
+menu.desktopmenu {
+    background-color: #1d1d1b;
+    border: 0;
+    border-radius: 13px;
+    padding: 13px 8px 8px;
+    box-shadow: none;
+    color: #efeadc;
+    font-family: 'Inter Variable';
+    font-size: 14px;
+}
+menu.desktopmenu menuitem { min-width: 238px; padding: 8px 8px; border-radius: 8px; color: #efeadc; }
+menu.desktopmenu menuitem:hover { background-color: rgba(239, 234, 220, 0.14); }
+menu.desktopmenu menuitem:disabled, menu.desktopmenu menuitem:disabled label { color: #6b6a66; }
+menu.desktopmenu menuitem.rapida { min-width: 42px; min-height: 41px; padding: 7px 0; font-size: 11px; }
+menu.desktopmenu separator { background-color: #3a3a36; min-height: 1px; margin: 6px 5px; }
+menu.desktopmenu arrow { min-width: 0; min-height: 0; -gtk-icon-source: none; }
+menu.desktopmenu .scorciatoia { color: #a9a59a; font-family: 'IBM Plex Mono'; font-size: 11px; }
+menu.fileitemmenu menuitem.rapida { min-width: 74px; }
+
+/* Rinomina (53:32209, 53:32286): 310 di larghezza. */
+popover.rinomina-frentani {
+    background-color: #f7f4e9; color: #1d1d1b; border: 0; border-radius: 13px; padding: 2px;
+    box-shadow: 0 5px 13px rgba(0, 0, 0, 0.34); font-family: 'Inter Variable'; font-size: 13px;
+}
+.rinomina-frentani label.titolo { font-family: 'Allerta Stencil'; font-size: 17px; color: #1d1d1b; }
+.rinomina-frentani label.errore { color: #c0352b; font-size: 12px; }
+.rinomina-frentani entry {
+    min-width: 256px; min-height: 34px; padding: 0 10px; border: 2px solid #24427a; border-radius: 8px; box-shadow: none;
+    background-color: #ffffff; background-image: none; color: #1d1d1b; caret-color: #c0352b;
+    font-family: 'IBM Plex Mono'; font-size: 13px;
+}
+.rinomina-frentani entry selection { background-color: #9db7c9; color: #1d1d1b; }
+.rinomina-frentani entry.sbagliato { border-color: #c0352b; }
+.rinomina-frentani button {
+    min-height: 36px; padding: 0; border: 0; border-radius: 8px; box-shadow: none; text-shadow: none;
+    background-color: #e3ddcb; background-image: none; color: #1d1d1b; font-weight: 500;
+}
+.rinomina-frentani button:focus { outline: 2px solid #24427a; outline-offset: 1px; }
+.rinomina-frentani button.suggested-action { background-color: #1d1d1b; color: #f7f4e9; }
+.rinomina-frentani button:disabled { background-color: #efeadc; color: #a9a59a; }

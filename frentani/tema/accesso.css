@@ -1,0 +1,45 @@
+/* Schermata di accesso, GDM (42:2273 e 42:2359): solo il foglio di stile, per ultimo e a mano.
+   NON è collegato a niente e nessuno strumento lo installa. Un errore qui può impedire di entrare.
+   shortcut: Sessione, Accessibilità e Spegni restano pulsanti con il simbolo, dove li mette GNOME:
+   le scritte 168×44 di Figma richiedono di cambiare il codice di GDM. */
+.login-dialog { background-color: #1d1d1b; color: #efeadc; border: 0; }
+.login-dialog .user-widget-label, .login-dialog-username {
+    font-family: 'Inter Variable'; font-size: 18pt; font-weight: 600; color: #efeadc;
+}
+.login-dialog .user-widget.vertical .user-icon { icon-size: 136px; background-color: rgba(239, 234, 220, 0.12); }
+.login-dialog .login-dialog-prompt-layout { width: 400px; }
+.login-dialog .login-dialog-prompt-entry {
+    width: 374px; height: 22px; padding: 13px; border: 0; border-radius: 13px;
+    background-color: #efeadc; color: #1d1d1b; box-shadow: none; caret-color: #c0352b;
+}
+.login-dialog .login-dialog-prompt-entry:focus { box-shadow: inset 0 0 0 2px #9db7c9; }
+.login-dialog-message, .login-dialog .caps-lock-warning-label {
+    font-family: 'Inter Variable'; font-size: 9.75pt; color: #c9c4b8; text-align: center;
+}
+.login-dialog .login-dialog-message-warning { color: #ff9384; }
+
+/* Elenco degli utenti. */
+.login-dialog-user-list-view .login-dialog-user-list { spacing: 8px; padding: 5px; }
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+    width: 374px; padding: 13px; border-radius: 13px; background-color: rgba(239, 234, 220, 0.12); color: #efeadc;
+}
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+    background-color: rgba(239, 234, 220, 0.25);
+}
+.login-dialog-user-list-item .user-widget-label { font-size: 10.5pt; }
+.login-dialog-not-listed-label { font-family: 'Inter Variable'; font-size: 9.75pt; color: #c9c4b8; }
+
+/* Pulsanti in basso e menu della sessione. */
+.login-dialog-bottom-button-group { padding: 34px; spacing: 13px; }
+.login-dialog .login-dialog-button {
+    padding: 13px; border: 0; border-radius: 13px; background-color: rgba(239, 234, 220, 0.12); color: #efeadc;
+    icon-size: 18px;
+}
+.login-dialog .login-dialog-button:hover, .login-dialog .login-dialog-button:focus {
+    background-color: rgba(239, 234, 220, 0.25);
+}
+.login-dialog-auth-menu-button-popup-menu-box {
+    padding: 8px; border: 0; border-radius: 13px; background-color: #1d1d1b; color: #efeadc;
+}

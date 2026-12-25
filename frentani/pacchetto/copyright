@@ -1,0 +1,50 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Desktop Frentani
+Comment: Codice sotto GPL-2+. Fotografie e texture sono dichiarate proprie o
+ libere da chi le ha aggiunte; vedi DIRITTI.md in questa cartella.
+
+Files: *
+Copyright: Progetto Desktop Frentani
+License: GPL-2+
+
+Files: usr/share/frentani/frentani/strumenti/costruisci.py
+Copyright: Progetto Desktop Frentani
+ gli autori di GNOME Shell
+ gli autori di Desktop Icons NG
+ gli autori di Tiling Assistant
+License: GPL-2+
+Comment: Contiene righe di GNOME Shell (GPL-2+), Desktop Icons NG (GPL-3) e
+ Tiling Assistant (GPL-2). I file ritoccati si creano sul computer da quelli
+ installati, e mantengono la licenza dell'originale.
+
+Files: usr/share/frentani/accesso/gdm-theme.gresource
+Copyright: gli autori di Yaru
+ gli autori di GNOME Shell
+License: GPL-3+
+Comment: Tema Yaru di Ubuntu con un foglio di stile aggiunto. Le condizioni
+ complete di Yaru sono in /usr/share/doc/yaru-theme-gnome-shell/copyright.
+
+Files: usr/share/fonts/truetype/frentani/Inter*
+Copyright: 2016 The Inter Project Authors
+License: OFL-1.1
+
+Files: usr/share/fonts/truetype/frentani/IBMPlexMono*
+Copyright: 2017 IBM Corp.
+License: OFL-1.1
+
+Files: usr/share/fonts/truetype/frentani/AllertaStencil*
+Copyright: 2009-2010 Matt McInerney
+License: OFL-1.1
+
+Files: usr/share/fonts/truetype/frentani/Michroma*
+Copyright: 2011 The Michroma Project Authors
+License: OFL-1.1
+
+License: GPL-2+
+ Il testo completo è in /usr/share/common-licenses/GPL-2.
+
+License: GPL-3+
+ Il testo completo è in /usr/share/common-licenses/GPL-3.
+
+License: OFL-1.1
+ I testi completi sono in /usr/share/doc/desktop-frentani/OFL-*.txt.
