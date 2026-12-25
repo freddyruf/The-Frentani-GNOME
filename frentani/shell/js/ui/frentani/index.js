@@ -18,6 +18,7 @@ import {sistemaEmoji} from './emoji.js';
 import {sistemaCattura} from './cattura.js';
 import {sistemaIndicatori} from './indicatori.js';
 import {sistemaLingua} from './lingua.js';
+import {sistemaLibreria} from './libreria.js';
 import {sistemaAccessibilita, sistemaSegnoAvvisi, sistemaSottomenu, sistemaVolumeInBarra} from './menu-barra.js';
 import {sistemaMenuApp} from './menu-app.js';
 import {sistemaTastiera} from './tastiera.js';
@@ -40,6 +41,7 @@ export function enable({panel, layoutManager, sessionMode, overview}) {
     sistemaCambio();
     sistemaGiradischi();
     creaBarra({panel, layoutManager});
+    sistemaLibreria(layoutManager);
     const spazioInBasso = avviaDock(layoutManager);
     sistemaFileTrascinati();
     ordinaStato(panel.statusArea.quickSettings);

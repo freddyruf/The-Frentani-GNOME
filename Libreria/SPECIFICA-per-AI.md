@@ -6,7 +6,7 @@ Devi costruire un'applicazione desktop per GNOME (Linux) che mostra i giochi ins
 
 - Figma (file privato), pagina **09 · Shell, centro di controllo e Impostazioni**, schermate "Libreria · …", flussi "Primo avvio" e "Libreria".
 - Oggetti decorativi: disegni vettoriali `Libreria/oggetti/*.svg` (in Figma componenti `Oggetto/…`, nella pagina "08 · Libreria giochi"). Si rigenerano con `oggetti/genera.py`. Accanto c'è `Libreria/Gioco 3D`: la scatola in sette pose, per ogni gioco del prototipo e per chi non ha copertina. I PNG nella stessa cartella sono vecchi ritagli: non usarli.
-- Legno della barra: `Texture/Texture legno scuro bordo scrivania 1.png`.
+- Legno del mobile in basso: `Texture/Texture legno scuro bordo scrivania 1.png`.
 
 Gli oggetti sono disegni vettoriali con luci, ombre e materiali, senza foto dentro. Non usare filtri SVG (Figma non li importa): la grana è fatta di trattini.
 
@@ -34,12 +34,12 @@ La schermata principale è uno scaffale in cui ogni gioco ha **un suo posto e un
 |---|---|---|---|---|
 | 01 | Benvenuto | 19:6 | primo avvio, nessun gioco (restano gli oggetti) | Cerca i miei giochi → 02; Aggiungine uno a mano → 13 |
 | 02 | Scansione | 19:113 | ricerca giochi e copertine; lo scaffale si riempie man mano | Vai alla libreria → 03 |
-| 03 | Scaffale | 18:2 | schermata principale | clic su un gioco → 05 (o 07 per l’altro gioco d’esempio); clic destro → 10; barra → 08, 12, 13, 14 |
+| 03 | Scaffale | 18:2 | schermata principale | clic su un gioco → 05 (o 07 per l’altro gioco d’esempio); clic destro → 10; comandi in cima → 08, 12, 13, 14 |
 | 04 | Nuovo gioco | 19:232 | trovato un gioco nuovo | Lascialo qui → 03; Altro posto → nuovo posto a caso (resta su 04); Lo sposto io → 12 |
 | 05 | Dettaglio | 19:344 | clic su un gioco installato | Gioca → 06; Altro… → 10; Rimetti a posto → 03 |
 | 06 | In esecuzione | 19:462, 27:1775 | gioco avviato | Interrompi (chiedi conferma) → 05 / 07 |
 | 07 | Dettaglio (secondo esempio) | 19:580 | come 05, con Big Walk | Gioca → 06; Altro… → 10; Rimetti a posto → 03 |
-| 08 | Cerca | 19:698 | si scrive nella barra: gli altri oggetti sbiadiscono, i posti non cambiano | Invio o clic → 05; Esc → 03 |
+| 08 | Cerca | 19:698 | si scrive nella casella di ricerca: gli altri oggetti sbiadiscono, i posti non cambiano | Invio o clic → 05; Esc → 03 |
 | 09 | Nessun risultato | 19:800 | ricerca vuota | Aggiungi “…” → 13; Cancella ricerca → 03 |
 | 10 | Menu gioco | 19:909 | clic destro, tasto Menu, Maiusc+F10 | Gioca, Dettagli, Sposta, Cambia posa, Altro posto a caso, Cambia copertina, Apri cartella, Rimuovi |
 | 11 | Scegli copertina | 19:1028 | dal menu | Usa questa, Scegli un file, Annulla |
@@ -55,6 +55,7 @@ La schermata principale è uno scaffale in cui ogni gioco ha **un suo posto e un
 | 22 | Cartella aperta | 45:15983 | Apri cartella dal menu | si apre File; l'avviso è solo del prototipo |
 | 23 | Copertina da file | 45:16030 | Scegli un file in 11 | finestra Apri del sistema, poi 03 |
 | 17 | Seconda libreria | non disegnata | i giochi installati non stanno sulla prima | frecce ‹ ›, stesso aspetto della 03 |
+| 24 | Nel desktop | 181:206158 | come si vede fra barra in alto e dock: legno fino in fondo, riquadro chiaro della Libreria a destra delle app | — |
 
 I giochi mostrati (Cairn, Big Walk, Deadlock) sono di esempio; Deadlock compare in 04 come "gioco nuovo". Descrizioni e alcune statistiche sono **di esempio**. Nel prototipo Disponi non permette di trascinare e la ricerca è simulata: il comportamento vero è quello scritto qui. La vecchia schermata della seconda libreria è nella pagina "99 · Archivio": non seguirla.
 
@@ -64,15 +65,16 @@ Stile, componenti e regole comuni del desktop: [Specifiche/00-LEGGIMI-PRIMA.md](
 
 ## Aspetto
 
-Finestra di riferimento 1920×1080; scala tutto in proporzione (minimo consigliato 1280×720).
+Schermo di riferimento 1920×1080; scala tutto in proporzione (minimo consigliato 1280×720).
 
-- Barra alta 55 px in legno scuro, con "giunzione" sotto: fessura `#170603` di 3 px e filo di luce `#FFD1B3` di 1 px.
-- Muro `#EDE9DF`. Mensole da x=80 a x=1840, bordo di dietro del piano a **y=300, 624, 948**: piano `#C8322B` di 34 px, fronte `#A82A24` di 55 px (deciso dall'utente il 25/12/2026: mensole spesse), ombra sfocata sotto. I pezzi poggiano a 29 px dal bordo di dietro; sopra restano 262 px liberi. La targa sta sul fronte della mensola di sotto. In basso il mobile in legno scuro.
+- **Non è una finestra, è una schermata di sistema** (deciso dall'utente il 25/12/2026), come Applicazioni di GNOME: sempre ingrandita fra la barra in alto e il dock, angoli squadrati, nessuna barra del titolo e nessun pulsante per chiudere, ridurre o ingrandire. Se la si ripristina o trascina torna ingrandita. Si esce con Esc, un livello alla volta (dialogo, gioco in primo piano, Disponi, ricerca, avviso, scheda, poi l'app), con Ctrl+W o con un clic sulla sua icona, che sta in un riquadro chiaro a parte, fra le app del dock e Mostra applicazioni, senza trattino. Come sopra ogni finestra, sotto la barra in alto non c'è il filo di luce della giunzione ([Shell](../Specifiche/04-shell.md)).
+- In cima i comandi stanno sul muro, senza uno sfondo loro (fascia di 55 px): a sinistra il conto dei giochi, al centro la ricerca, a destra Disponi, Aggiungi e Impostazioni. Ricerca e pulsanti sono pastiglie trasparenti di raggio 17, alte 34 px.
+- Muro `#EDE9DF`. Mensole da x=80 a x=1840, bordo di dietro del piano a **y=300, 624, 948**: piano `#C8322B` di 34 px, fronte `#A82A24` di 55 px (deciso dall'utente il 25/12/2026: mensole spesse), ombra sfocata sotto. I pezzi poggiano a 29 px dal bordo di dietro; sopra restano 262 px liberi. La targa sta sul fronte della mensola di sotto. In basso il mobile in legno scuro: nel desktop Frentani la Shell lo continua dietro al dock fino al bordo dello schermo, così finché la Libreria è in vista lo sfondo arancione non si vede da nessuna parte.
 - Pannelli `#F7F4EA`, raggio 13, ombra morbida. Pulsante primario `#1D1D1B` con testo `#EFEADC`; secondario `#E3DDCB`.
 - Testo `#1D1D1B`, secondario `#6F6C66`. 
 - Caratteri (Google Fonts, licenza OFL; includili nell'applicazione, sul computer non sono installati tutti):
   - **Inter** per l'interfaccia (testi, pulsanti, numeri, titoli sulle coste).
-  - **Allerta Stencil** solo per i titoli grandi e le poche parole da targa (dai 18 px in su: nome della libreria, titoli di finestra e di gioco).
+  - **Allerta Stencil** solo per i titoli grandi e le poche parole da targa (dai 18 px in su: titoli dei dialoghi e di gioco).
   - **IBM Plex Mono** solo per i percorsi di file e cartelle.
   - In Figma sono gli stili di testo `Libreria/…`.
 - Niente rosso nei controlli: il rosso è già quello delle mensole.

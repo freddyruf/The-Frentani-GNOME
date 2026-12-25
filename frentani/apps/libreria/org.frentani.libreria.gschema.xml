@@ -9,6 +9,5 @@
     <key name="scarica" type="b"><default>true</default><summary>Scarica le copertine, se ci sono le chiavi</summary></key>
     <key name="posto-a-caso" type="b"><default>true</default><summary>Posto a caso per i nuovi giochi</summary></key>
     <key name="appoggia" type="b"><default>true</default><summary>I giochi possono inclinarsi contro gli oggetti</summary></key>
-    <key name="finestra" type="(iib)"><default>(1440,840,true)</default><summary>Larghezza, altezza, ingrandita</summary></key>
   </schema>
 </schemalist>

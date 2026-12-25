@@ -156,3 +156,9 @@ def test_senza_foglio_suo_non_resta_niente(tmp_path):
     a.attacca(tmp_path / 'c', tmp_path / 'd')
     a.stacca(tmp_path / 'c', tmp_path / 'd')
     assert not (tmp_path / 'c/gtk-4.0/gtk.css').exists()
+
+
+def test_nessun_filo_arancione_sotto_le_testate():
+    # La giunzione sta sulla scrivania: le finestre delle app non la imitano.
+    for foglio in (CSS, (TEMA.parent / 'apps/gestore_file/stile.css').read_text()):
+        assert '#FFD1B' not in foglio.upper()

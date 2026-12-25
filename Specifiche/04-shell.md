@@ -39,17 +39,25 @@ Sotto la barra c'è uno stacco che fa sembrare la scrivania infilata sotto il le
 
 La giunzione non riceve clic. L'area libera per le finestre inizia a y 34.
 
+**È un effetto della scrivania, non delle finestre** (deciso dall'utente il 25/12/2026):
+
+- smusso e fessura (fino a y 34) sono il sotto della barra e stanno davanti a tutto: coprono anche i 2 px fra la barra e una finestra ingrandita;
+- filo di luce e ombra (da y 34) cadono sulla scrivania: stanno sullo sfondo, dietro a finestre, Libreria e Applicazioni, dove non si vedono mai.
+
+Le testate di legno delle finestre (File) non imitano la giunzione: niente fessura né filo arancione.
+
 ## Dock
 
-Componente `13:9` (nelle schermate occupa `557,964 806×104`). Due blocchi piatti, senza texture:
+Componente `13:9` (nelle schermate occupa `557,964 806×104`). Tre blocchi piatti, senza texture:
 
 - campo delle app: `#EFEADC`, raggio 13, alto quanto l'icona più 34 (82 con le icone da 48), margine interno 21 ai due capi;
-- blocco nero di Mostra applicazioni: `#1D1D1B`, quadrato, alto uguale, raggio 13, a 21 dal campo;
-- ombra dei due blocchi: nero 30%, 0 8 21;
+- riquadro della Libreria, fra il campo e Mostra applicazioni: `#EFEADC` come il campo, quadrato, raggio 13, a 21 dall'uno e dall'altro. Dentro, le custodie senza il fondo bordato dell'icona (`org.frentani.Libreria-riquadro`): niente contorno nero (deciso dall'utente il 25/12/2026). La Libreria non entra mai nel campo, né aperta né tra i preferiti, e non ha trattino; il clic fa quello che fa sulle altre app, il menu non offre "Aggiungi ai preferiti" e l'icona non si trascina;
+- blocco nero di Mostra applicazioni: `#1D1D1B`, quadrato, alto uguale, raggio 13, per ultimo;
+- ombra dei tre blocchi: nero 30%, 0 8 21;
 - icone 48×48 (scelta dell'utente; 34, 56, 64 e 89 dalle Impostazioni) al centro del campo: 17 sopra e 17 sotto, a ogni grandezza e su ogni lato dello schermo (deciso dall'utente il 25/12/2026); passo 61;
 - app aperta: trattino 21×5, raggio 2,5, in mezzo ai 17 px sotto l'icona, `#1D1D1B`; `#C0352B` se è in primo piano.
 
-Con otto app i due blocchi sono larghi in tutto 691 e stanno 13 px sopra il bordo dello schermo. La vecchia striscia di carta strappata è scartata.
+Con otto app e le icone da 48 i tre blocchi sono larghi in tutto 723 (è il gruppo intero a stare al centro dello schermo) e stanno 13 px sopra il bordo dello schermo. La vecchia striscia di carta strappata è scartata.
 
 - Ordine predefinito: File, Browser, Posta, Terminale, Editor di testo, Giradischi, Software, Impostazioni, Mostra applicazioni.
 - Il campo delle app si allarga con il numero di icone; l'insieme resta centrato, con 13 px sotto.
@@ -105,7 +113,8 @@ Le aree dinamiche seguono `org.gnome.mutter dynamic-workspaces`: ce n'è sempre 
 
 Prima pagina `42:1636`, seconda `60:83793`. Si apre dal dock (Mostra applicazioni), da "Tutte le app" e con Super+A.
 
-- Velo pieno `#EFEADC` da y 34. È l'unica schermata chiara della Shell.
+- Velo pieno `#EFEADC` da y 34.
+- Col Tema scuro (`color-scheme = prefer-dark`) il velo è `#2A2824`, i nomi `#EFEADC`, ricerca e cartelle `#3D3A34`, i quadrati delle pagine vuote bordati `#EFEADC` (deciso dall'utente il 25/12/2026). Il dock resta com'è.
 - Ricerca `339,89 1243×55`, `#1D1D1B`, raggio 13, con segno verticale rosso 2 px a sinistra.
 - Celle 144×144, raggio 13, icona 89, nome Inter Medium 13 `#1D1D1B`. Prima a 339,178; passo 157 in orizzontale e 178 in verticale; 8 colonne, 3 righe.
 - Indicatori di pagina: area 34×34 a y 735. Pagina attuale: quadrato rosso 13×13 inclinato. Altre: quadrato vuoto.

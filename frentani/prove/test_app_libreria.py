@@ -1,6 +1,7 @@
 """La Libreria, l'app vera, in un desktop senza schermo e con una casa finta."""
 from pathlib import Path
 
+from PIL import Image
 import banco
 import passi_libreria
 import pytest
@@ -90,6 +91,16 @@ def test_foto(tmp_path_factory, aspetto, monitor):
     e = banco.esegui('libreria', PASSI, tmp_path_factory.mktemp(f'foto-{aspetto}-{monitor}'), 'foto', aspetto, monitor)
     larga, alta = e['dentro']
     assert larga <= int(monitor.split('x')[0]) and alta <= int(monitor.split('x')[1])
+
+
+def test_come_una_schermata_di_sistema(tmp_path):
+    e = banco.esegui('libreria', PASSI, tmp_path, 'sistema')
+    with Image.open(tmp_path / 'sistema.png') as foto:     # angoli pieni: non ha la sagoma di una finestra
+        assert [foto.getpixel(p)[3] for p in ((0, 0), (0, foto.height - 1))] == [255, 255]
+    assert e['di finestra'] == [] and e['comandi'] == ['Disponi', 'Aggiungi', 'Impostazioni']
+    assert e['ingrandita'] is True and e['resta ingrandita'] is True
+    assert e['un passo alla volta'] == ['', False, True, False, 0]
+    assert e['esc da vuota'] == 1 and e['esc chiude prima il dialogo'] is True and e['esc alla fine'] == 1
 
 
 def test_volo_e_poi_fermo(tmp_path):

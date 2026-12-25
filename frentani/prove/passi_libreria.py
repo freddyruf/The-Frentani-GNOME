@@ -444,6 +444,47 @@ def foto(app, b):
     f.menu.popdown()
 
 
+def sistema(app, b):
+    """Come Applicazioni: niente barra né pulsanti di finestra, sempre a tutto spazio, Esc esce."""
+    from gi.repository import Adw, Gtk
+    from libreria import dialoghi
+    f, e = b.finestra, b.esito
+    _ferma_la_rete(e)
+    yield .5
+    chiusa = []
+    f.close = lambda: chiusa.append(True)     # chiudere davvero fermerebbe la prova
+    e['ingrandita'] = f.is_maximized()
+    f._esc()                                  # libreria vuota: la scheda non si toglie, si esce
+    e['esc da vuota'] = len(chiusa)
+    f.togli_scheda()
+    _riempi(f, 6)
+    yield .3
+    e['di finestra'] = [type(w).__name__ for w in b.tutti() if isinstance(w, (Gtk.WindowControls, Gtk.WindowHandle, Adw.HeaderBar))]
+    e['comandi'] = [t for t in ('Disponi', 'Aggiungi', 'Impostazioni') if t in b.scritte()]
+    b.foto('sistema')
+    f.unmaximize()                            # Super+Giù, o trascinata con Super
+    yield .5
+    e['resta ingrandita'] = f.is_maximized()
+    chiusa.clear()
+    f.casella.set_text('zz')
+    yield .3
+    f._esc()
+    f.disponi(True)
+    f._esc()
+    f._nuovi(['mano:1'])
+    f.avviso_prima = f.posto_scheda.get_visible() or f.posto_avviso.get_visible()
+    f._esc()
+    yield .2
+    e['un passo alla volta'] = f.casella.get_text(), f.scaffale.disponi, f.avviso_prima, f.posto_avviso.get_visible(), len(chiusa)
+    dialoghi.impostazioni(f)
+    yield .4
+    f._esc()
+    yield .4
+    e['esc chiude prima il dialogo'] = f.get_visible_dialog() is None and not chiusa
+    f._esc()
+    e['esc alla fine'] = len(chiusa)
+
+
 def volo(app, b):
     """Animazioni accese: 0,7 secondi, poi niente si muove."""
     f, e = b.finestra, b.esito

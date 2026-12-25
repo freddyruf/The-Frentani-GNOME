@@ -8,7 +8,7 @@ L'organizzazione è quella del Finder di Apple, richiesta dall'utente: barra lat
 
 Chiusa l'ultima finestra, File resta pronto per 10 minuti e si riapre dal bus (`DBusActivatable=true`) senza far ripartire Python: 18 ms invece di 130.
 
-987×685, `finestra`, raggio 13. Barra 55 in legno scuro bordo, con giunzione: fessura `#170603` 3 px a y 53, filo di luce `#FFD1B3` 1 px a y 56.
+987×685, `finestra`, raggio 13. Barra 55 in legno scuro bordo, senza giunzione: fessura e filo di luce stanno solo sotto la barra in alto (vedi [Shell](04-shell.md)).
 
 | Elemento | Posizione |
 |---|---|

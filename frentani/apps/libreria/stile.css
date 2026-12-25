@@ -1,22 +1,14 @@
-/* La Libreria. Barra di legno come in File, pannelli di carta, nessun rosso nei comandi. */
-window.libreria .testata-legno {
-  min-height: 55px; color: #EFEADC; padding: 0 13px 0 18px; background-color: #1A0C06;
-  background-image: linear-gradient(to top, #FFD1B3 1px, #170603 1px, #170603 4px, transparent 4px), url("../../tema/legno.jpg");
-  background-size: auto, 1920px 57px;
-}
-window.libreria .testata-legno .quadrato-nostro { background: #EFEADC; min-width: 15px; min-height: 15px; transform: rotate(5.6deg); }
-window.libreria .testata-legno .nome { font-family: "Allerta Stencil"; font-size: 13.5pt; }
-window.libreria .testata-legno .conto { font-size: 9pt; color: #9DB7C9; }
-window.libreria .testata-legno entry { background: rgb(255 255 255 / 18%); color: #EFEADC; border-radius: 8px; min-height: 28px; border: 0; box-shadow: none; outline-color: #EFEADC; caret-color: #EFEADC; }
-window.libreria .testata-legno entry > text > placeholder { color: #EFEADC; opacity: .85; }
-window.libreria .testata-legno button.legno { background: rgb(255 255 255 / 15%); color: #EFEADC; min-height: 28px; min-width: 60px; padding: 0 15px; border: 0; border-radius: 8px; box-shadow: none; font-size: 9pt; }
-window.libreria .testata-legno button.legno:hover { background: rgb(255 255 255 / 25%); }
-window.libreria .testata-legno button.legno.attivo { background: #EFEADC; color: #1D1D1B; }
-window.libreria .testata-legno button:focus-visible { outline: 2px solid #EFEADC; outline-offset: 2px; }
-window.libreria .testata-legno windowcontrols button { background: none; border: 0; box-shadow: none; padding: 0; min-width: 28px; min-height: 28px; color: #EFEADC; }
-window.libreria .testata-legno windowcontrols button > image { background: none; padding: 6px; border-radius: 8px; }
-window.libreria .testata-legno windowcontrols button:hover > image { background: rgb(255 255 255 / 20%); }
-window.libreria .testata-legno windowcontrols button.close:hover > image { background: #C0352B; }
+/* La Libreria. Niente barra: i comandi stanno sul muro, come in Applicazioni. */
+window.libreria { background: #EDE9DF; }
+window.libreria .in-cima { min-height: 55px; padding: 0 13px 0 21px; color: var(--testo); }
+window.libreria .in-cima .conto { font-size: 9pt; color: var(--testo-secondario); }
+window.libreria .in-cima entry, window.libreria .in-cima button.comando { background: rgb(127 120 100 / 18%); color: var(--testo); min-height: 34px; border: 0; border-radius: 17px; box-shadow: none; }
+window.libreria .in-cima entry { outline-color: var(--fuoco); }
+window.libreria .in-cima button.comando { min-width: 60px; padding: 0 17px; font-size: 9pt; }
+window.libreria .in-cima button.comando:hover { background: rgb(127 120 100 / 30%); }
+window.libreria .in-cima button.comando.attivo { background: var(--testo); color: var(--finestra); }
+window.libreria .in-cima button:focus-visible { outline: 2px solid var(--fuoco); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { window.libreria { background: #2A2824; } }
 
 /* Il contorno lo disegna il pezzo, lungo la sagoma e con questo colore: 5 px, da vedere anche sulle copertine scure. */
 pezzo { filter: drop-shadow(5px 5px 5px rgb(0 0 0 / 34%)); transition: opacity 150ms; color: transparent; outline: none; }
@@ -68,7 +60,6 @@ window.libreria button.pagina:disabled { opacity: 0; }
 
 window.libreria toast { background: #1D1D1B; color: #EFEADC; border-radius: 21px; box-shadow: 0 8px 21px rgb(0 0 0 / 34%); }
 @media (prefers-contrast: more) {
-  window.libreria .testata-legno { background-image: none; background-color: #000000; }
-  .scheda, .davanti .info, window.libreria .testata-legno button.legno { outline: 2px solid currentColor; }
+  .scheda, .davanti .info, window.libreria .in-cima button.comando { outline: 2px solid currentColor; }
   pezzo { color: var(--testo); }
 }

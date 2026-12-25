@@ -18,7 +18,7 @@ The interface is in Italian for Italian users and in English for everybody else.
 
 | Part | What it does |
 |---|---|
-| Top bar and dock | Dark wood bar with a joint under it, flat two-block dock at the bottom |
+| Top bar and dock | Dark wood bar with a joint under it on the desktop, flat dock at the bottom in three blocks |
 | Control centre | Compact panel, sized like Ubuntu's quick settings: one card with a photographed lever for each of Wi-Fi, Bluetooth, network, audio, power profile, do not disturb, night light, dark style and airplane mode, plus a power button |
 | Audio centre | Carry the plug of a patch cable to an output device; volume knob, a three-position mixer, per-app volume |
 | Notification centre | Notifications grouped by app, media player, calendar, world clocks, weather |
@@ -27,7 +27,7 @@ The interface is in Italian for Italian users and in English for everybody else.
 | Turntable (`Giradischi`) | Controls whatever is playing through MPRIS; the record spins with the cover art on it |
 | Settings (`Impostazioni`) | Replacement for the GNOME Settings pages |
 | Resources (`Risorse`) | Apps, processes, CPU, memory, disks, network, GPU |
-| My library (`Libreria`) | Installed Steam, Lutris and Heroic games as 3D boxes on a shelf |
+| My library (`Libreria`) | Installed Steam, Lutris and Heroic games as 3D boxes on a shelf, shown as a full screen with no window bar |
 | Network login | Window for captive portals |
 
 The GNOME originals of Files, Settings and Resources stay installed and reachable.

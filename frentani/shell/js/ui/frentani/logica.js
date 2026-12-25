@@ -38,11 +38,15 @@ export function posizioneRilascio(x, preferite, da, icona = 56) {
     return posto;
 }
 
+// La Libreria non sta nel campo: ha un riquadro suo, come Mostra applicazioni.
+export const LIBRERIA = 'org.frentani.Libreria.desktop';
+
 // Rettangoli del dock ([x, y, larghezza, altezza]). "lungo" è il verso in cui
 // si allineano le icone, "spesso" quello dal bordo dello schermo.
 // "pannello": il campo si allunga fino ai bordi dello schermo. "scarto": di quanto sono
 // scorse le icone quando non ci stanno tutte ("scorre" dice fin dove si può).
-export function disposizione(posizione, icona, preferite, voci, schermo, pannello = false, scarto = 0) {
+// "libreria": fra il campo e Mostra applicazioni c'è il suo riquadro; il gruppo resta al centro.
+export function disposizione(posizione, icona, preferite, voci, schermo, pannello = false, scarto = 0, libreria = false) {
     const lato = posizione !== 'BOTTOM';
     // Intorno alle icone lo spazio è uguale: 17 px dai due bordi del campo.
     const rientro = 17;
@@ -57,9 +61,10 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
     const inizio = i => 21 - scarto + i * passo + (conLinea && i >= preferite ? 14 : 0);
     const contenuto = voci ? inizio(voci - 1) + scarto + icona + 21 : 42;
     const libero = lato ? schermo.height - schermo.sotto : schermo.width;
-    const massimo = libero - 26 - 21 - spesso;
+    const accanto = libreria ? spesso + 21 : 0;
+    const massimo = libero - 26 - 21 - spesso - accanto;
     const campo = pannello ? massimo : Math.min(contenuto, massimo);
-    const tutto = campo + 21 + spesso;
+    const tutto = campo + accanto + 21 + spesso;
 
     let contenitore;
     if (lato) {
@@ -80,8 +85,9 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
         lato,
         scorre: Math.max(0, contenuto - campo),
         contenitore,
+        libreria: libreria ? dove(campo + 21, bordo, spesso, spesso) : null,
         campo: dove(0, bordo, campo, spesso),
-        blocco: dove(campo + 21, bordo, spesso, spesso),
+        blocco: dove(campo + accanto + 21, bordo, spesso, spesso),
         icone,
         linea: conLinea
             ? dove(inizio(preferite) - 14, (spesso - 34) / 2, 1, 34) : null,

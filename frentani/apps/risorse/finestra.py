@@ -345,7 +345,9 @@ class Finestra(Adw.ApplicationWindow):
             self._testa(_('Core logici'), _('Un riquadro per ognuno dei {}').format(quanti), d.percento(self.ultimo('cpu')))
             for n, q in enumerate(quadri):
                 q.aggiorna(d.percento(self.ultimo(f'core{n}')), self.regole['intervallo'])
-        return self._hardware(griglia, torna), aggiorna
+        # Scorre solo la griglia: coi molti core o sugli schermi bassi il ritorno ai totali resta in vista.
+        scorre = Gtk.ScrolledWindow(child=griglia, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
+        return scatola(True, 8, scorre, torna), aggiorna
 
     def _pagina_memoria(self, _nome):
         def byte(v):

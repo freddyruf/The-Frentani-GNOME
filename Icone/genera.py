@@ -72,6 +72,10 @@ def contorno(c=N):
     return f' stroke="{c}" stroke-width="3"'
 
 
+# le custodie su una mensola: l'ultima si appoggia alle altre, come nella Libreria
+CUSTODIE = (q(26, 34, 21, 55, U) + q(47, 42, 13, 47, N) + q(60, 34, 13, 55, O)
+            + q(86, 34, 21, 55, C, t=' transform="rotate(-13 86 89)"') + q(16, 89, 97, 13, R))
+
 APP = {
     # nove caselle della facciata (21 su passo 34, contenuto 89); quella centrale è il punto rosso, inclinato come in barra
     "mostra-applicazioni": tile(N, *[q(20 + i * 34, 20 + j * 34, 21, 21, B) for j in range(3) for i in range(3) if (i, j) != (1, 1)],
@@ -115,9 +119,9 @@ APP = {
     "posta": tile(C, q(20, 37, 89, 55, B), s("M20 39L64.5 71L109 39", N, 5), d(101, 37, 21, R)),
     "chat": tile(U, p("M37 24H75a21 21 0 0 1 0 42H47L30 80L34 63A21 21 0 0 1 37 24Z", B), p("M63 55H92a21 21 0 0 1 4 41L99 110L82 97H63a21 21 0 0 1 0-42Z", N), d(93, 76, 13, R)),
     "giochi": tile(N, q(20, 37, 89, 55, B, 27), p("M38 47h13v10h11v13H51v11H38V70H28V57h10Z", N), d(77, 73, 13, N), d(93, 57, 13, R)),
-    # le custodie su una mensola: l'ultima si appoggia alle altre, come nella Libreria
-    "libreria-giochi": tile(B, q(26, 34, 21, 55, U), q(47, 42, 13, 47, N), q(60, 34, 13, 55, O),
-                            q(86, 34, 21, 55, C, t=' transform="rotate(-13 86 89)"'), q(16, 89, 97, 13, R)),
+    "libreria-giochi": tile(B, CUSTODIE),
+    # nel riquadro chiaro del dock: le stesse custodie senza il fondo bordato, centrate
+    "libreria-riquadro": f'<g transform="translate(0 -2)">{CUSTODIE}</g>',
     "scarica-file": tile(V, p("M54 20h21v34h17L64.5 81L37 54h17Z", B), q(20, 96, 89, 8, N), d(97, 32, 13, R)),
     "torrent": tile(U, p("M34 26h21v34h-21ZM23 60h43L44.5 89Z", B), p("M73 102h21V68h-21ZM62 68h43L83.5 39Z", C), d(97, 28, 13, R)),
     "desktop-remoto": tile(G, q(20, 26, 55, 34, B, 0, contorno()), q(54, 68, 55, 34, C, 0, contorno()), d(94, 39, 21, R)),

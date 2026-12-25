@@ -177,6 +177,7 @@ TABELLE = {
         'aggiornamenti': ['system-software-update'],
         'software': ['frentani-software'],
         'libreria-giochi': ['org.frentani.Libreria'],
+        'libreria-riquadro': ['org.frentani.Libreria-riquadro'],
         'firmware': ['frentani-firmware'],
         'centro-sicurezza': ['frentani-centro-sicurezza'],
     },

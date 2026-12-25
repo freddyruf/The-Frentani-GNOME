@@ -1,15 +1,17 @@
 // Attività, griglia e ricerca restano quelle di GNOME: qui velo, posizioni e
 // il bottone "Tutte le app" di Figma (42:1609 e 42:1636).
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import * as Main from '../main.js';
 import {alCambio, disegno, q, qi} from './scala.js';
 import {_} from './testi.js';
 
-// #1D1D1B al 78% sulla scrivania arancione, poi il bianco caldo pieno.
+// #1D1D1B al 78% sulla scrivania arancione, poi la parete: bianco caldo, o quella scura col Tema scuro.
 const VELO = [73, 45, 29];
 const CHIARO = [239, 234, 220];
+const SCURO = [42, 40, 36];
 const COLONNE = 10, RIGHE = 4;
 // Quanto scende il campo di ricerca nella griglia.
 const CERCA_GIU = 43;
@@ -106,19 +108,21 @@ export function sistemaAttivita() {
     });
     velo.add_child(tutte);
 
+    const interfaccia = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
     const aggiorna = () => {
-        // La ricerca ha lo stesso fondo chiaro della griglia (42:1885).
+        // La ricerca ha lo stesso fondo della griglia (42:1885).
         const quanto = ricerca.searchActive ? 1 : Math.min(Math.max(stato.value - 1, 0), 1);
-        const colore = VELO.map((c, i) => Math.round(c + (CHIARO[i] - c) * quanto));
+        const scuro = interfaccia.get_string('color-scheme') === 'prefer-dark';
+        const colore = VELO.map((c, i) => Math.round(c + ((scuro ? SCURO : CHIARO)[i] - c) * quanto));
         velo.style = `background-color: rgb(${colore.join(',')});`;
 
         const chiara = quanto > 0.5;
-        for (const [attore, classe] of [[velo, 'frentani-griglia'], [cerca, 'frentani-cerca-grande']]) {
-            if (chiara)
-                attore.add_style_class_name(classe);
-            else
-                attore.remove_style_class_name(classe);
-        }
+        const veste = (attore, classe, si) => si
+            ? attore.add_style_class_name(classe) : attore.remove_style_class_name(classe);
+        veste(velo, 'frentani-griglia', chiara && !scuro);
+        veste(cerca, 'frentani-cerca-grande', chiara);
+        veste(velo, 'frentani-scura', scuro);
+        veste(cerca, 'frentani-scura', scuro);
         if (!ricerca.searchActive) {
             spazi.opacity = Math.round(255 * (1 - quanto));
             miniature.opacity = spazi.opacity;
@@ -134,6 +138,7 @@ export function sistemaAttivita() {
         velo.set_child_above_sibling(tutte, null);
     };
     stato.connect('notify::value', aggiorna);
+    interfaccia.connect('changed::color-scheme', aggiorna);
     ricerca.connect('notify::search-active', aggiorna);
     Main.overview.connect('shown', aggiorna);
     Main.overview.connect('hidden', aggiorna);

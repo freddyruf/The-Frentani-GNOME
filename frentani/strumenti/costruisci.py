@@ -444,6 +444,9 @@ def immagini(cartella):
     texture = PROGETTO / 'Texture'
     riempi(texture / 'Texture legno scuro bordo scrivania 1.png', 3840, 64,
            cartella / 'barra.png')
+    # Il legno sotto la Libreria: stessa essenza del suo scaffale, a tutto schermo.
+    riempi(texture / 'Texture legno scuro bordo scrivania 1.png', 1920, 1080,
+           cartella / 'legno.jpg')
     riempi(texture / 'Texture scrivania arancione.jpg', 3840, 2160,
            cartella / 'sfondo.jpg')
     shutil.copytree(PROGETTO / 'Icone/app', cartella / 'app')

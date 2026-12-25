@@ -1,4 +1,4 @@
-"""La finestra della Libreria: barra di legno, scaffale, schede e avvisi."""
+"""La finestra della Libreria: scaffale, schede e avvisi. Senza barra, come Applicazioni di GNOME."""
 import os
 import time
 import unicodedata
@@ -38,11 +38,10 @@ class Finestra(Adw.ApplicationWindow):
         self.add_css_class('frentani')
         self.add_css_class('libreria')
         self.regole = app.regole
-        larga, alta, piena = self.regole['finestra']
-        self.set_default_size(larga, alta)
         self.set_size_request(900, 560)
-        if piena:
-            self.maximize()
+        # È una schermata, non una finestra: occupa sempre lo spazio fra barra in alto e dock.
+        self.maximize()
+        self.connect('notify::maximized', lambda *_: self.is_maximized() or self.maximize())
         self.dati = Path(GLib.get_user_data_dir()) / 'la-mia-libreria'
         self.archivio = Archivio(self.dati / 'libreria.db')
         posti = self.archivio.posti()
@@ -69,7 +68,7 @@ class Finestra(Adw.ApplicationWindow):
         for strato in (self.indietro, self.avanti, self.cassetto, self.aiuto, self.posto_scheda, self.dettaglio, self.posto_avviso):
             self.sopra.add_overlay(strato)
         self.tostapane = Adw.ToastOverlay(child=self.sopra)
-        self.set_content(scatola(True, 0, self._barra(), self.tostapane))
+        self.set_content(scatola(True, 0, self._comandi(), self.tostapane))
         self._azioni()
         s = self.scaffale
         s.connect('apri', lambda _s, pezzo: self.apri(pezzo.gioco.id))
@@ -93,9 +92,9 @@ class Finestra(Adw.ApplicationWindow):
         else:
             self._benvenuto()
 
-    # ---- barra ----
+    # ---- comandi in cima, sul muro ----
 
-    def _barra(self):
+    def _comandi(self):
         self.conto = testo('', 'conto')
         self.casella = Gtk.SearchEntry(placeholder_text=_('Cerca un gioco'), valign=Gtk.Align.CENTER, width_request=240, max_width_chars=48,
                                        hexpand=True, search_delay=80)
@@ -103,17 +102,14 @@ class Finestra(Adw.ApplicationWindow):
         self.casella.connect('search-changed', lambda *_: self._cercato())
         self.casella.connect('activate', lambda *_: self._apri_trovato())
         self.casella.connect('stop-search', lambda *_: self.fine_ricerca())
-        self.b_disponi = tasto(_('Disponi'), None, lambda: self.disponi(not self.scaffale.disponi), 'legno', valign=Gtk.Align.CENTER)
-        quadrato = Gtk.Box(valign=Gtk.Align.CENTER, margin_end=4)
-        quadrato.add_css_class('quadrato-nostro')
-        barra = Gtk.CenterBox(
-            start_widget=scatola(False, 13, quadrato, testo(_('La mia libreria'), 'nome', ellipsize=Pango.EllipsizeMode.NONE), self.conto),
+        self.b_disponi = tasto(_('Disponi'), None, lambda: self.disponi(not self.scaffale.disponi), 'comando', valign=Gtk.Align.CENTER)
+        comandi = Gtk.CenterBox(
+            start_widget=self.conto,
             center_widget=Adw.Clamp(child=self.casella, maximum_size=400, valign=Gtk.Align.CENTER, margin_start=13, margin_end=13),
-            end_widget=scatola(False, 10, self.b_disponi, tasto(_('Aggiungi'), None, self.aggiungi, 'legno', valign=Gtk.Align.CENTER),
-                               tasto(_('Impostazioni'), None, self.impostazioni, 'legno', valign=Gtk.Align.CENTER),
-                               Gtk.WindowControls(side=Gtk.PackType.END, valign=Gtk.Align.CENTER)))
-        barra.add_css_class('testata-legno')
-        return Gtk.WindowHandle(child=barra)
+            end_widget=scatola(False, 10, self.b_disponi, tasto(_('Aggiungi'), None, self.aggiungi, 'comando', valign=Gtk.Align.CENTER),
+                               tasto(_('Impostazioni'), None, self.impostazioni, 'comando', valign=Gtk.Align.CENTER)))
+        comandi.add_css_class('in-cima')
+        return comandi
 
     def _azioni(self):
         for nome, tasti, azione in (
@@ -138,6 +134,10 @@ class Finestra(Adw.ApplicationWindow):
             self.fine_ricerca()
         elif self.posto_avviso.get_visible():
             self.togli_avviso()
+        elif self.posto_scheda.get_visible() and (self.pannello or self.archivio.sullo_scaffale()):
+            self.togli_scheda()
+        else:
+            self.close()                      # non ha il pulsante: Esc esce, come da Applicazioni
 
     def _conta(self):
         n = len(self.archivio.sullo_scaffale())
@@ -804,10 +804,6 @@ class Finestra(Adw.ApplicationWindow):
             primo.grab_focus()
 
     def _chiudi(self, *_):
-        if not self.is_maximized():
-            self.regole['finestra'] = (self.get_width(), self.get_height(), False)
-        else:
-            self.regole['finestra'] = (*self.regole['finestra'][:2], True)
         self.archivio.salva_posti(self.disposizione)
         GLib.source_remove(self.filo_giochi)
         return False

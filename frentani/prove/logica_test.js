@@ -75,6 +75,19 @@ uguale(d.icone[1], [90, 17]);
 d = disposizione('LEFT', 56, 8, 8, schermo, true);
 uguale(d.contenitore, [0, 47, 116, 1020]);
 
+// La Libreria ha un riquadro suo fra il campo e Mostra applicazioni, e il gruppo resta al centro.
+d = disposizione('BOTTOM', 56, 8, 8, schermo, false, 0, true);
+uguale(d.campo, [0, 13, 581, 90]);
+uguale(d.libreria, [602, 13, 90, 90]);
+uguale(d.blocco, [713, 13, 90, 90]);
+uguale(Math.abs(d.contenitore[0] + d.contenitore[2] / 2 - schermo.width / 2) <= 1, true);
+uguale(d.icone[0], [21, 17]);
+d = disposizione('LEFT', 56, 8, 8, schermo, false, 0, true);
+uguale([d.campo, d.libreria, d.blocco], [[13, 0, 90, 581], [13, 602, 90, 90], [13, 713, 90, 90]]);
+d = disposizione('BOTTOM', 56, 8, 8, schermo, true, 0, true);
+uguale([d.campo[2], d.libreria[0], d.blocco[0]], [1672, 1693, 1804]);
+uguale(disposizione('BOTTOM', 56, 8, 8, schermo).libreria, null);
+
 // Le icone stanno al centro del campo, a ogni grandezza e su ogni lato.
 for (const lato of ['BOTTOM', 'LEFT', 'RIGHT']) {
     for (const icona of [34, 48, 56, 64, 89]) {

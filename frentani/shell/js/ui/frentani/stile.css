@@ -35,17 +35,25 @@
 }
 
 .frentani-dock-campo,
-.frentani-dock-blocco {
+.frentani-dock-blocco,
+.frentani-dock-libreria {
     border-radius: 13px;
     box-shadow: 0 8px 21px rgba(0, 0, 0, 0.3);
 }
 
-.frentani-dock-campo {
+.frentani-dock-campo,
+.frentani-dock-libreria {
     background-color: #efeadc;
 }
 
 .frentani-dock-blocco {
     background-color: #1d1d1b;
+}
+
+/* Il legno che scende sotto lo scaffale, dietro al dock. */
+.frentani-libreria-legno {
+    background-image: url("immagini/legno.jpg");
+    background-size: cover;
 }
 
 .frentani-dock-tasto {
@@ -524,6 +532,12 @@
     width: 13px; height: 13px; border-radius: 0; background-color: transparent; border: 2px solid #1d1d1b;
 }
 #overviewGroup .page-indicator.frentani-attuale .page-indicator-icon { background-color: #c0352b; border-color: #c0352b; }
+/* Applicazioni col Tema scuro: stesse misure, parete scura e scritte chiare. */
+#overviewGroup .search-entry.frentani-cerca-grande.frentani-scura { background-color: #3d3a34; }
+#overviewGroup.frentani-scura .overview-tile.app-folder { background-color: #3d3a34; color: #efeadc; }
+#overviewGroup.frentani-scura .page-indicator .page-indicator-icon { border-color: #efeadc; }
+#overviewGroup.frentani-scura .page-indicator.frentani-attuale .page-indicator-icon { border-color: #c0352b; }
+#overviewGroup.frentani-scura .search-statustext { color: #efeadc; }
 /* Cartella aperta (42:1832). */
 .app-folder-dialog {
     border-radius: 21px; padding: 0; color: #efeadc; border: 0;

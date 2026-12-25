@@ -1,4 +1,4 @@
-// Dock in due blocchi piatti: campo chiaro delle app e blocco nero.
+// Dock in blocchi piatti: campo chiaro delle app, riquadro chiaro della Libreria e blocco nero.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -14,7 +14,7 @@ import {ControlsState} from '../overviewControls.js';
 import * as PopupMenu from '../popupMenu.js';
 
 import {luoghi, menuLuogo, tastoLuogo} from './luoghi.js';
-import {appDelDock, azioneClic, disposizione, posizioneRilascio, ruota, trattini} from './logica.js';
+import {appDelDock, azioneClic, disposizione, LIBRERIA, posizioneRilascio, ruota, trattini} from './logica.js';
 import {BARRA_LIBERA} from './misure.js';
 import {qi} from './scala.js';
 import {_} from './testi.js';
@@ -78,7 +78,9 @@ export class Dock {
         this._contenitore = new St.Widget({name: 'frentani-dock', reactive: false});
         this._campo = blocco('frentani-dock-campo');
         this._blocco = blocco('frentani-dock-blocco');
+        this._libreria = blocco('frentani-dock-libreria');
         this._contenitore.add_child(this._campo);
+        this._contenitore.add_child(this._libreria);
         this._contenitore.add_child(this._blocco);
         this._blocco.add_child(this._mostraApplicazioni());
 
@@ -106,6 +108,7 @@ export class Dock {
         });
         layoutManager.trackChrome(this._campo);
         layoutManager.trackChrome(this._blocco);
+        layoutManager.trackChrome(this._libreria);
         this._menuManager = new PopupMenu.PopupMenuManager(this._campo);
 
         AppFavorites.getAppFavorites().connectObject('changed', () => this._riempi(), this);
@@ -227,6 +230,7 @@ export class Dock {
             (this._opzioni.intelligente && !this._finestraSotto());
         this._campo.visible = visibile;
         this._blocco.visible = visibile;
+        this._libreria.visible = visibile && !!this._disp.libreria;
         if (!visibile)
             this._nascondiNome();
     }
@@ -260,12 +264,18 @@ export class Dock {
             name: 'frentani-dock-app',
             style_class: 'frentani-dock-tasto',
             accessible_name: app.get_name(),
-            child: app.create_icon_texture(this._opzioni.icona),
+            // Sul suo riquadro chiaro la Libreria ha le sole custodie, senza il fondo bordato dell'icona.
+            child: app.id === LIBRERIA ? new St.Icon({
+                icon_name: 'org.frentani.Libreria-riquadro', fallback_icon_name: 'org.frentani.Libreria',
+                icon_size: this._opzioni.icona,
+            }) : app.create_icon_texture(this._opzioni.icona),
             button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO | St.ButtonMask.THREE,
             can_focus: true,
         });
         tasto.set_size(this._opzioni.icona * scala(), this._opzioni.icona * scala());
-        this._trascinabile(app, tasto);
+        // La Libreria sta ferma nel suo riquadro.
+        if (app.id !== LIBRERIA)
+            this._trascinabile(app, tasto);
         tasto.connect('clicked', (_tasto, pulsante) => {
             this._nascondiNome();
             const nuova = pulsante === Clutter.BUTTON_MIDDLE ||
@@ -299,6 +309,8 @@ export class Dock {
         });
         tasto.connect('key-focus-in', () => {
             const i = this._ordine.indexOf(app);
+            if (i < 0)
+                return;
             const [x, y] = this._disp.icone[i];
             const [, , larga, alta] = this._disp.campo;
             const [inizio, lungo] = this._disp.lato ? [y, alta] : [x, larga];
@@ -334,7 +346,7 @@ export class Dock {
     }
 
     _accetta(source) {
-        return !!source.app && !source.app.is_window_backed() &&
+        return !!source.app && source.app.id !== LIBRERIA && !source.app.is_window_backed() &&
             global.settings.is_writable('favorite-apps');
     }
 
@@ -398,7 +410,7 @@ export class Dock {
         let menu = this._menus.get(tasto);
         if (!menu) {
             // Il menu delle app di GNOME: nuova finestra, azioni, preferiti, dettagli.
-            menu = new AppMenu(tasto, this._latoMenu, {favoritesSection: true});
+            menu = new AppMenu(tasto, this._latoMenu, {favoritesSection: app.id !== LIBRERIA});
             menu.setApp(app);
             menu.actor.add_style_class_name('frentani-menu-dock');
             menu.actor.hide();
@@ -412,12 +424,16 @@ export class Dock {
     // Le icone e i loro menu restano gli stessi finché l'app è nel dock:
     // ricrearli a ogni aggiornamento chiuderebbe il menu aperto.
     _riempi() {
-        const preferite = AppFavorites.getAppFavorites().getFavorites();
-        const {altre} = appDelDock(preferite, Shell.AppSystem.get_default().get_running());
-        const tutte = [...preferite, ...altre];
+        const sistemaApp = Shell.AppSystem.get_default();
+        const libreria = sistemaApp.lookup_app(LIBRERIA);
+        // La Libreria ha il suo riquadro: nel campo non compare, né aperta né tra le preferite.
+        const nelCampo = app => app.id !== LIBRERIA;
+        const preferite = AppFavorites.getAppFavorites().getFavorites().filter(nelCampo);
+        const {altre} = appDelDock(preferite, sistemaApp.get_running());
+        const tutte = [...preferite, ...altre.filter(nelCampo)];
 
         for (const [app, tasto] of this._tasti) {
-            if (!tutte.includes(app)) {
+            if (app !== libreria && !tutte.includes(app)) {
                 this._menus.get(tasto)?.destroy();
                 this._menus.delete(tasto);
                 tasto.destroy();
@@ -426,7 +442,7 @@ export class Dock {
         }
         const altri = luoghi(this._opzioni);
         this._disp = disposizione(this._opzioni.posizione, this._opzioni.icona,
-            preferite.length, tutte.length + altri.length, this._schermo, this._opzioni.pannello, this._scarto);
+            preferite.length, tutte.length + altri.length, this._schermo, this._opzioni.pannello, this._scarto, !!libreria);
         if (this._scarto > this._disp.scorre) {
             this._scarto = this._disp.scorre;
             this._riempi();
@@ -446,6 +462,18 @@ export class Dock {
             this._campo.set_clip(0, -34, larga * scala(), alta * scala() + 68);
         // Il blocco cresce con le icone: Mostra applicazioni resta al centro.
         sistema(this._blocco.first_child, [17, 17]);
+        this._libreria.visible = !!libreria && this._campo.visible;
+        if (libreria) {
+            let tasto = this._tasti.get(libreria);
+            if (!tasto) {
+                tasto = this._icona(libreria);
+                this._tasti.set(libreria, tasto);
+                this._libreria.add_child(tasto);
+            }
+            tasto.opacity = libreria.state === Shell.AppState.STARTING ? 153 : 255;
+            sistema(this._libreria, this._disp.libreria);
+            sistema(tasto, [17, 17]);
+        }
 
         this._linea?.destroy();
         this._linea = null;

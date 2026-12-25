@@ -25,6 +25,10 @@
     --scelto: #1D1D1B; --sul-scelto: #F7F4EA;
   }
 
+  /* Ingrandite, a tutto schermo e affiancate restano squadrate, come le vuole GNOME. */
+  window.csd.maximized, window.csd.fullscreen, window.csd.tiled, window.csd.tiled-top, window.csd.tiled-left,
+  window.csd.tiled-right, window.csd.tiled-bottom { --window-radius: 0px; }
+
   /* Titoli in Allerta Stencil, tasti squadrati. */
   windowtitle .title, headerbar .title, .title-1, .title-2 { font-family: "Allerta Stencil"; font-weight: 400; font-size: 1.182rem; }
   .title-1 { font-size: 1.909rem; }
@@ -59,9 +63,8 @@
   window.view { --view-bg-color: #F7F4EA; }
   window.view toolbarview > .top-bar {
     background-color: #1A0C06; color: #ECEBE7;
-    background-image: linear-gradient(to top, #170603 3px, transparent 3px), url("legno.jpg");
-    background-size: auto, 1920px 55px;
-    box-shadow: 0 1px 0 #FFD1B3;
+    background-image: url("legno.jpg");
+    background-size: 1920px 55px;
     --headerbar-fg-color: #ECEBE7; --headerbar-shade-color: transparent;
     --tasto: rgb(255 255 255 / 10%); --tasto-sopra: rgb(255 255 255 / 20%);
     --scelto: #EFEADC; --sul-scelto: #1D1D1B;

@@ -13,6 +13,7 @@ import * as Main from '../main.js';
 import * as PopupMenu from '../popupMenu.js';
 import * as QuickSettings from '../quickSettings.js';
 import * as Adatta from './sonda-adatta.js';
+import * as Libreria from './sonda-libreria.js';
 import * as Pannelli from './sonda-pannelli.js';
 
 function geometria(actor) {
@@ -158,6 +159,7 @@ async function fine() {
         esegui: provaEsegui, blocco: provaBlocco, vero: provaVero,
         ...Pannelli.prove({pausa, scatta, tutti, rettangolo, classe, puntatore}),
         ...Adatta.prove({pausa, primo, rettangolo, scatta}),
+        ...Libreria.prove({pausa, finche, primo, rettangolo, scatta, tutti, puntatore}),
     };
     Main.overview.hide();
     await pausa(600);
@@ -1133,7 +1135,9 @@ async function provaFinestre() {
 
     Main.overview.hide();
     await pausa(800);
-    await vai(663, 1019);
+    const [ferma, fermaY] = primo(global.stage, 'frentani-dock-campo').get_children()
+        .find(a => a.name === 'frentani-dock-app').get_transformed_position();
+    await vai(ferma + 28, fermaY + 25);
     const subito = nome();
     await pausa(500);
     const dopo = nome();
