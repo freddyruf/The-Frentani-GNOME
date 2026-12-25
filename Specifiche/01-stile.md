@@ -121,7 +121,7 @@ Se un carattere manca il ripiego è `Ubuntu Sans`, poi `sans-serif`; per IBM Ple
 | valore numerico | IBM Plex Mono | 11–13 |
 | etichetta apparecchio | Michroma | 7–12 |
 
-Le misure sono in pixel a scala 100%. Nel codice usa valori che seguono `org.gnome.desktop.interface text-scaling-factor`: in St e in GTK converti in `pt` (1 px = 0,75 pt a 96 dpi).
+Le misure sono in pixel a scala 100%, con Inter 11. Nel codice seguono carattere e dimensione del testo scelti dall'utente: in St e nelle nostre app converti in `pt` (1 px = 0,75 pt a 96 dpi), nel tema delle altre app e nella scrivania in `rem` (1 rem = 11 pt). Vedi [Adattarsi all'utente](#adattarsi-allutente).
 
 Le etichette Michroma da 7 e 8 px sono troppo piccole per essere l'unico testo utile: ogni valore che indicano deve comparire anche nel nome accessibile e nel suggerimento al passaggio del mouse.
 
@@ -177,15 +177,41 @@ Per installarle come tema GNOME:
 
 I simboli mancanti (per esempio i livelli intermedi del segnale Wi‑Fi) ereditano da Yaru finché non sono disegnati. Segnalali, non inventarli di nascosto.
 
-## Adattarsi allo schermo
+## Adattarsi all'utente
 
-Il disegno è a 1920×1080. Regole:
+Le misure del disegno valgono a 1920×1080, scala 100%, Inter 11, testo al 100%: con queste scelte il desktop deve restare identico a Figma. Con altre si ingrandisce o si restringe. Nel codice non compaiono mai misure di un computer preciso, nomi di schermi, dispositivi o cartelle personali.
 
-- scala 100–300% e scale frazionarie: usa le unità logiche, mai pixel fisici;
+**Che cosa si segue** (tutto da Impostazioni di Ubuntu, a sessione aperta, senza riavvio):
+
+| Scelta dell'utente | Chiave | Effetto |
+|---|---|---|
+| carattere dell'interfaccia | `font-name` | la famiglia prende il posto di Inter e Ubuntu Sans; i punti ingrandiscono tutto (13 su 11 = 118%) |
+| carattere a larghezza fissa | `monospace-font-name` | prende il posto di IBM Plex Mono |
+| dimensione del testo | `text-scaling-factor` | ingrandisce tutto insieme ai punti |
+| scala dello schermo | `scaling-factor`, Mutter | si lavora in unità logiche, mai in pixel fisici |
+| grandezza delle icone del dock | `dash-max-icon-size` | resta quella scelta, qualunque sia il testo |
+| grandezza delle icone della scrivania | `icon-size` di DING | celle da 116 più lo spazio per le etichette ingrandite |
+| lingua | `LANG` | italiano a chi usa l'italiano, inglese a tutti gli altri |
+
+Allerta Stencil e Michroma sono parte del disegno: crescono ma non cambiano famiglia.
+
+**Shell.** Si ingrandisce tutta insieme, scritte e misure: `ingrandimento = punti ÷ 11 × dimensione del testo`. Lo schermo mette un limite, `(larghezza − 26) ÷ 920` e `(altezza − 26) ÷ 490`, perché il centro notifiche e i pannelli devono entrare interi; non si scende sotto 0,75. A 1280×720 il testo al 150% diventa quindi 136%.
+
+- Il codice scrive solo misure del disegno e le passa a `q()` (attori) o `qi()` (icone, stili in linea), in `shell/js/ui/frentani/scala.js`. Un numero scritto a mano è un errore.
+- `misura()` ricorda le misure sull'attore, che le riprende quando cambia una scelta.
+- Il foglio di stile resta uno: se le scelte non sono quelle del disegno se ne scrive una copia adattata in `$XDG_RUNTIME_DIR/frentani-stile.css`.
+- Il pannello aperto si chiude quando cambia una scelta: alla riapertura ha le misure nuove.
+
+**App.** Le finestre GTK crescono già con il testo. Dei fogli cambiano solo punti e famiglie (`apps/comune/carattere.py`); margini e raggi restano quelli del disegno. Ciò che si disegna con Cairo chiede `carattere()` e `quanto()`. Il Giradischi è un oggetto: si ingrandisce intero, vedi [11](11-giradischi.md).
+
+**Schermi.**
+
 - pannelli e menu restano ancorati al bordo da cui escono, con margine 13;
 - se un pannello è più alto dello spazio disponibile, scorre il contenuto e restano fermi titolo e pulsanti finali;
-- centro notifiche sotto 960 px di larghezza utile: una sola colonna, calendario sotto le notifiche;
-- finestre delle app: larghezza minima 360. Sotto 720 la barra laterale diventa una pagina a parte con "Indietro";
-- dock: se le icone non entrano, riduci 48 → 34, poi scorri;
-- schermi verticali e più schermi: barra e pannelli sullo schermo principale, sfondo su tutti;
-- testo ingrandito fino al 200%: le righe crescono in altezza, i testi vanno a capo, niente viene tagliato.
+- griglia delle app: 10×4 se le celle ci stanno, altrimenti meno colonne o righe e più pagine;
+- finestre delle app: si aprono più piccole dello schermo; quando sono strette la barra laterale diventa una pagina a parte con "Indietro";
+- dock: se le icone non entrano si riducono, poi scorrono;
+- schermi verticali e più schermi: barra e pannelli sullo schermo principale, sfondo su tutti. Legno e texture sono fino a 3840 px di larghezza;
+- testo ingrandito: le righe crescono in altezza, i testi vanno a capo, niente viene tagliato. Finiscono con i puntini solo i nomi lunghi nella griglia e gli avvisi chiusi, come nel disegno.
+
+**Alla prima accensione** i caratteri che la persona ha scelto da sé restano i suoi. Si sostituiscono solo quelli predefiniti di Ubuntu.

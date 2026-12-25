@@ -1,17 +1,25 @@
 """Dove sta ogni gioco sullo scaffale: pose, sostegni, collisioni. Niente grafica.
 
 Le misure sono quelle di Figma a 1920×1080. L'altezza si conta dal piano della
-mensola in su, `x` è il bordo sinistro dell'ingombro dopo la rotazione."""
+mensola in su, `x` è il bordo sinistro dell'ingombro. Un gioco è una scatola vera:
+l'ingombro è quello della scatola girata, vista un po' dall'alto."""
 import math
 import random
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 X0, X1 = 80, 1840          # le mensole
-ALTEZZA = 278              # spazio tra il piano di una mensola e il fronte di quella sopra
+PIANI = (300, 624, 948)    # bordo di dietro del piano di ognuna, sullo schermo
+PIANO, FRONTE = 34, 55     # quanto se ne vede da sopra e quanto sono spesse
+POGGIA = 29                # i pezzi stanno vicino al bordo davanti
+ALTEZZA = 262              # spazio tra dove si poggia e il fronte della mensola sopra
 MARGINE = 8
-PESI = {'fronte': 50, 'appoggiata': 20, 'costa': 20, 'piatto': 10}
+SPESSA = 36                # la scatola di un gioco
+VISTA = .25                # quanto scende sullo schermo ciò che viene avanti di 1: lo scaffale si guarda un po' dall'alto
+PESI = {'fronte': 14, 'appoggiata': 32, 'coricata': 20, 'costa': 14, 'piatto': 20}
+CAPOVOLTI = .25            # quanti stanno a testa in giù
 SOSTEGNO_MINIMO = 90       # più basso di così non regge una copertina
-CORSA = 60                 # quanto l'ingombro inclinato può entrare in quello del sostegno
+CORSA = 90                 # quanto l'ingombro inclinato può entrare in quello del sostegno
 PILA, GRUPPO = 4, 5
 
 
@@ -35,38 +43,84 @@ def _cerchio(cx, cy, r):
     return [(cx + r * 1.03 * math.cos(n * math.pi / 8), cy + r * 1.03 * math.sin(n * math.pi / 8)) for n in range(16)]
 
 
-def _girato(punti, gradi, perno):
-    a = math.radians(gradi)
-    return [(perno[0] + (x - perno[0]) * math.cos(a) - (y - perno[1]) * math.sin(a),
-             perno[1] + (x - perno[0]) * math.sin(a) + (y - perno[1]) * math.cos(a)) for x, y in punti]
-
-
 def _quadro(x, y, w, h):
     return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
 
 
 # nome: (larghezza, altezza, sagoma con lo zero in basso a sinistra, posto di partenza (mensola, x))
 OGGETTI = {
-    'creatura': (73, 100, _quadro(14, 0, 45, 50) + _cerchio(36.5, 67, 30.5), (0, 728)),
-    'orso': (70, 67, _quadro(5, 0, 60, 18) + _cerchio(35, 44, 23), (0, 1178)),
-    'robot': (208, 212, [(62, 0), (150, 0), (20, 44), (188, 44), (20, 100), (188, 100), (44, 192), (168, 192),
-                         (100, 212), (112, 212)], (0, 1570)),
-    'diario': (150, 156, _quadro(10, 0, 132, 8) + _girato(_quadro(24, 6, 106, 138), 6, (75, 6)), (1, 130)),
-    'sfera': (135, 180, _quadro(22, 0, 91, 40) + _cerchio(67.5, 102, 65.5), (1, 468)),
-    'clessidra': (101, 144, _quadro(4, 0, 93, 144), (1, 1180)),
-    'scatola': (150, 67, _quadro(0, 0, 150, 62), (1, 1668)),
-    'vinili': (215, 178, _quadro(0, 0, 215, 40) + _girato(_quadro(48, 52, 120, 120), 5, (108, 112)), (2, 118)),
+    'creatura': (73, 100, [(13, 8), (18, 0), (55, 0), (60, 8), (67, 72), (61, 86), (50, 95), (35, 100), (18, 92), (7, 76), (6, 72)],
+                 (0, 728)),
+    'orso': (70, 67, [(25, 0), (56, 0), (67, 5), (70, 33), (55, 53), (19, 64), (4, 63), (0, 59)], (0, 1178)),
+    'robot': (208, 212, [(21, 50), (62, 0), (150, 0), (192, 53), (192, 91), (166, 187), (161, 191), (108, 212), (104, 212), (49, 190), (44, 182), (20, 91)], (0, 1570)),
+    'diario': (150, 156, [(9, 0), (148, 0), (149, 6), (131, 147), (116, 156), (5, 141), (4, 88)], (1, 130)),
+    'sfera': (135, 180, [(3, 88), (24, 1), (112, 2), (133, 94), (131, 120), (120, 142), (101, 159), (79, 167), (51, 166), (28, 155), (12, 138), (2, 110)],
+              (1, 468)),
+    'clessidra': (101, 144, _quadro(0, 0, 101, 144), (1, 1180)),
+    'scatola': (150, 67, [(3, 1), (147, 1), (149, 40), (147, 62), (110, 67), (53, 67), (3, 62), (1, 40)], (1, 1668)),
+    'vinili': (215, 178, [(3, 0), (206, 0), (213, 14), (208, 164), (150, 176), (29, 168), (1, 10)], (2, 118)),
     'targa': (240, 37, _quadro(0, 0, 240, 37), (2, 930)),
 }
 SAGOME = {nome: involucro(punti) for nome, (_w, _h, punti, _p) in OGGETTI.items()}
 PICCOLI = {'creatura', 'orso', 'clessidra'}   # stanno anche in cima a una pila
+REGGONO = {'clessidra', 'scatola'}            # hanno un piano in cima: un gioco ci sta sopra
+
+
+def assi(verso, ribalta, giro, angolo):
+    """Dove finiscono i tre assi della scatola (destra, su e fuori dalla copertina), ognuno come (destra, su, avanti).
+
+    In quest'ordine: gira la copertina su sé stessa, la ribalta all'indietro, la gira sul piano della mensola, la inclina."""
+    (cv, sv), (cr, sr), (cg, sg), (ca, sa) = ((math.cos(math.radians(n)), math.sin(math.radians(n)))
+                                              for n in (verso, ribalta, giro, angolo))
+
+    def porta(x, y, z):
+        x, y = x * cv - y * sv, x * sv + y * cv
+        y, z = y * cr + z * sr, z * cr - y * sr
+        x, z = x * cg + z * sg, z * cg - x * sg
+        return x * ca + y * sa, y * ca - x * sa, z
+    return porta(1, 0, 0), porta(0, 1, 0), porta(0, 0, 1)
+
+
+LUCE = (-.3, .5, .81)      # da sinistra, dall'alto e da davanti
+
+
+def facce(misure, assi, vista=VISTA):
+    """Le facce che si vedono: (nome, (larga, alta), matrice (xx, yx, xy, yy, dx, dy), ombra da 0 a 1).
+
+    La matrice porta il rettangolo della faccia sullo schermo, con lo zero al centro della scatola e y verso il basso."""
+    esito = []
+    # Per ogni faccia: dove guarda, dove corre il suo lato alto e dove scende, come (asse, segno).
+    for nome, fuori, lungo, giu in (('dietro', (2, -1), (0, -1), (1, -1)), ('sotto', (1, -1), (0, 1), (2, -1)),
+                                    ('sopra', (1, 1), (0, 1), (2, 1)), ('apre', (0, 1), (2, -1), (1, -1)),
+                                    ('costa', (0, -1), (2, 1), (1, -1)), ('fronte', (2, 1), (0, 1), (1, -1))):
+        n, a, b = ([segno * c for c in assi[quale]] for quale, segno in (fuori, lungo, giu))
+        if n[1] * vista + n[2] <= .01:
+            continue
+        largo, alto, spesso = misure[lungo[0]], misure[giu[0]], misure[fuori[0]]
+        (ax, ay), (bx, by), (nx, ny) = ((v[0], vista * v[2] - v[1]) for v in (a, b, n))
+        esito.append((nome, (largo, alto), (ax, ay, bx, by, (nx * spesso - ax * largo - bx * alto) / 2,
+                                            (ny * spesso - ay * largo - by * alto) / 2),
+                      .4 * (1 - max(0, sum(c * d for c, d in zip(n, LUCE))))))
+    return esito
+
+
+@lru_cache(4096)
+def _solido(misure, *angoli):
+    """(sagoma con lo zero in basso a sinistra, (larghezza, altezza), quanto sporge in avanti dal centro)."""
+    lati = [[m / 2 * c for c in asse] for m, asse in zip(misure, assi(*angoli))]
+    largo, avanti = (2 * sum(abs(lato[n]) for lato in lati) for n in (0, 2))
+    alto = 2 * sum(abs(lato[1] - VISTA * lato[2]) for lato in lati)
+    punti = [(0, 0)]
+    for destra, su, fuori in lati:
+        punti = [(x + segno * destra, y + segno * (su - VISTA * fuori)) for x, y in punti for segno in (1, -1)]
+    return involucro([(x + largo / 2, y + alto / 2) for x, y in punti]), (largo, alto), avanti / 2
 
 
 @dataclass
 class Posto:
     id: str
     genere: str            # 'gioco' | 'oggetto'
-    posa: str              # 'fronte' | 'appoggiata' | 'costa' | 'piatto' | 'oggetto' | 'targa'
+    posa: str              # 'fronte' | 'appoggiata' | 'coricata' | 'costa' | 'piatto' | 'oggetto' | 'targa'
     larga: float
     alta: float
     angolo: float = 0      # gradi in senso orario: positivo pende verso destra
@@ -76,15 +130,44 @@ class Posto:
     su: float = 0
     sostegno: str | None = None
     assente: bool = False  # disinstallato o su un disco staccato: il posto resta suo
+    giro: float = 0        # gradi sul piano della mensola: positivo guarda verso destra e mostra la costa
+    verso: int = 0         # come sta la copertina: 180 a testa in giù, 90 o -90 coricata
 
     @property
     def nome(self):
         return self.id.split('@')[0]
 
     @property
+    def misure(self):
+        """La scatola: larghezza e altezza della copertina, spessore."""
+        lunga, spessa = max(self.larga, self.alta), min(self.larga, self.alta)
+        if self.posa in ('costa', 'piatto'):
+            return lunga / 1.5, lunga, spessa
+        return spessa, lunga, SPESSA
+
+    @property
+    def angoli(self):
+        """Quelli di `assi`: di costa e di piatto la stessa scatola è girata di un quarto."""
+        if self.posa == 'piatto':
+            return 90, 90, self.giro, 0
+        return self.verso, 0, self.giro + (90 if self.posa == 'costa' else 0), self.angolo
+
+    @property
+    def assi(self):
+        return assi(*self.angoli)
+
+    @property
+    def solido(self):
+        return _solido(self.misure, *self.angoli)
+
+    @property
     def ingombro(self):
-        a = math.radians(abs(self.angolo))
-        return (self.larga * math.cos(a) + self.alta * math.sin(a), self.larga * math.sin(a) + self.alta * math.cos(a))
+        return self.solido[1] if self.genere == 'gioco' else (self.larga, self.alta)
+
+    @property
+    def quota(self):
+        """L'altezza vera a cui poggia, a parte chi sta più avanti e quindi più in basso sullo schermo."""
+        return self.su + (VISTA * self.solido[2] if self.genere == 'gioco' else 0)
 
     @property
     def scatola(self):
@@ -95,11 +178,12 @@ class Posto:
         return self.x + self.ingombro[0] / 2
 
     def poligono(self):
-        if self.genere == 'oggetto':
-            return [(x + self.x, y + self.su) for x, y in SAGOME[self.nome]]
-        angoli = _girato(_quadro(0, 0, self.larga, self.alta), -self.angolo, (0, 0))
-        sx, sotto = min(x for x, _ in angoli), min(y for _, y in angoli)
-        return [(x - sx + self.x, y - sotto + self.su) for x, y in angoli]
+        sagoma = self.solido[0] if self.genere == 'gioco' else SAGOME[self.nome]
+        return [(x + self.x, y + self.su) for x, y in sagoma]
+
+    def sopra(self, q):
+        """Il `su` di chi poggia su q."""
+        return q.quota + q.alta - (self.quota - self.su)
 
 
 def si_toccano(a, b, gioco=.2):
@@ -140,44 +224,42 @@ class Disposizione:
 
     def pila(self, p):
         """Gli id dal basso in alto di quelli impilati con p, lui compreso."""
-        base, visti = p, set()
-        while base.su > 0 and base.sostegno in self.posti and base.id not in visti:
-            visti.add(base.id)
+        fila, base = [p.id], p
+        while base.su > 0 and base.sostegno in self.posti and base.sostegno not in fila:
             base = self.posti[base.sostegno]
-        fila = [base.id]
-        while sopra := next((q for q in self.posti.values() if q.su > 0 and q.sostegno == fila[-1]
-                             and q.id not in fila), None):
+            fila.insert(0, base.id)
+        # Sullo stesso sostegno può esserci anche il posto riservato di un assente: prima chi c'è.
+        while sopra := min((q for q in self.posti.values() if q.su > 0 and q.sostegno == fila[-1] and q.id not in fila),
+                           key=lambda q: q.assente, default=None):
             fila.append(sopra.id)
         return fila
 
     def gruppo(self, p):
-        """Le coste in fila con p, lui compreso."""
-        if p.posa != 'costa':
-            return [p.id]
-        fila, cambia = [p], True
-        coste = [q for q in self.su_mensola(p.libreria, p.mensola) if q.posa == 'costa']
-        while cambia:
-            nuove = [q for q in coste if q not in fila and any(
-                min(abs(q.scatola[0] - r.scatola[1]), abs(r.scatola[0] - q.scatola[1])) < 4 for r in fila)]
-            fila += nuove
-            cambia = bool(nuove)
-        return [q.id for q in fila]
+        """Le coste in fila con p, lui compreso: ognuna sta contro il suo sostegno."""
+        fila = {p.id: p} if p.posa == 'costa' else {}
+        coste = [q for q in self.su_mensola(p.libreria, p.mensola) if q.posa == 'costa'] if fila else []
+        while nuove := {q.id: q for q in coste if q.id not in fila and (
+                q.sostegno in fila or any(r.sostegno == q.id for r in fila.values()))}:
+            fila |= nuove
+        return [*fila] or [p.id]
 
-    def libero(self, p, margine=MARGINE, assenti=True):
-        """p sta dentro la mensola e non tocca nessuno, tranne chi lo regge o chi regge lui."""
+    def libero(self, p, margine=MARGINE, assenti=True, senza=()):
+        """p sta dentro la mensola e non tocca nessuno, tranne chi lo regge, chi regge lui e chi sta per andarsene."""
         largo, alto = p.ingombro
         if p.x < X0 or p.x + largo > X1 or p.su + alto > ALTEZZA:
             return False
         figura = p.poligono()
         for q in self.su_mensola(p.libreria, p.mensola, assenti):
-            if q.id == p.id:
+            if q.id == p.id or q.id in senza:
                 continue
-            legati = q.id == p.sostegno or q.sostegno == p.id or p.posa == q.posa == 'costa'
-            if p.su > 0 and not legati:
-                legati = q.id in self.pila(self.posti[p.sostegno]) if p.sostegno in self.posti else False
-            elif not legati and q.su > 0:
-                legati = p.id in self.pila(q)
-            if legati:
+            if p.su > 0 and p.sostegno in self.posti and q.id in self.pila(self.posti[p.sostegno]) \
+                    or q.su > 0 and p.id in self.pila(q):
+                # In pila chi sta sopra copre chi sta sotto: conta solo l'altezza vera.
+                giu, su = sorted((p, q), key=lambda r: r.su)
+                if giu.quota + giu.alta > su.quota + .01:
+                    return False
+                continue
+            if q.id == p.sostegno or q.sostegno == p.id or p.posa == q.posa == 'costa':
                 if si_toccano(figura, q.poligono()):
                     return False
             elif p.x < q.scatola[1] + margine and q.x < p.scatola[1] + margine:
@@ -238,13 +320,14 @@ class Disposizione:
 
     def _impilati(self, p, libreria, mensola, assenti=True):
         for q in self.su_mensola(libreria, mensola, assenti=False):
-            if q.posa != 'piatto' or q.id == p.id:
+            if q.id == p.id or q.posa != 'piatto' and not (p.genere == 'gioco' and q.nome in REGGONO):
                 continue
             fila = self.pila(q)
             if fila[-1] != q.id or p.genere == 'gioco' and len(fila) >= PILA:
                 continue
-            c = replace(p, libreria=libreria, mensola=mensola, su=q.su + q.alta, sostegno=q.id,
-                        x=min(max(q.centro - p.ingombro[0] / 2, X0), X1 - p.ingombro[0]))
+            storto = self.caso.uniform(-21, 21)
+            c = replace(p, libreria=libreria, mensola=mensola, su=p.sopra(q), sostegno=q.id,
+                        x=min(max(q.centro + storto - p.ingombro[0] / 2, X0), X1 - p.ingombro[0]))
             if self.libero(c, assenti=assenti):
                 yield c
 
@@ -256,27 +339,35 @@ class Disposizione:
                 c = replace(p, libreria=libreria, mensola=mensola, x=self.caso.uniform(a, b - largo), su=0, sostegno=None)
                 yield c, b - a
 
-    def _forma(self, id_, posa, lato=0):
+    def _forma(self, id_, posa, lato=0, larga=None):
+        """Una scatola messa in quella posa, girata a caso. `larga` è la copertina di chi una misura ce l'ha già."""
         caso = self.caso
-        if posa in ('fronte', 'appoggiata'):
-            larga = caso.randint(134, 160 if posa == 'appoggiata' else 172)
-            return Posto(id_, 'gioco', posa, larga, larga * 1.5, lato * caso.uniform(7, 12) if lato else 0)
+        w = larga or caso.randint(128, 150)
+        h, verso = w * 1.5, 180 if caso.random() < CAPOVOLTI else 0
+        # Due volte su tre si vede la costa, altrimenti il lato che si apre.
+        segno = 1 if caso.random() < .67 else -1
         if posa == 'costa':
-            return Posto(id_, 'gioco', posa, 42, caso.randint(206, 232))
-        return Posto(id_, 'gioco', posa, caso.randint(200, 226), 36)
+            return Posto(id_, 'gioco', posa, SPESSA, h, giro=-caso.uniform(8, 34), verso=verso)
+        if posa == 'piatto':
+            return Posto(id_, 'gioco', posa, h, SPESSA, giro=segno * caso.uniform(3, 30))
+        if posa == 'coricata':
+            return Posto(id_, 'gioco', posa, h, w, giro=segno * caso.uniform(6, 30), verso=caso.choice((90, -90)))
+        if posa == 'appoggiata':
+            return Posto(id_, 'gioco', posa, w, h, lato * caso.uniform(8, 38), giro=segno * caso.uniform(4, 21), verso=verso)
+        return Posto(id_, 'gioco', posa, w, h, giro=segno * caso.uniform(8, 34), verso=verso)
 
     def _candidati(self, id_, posa, libreria):
         """[(posto, peso)] per una posa in una libreria."""
         esito = []
-        forme = [self._forma(id_, posa, lato) for lato in (1, -1)] if posa == 'appoggiata' else [self._forma(id_, posa)]
+        # Più inclinazioni da provare: le più forti stanno solo dove c'è altezza.
+        forme = [self._forma(id_, posa, lato) for lato in (1, -1) * 3] if posa == 'appoggiata' else [self._forma(id_, posa)]
         for p in forme:
             for mensola in range(3):
                 if posa in ('appoggiata', 'costa'):
                     esito += [(c, 1) for c in self._accostati(p, libreria, mensola)]
                     continue
-                # Una pila cominciata attira più di un tratto vuoto.
-                if posa == 'piatto':
-                    esito += [(c, 3000) for c in self._impilati(p, libreria, mensola)]
+                # Una pila cominciata attira più di un tratto vuoto, e qualcuno ci sta sopra in piedi.
+                esito += [(c, 3000 if posa == 'piatto' else 800) for c in self._impilati(p, libreria, mensola)]
                 esito += self._a_terra(p, libreria, mensola)
         return esito
 
@@ -289,7 +380,7 @@ class Disposizione:
 
     def metti(self, id_, recente=False, caso=True, appoggia=True):
         """Un posto per un gioco nuovo. Senza caso va nel primo tratto libero, di fronte."""
-        pesi = dict(PESI, fronte=150) if recente else dict(PESI)
+        pesi = dict(PESI, fronte=42) if recente else dict(PESI)
         if not appoggia:
             pesi['appoggiata'] = 0
         libreria = 0
@@ -307,10 +398,10 @@ class Disposizione:
                         return self.posti[id_]
                 self.piene.add(libreria)
             else:
-                p = Posto(id_, 'gioco', 'fronte', 152, 228, libreria=libreria)
+                p = Posto(id_, 'gioco', 'fronte', 144, 216, libreria=libreria, giro=21)
                 for p.mensola in range(3):
                     for a, b in self._tratti(libreria, p.mensola):
-                        if b - a >= p.larga:
+                        if b - a >= p.ingombro[0]:
                             p.x = a
                             self.posti[id_] = p
                             return p
@@ -318,10 +409,11 @@ class Disposizione:
 
     def _raddrizza(self, p):
         """Torna dritto dentro lo spazio che aveva: resta fermo l'angolo su cui poggia."""
-        cos = math.cos(math.radians(p.angolo)) * p.larga
-        x = p.x + cos - p.larga if p.angolo > 0 else p.scatola[1] - cos
+        (sx, dx), perno, lato = p.scatola, min(p.poligono(), key=lambda v: v[1])[0], p.angolo
         p.posa, p.angolo, p.sostegno = 'fronte', 0, None
-        p.x = min(max(x, X0), X1 - p.larga)
+        largo = p.ingombro[0]
+        x = max(perno - largo, sx - MARGINE + 1) if lato > 0 else min(perno, dx - largo + MARGINE - 1)
+        p.x = min(max(x, X0), X1 - largo)
 
     def _senza_sostegno(self, via):
         """Sistema solo chi stava addosso a quelli che non ci sono più."""
@@ -334,12 +426,15 @@ class Disposizione:
                 if p.su > 0:
                     # Scende tutta la pila sopra; il nuovo sostegno è il primo sotto rimasto.
                     fila = self.pila(p)
-                    for q in fila[fila.index(p.id):]:
-                        self.posti[q].su -= tolto.alta
-                        cambiati.add(q)
                     p.sostegno = tolto.sostegno if tolto.su else None
+                    for q in (self.posti[i] for i in fila[fila.index(p.id):]):
+                        q.su = q.sopra(self.posti[q.sostegno]) if q.sostegno else 0
+                        cambiati.add(q.id)
                 elif p.angolo:
                     self._raddrizza(p)
+                    # Due che pendevano sullo stesso sostegno sottile non ci stanno più, dritti, tutti e due.
+                    if not self.libero(p, margine=0, assenti=False, senza=via):
+                        self._altrove(p)
                 else:
                     p.sostegno = None
         return cambiati
@@ -374,19 +469,39 @@ class Disposizione:
             if p.sostegno and not self._regge_ancora(p, tornano):
                 if p.angolo:
                     self._raddrizza(p)
-                elif not p.su:
+                else:
                     p.sostegno = None
-            if (p.su and not p.sostegno) or not self.libero(p, margine=0, assenti=False):
+            if p.su and not p.sostegno or not self.libero(p, margine=0, assenti=False) and not self._sotto(p):
                 spostati.add(p.id)
                 self._altrove(p)
         return spostati
+
+    def _sotto(self, p):
+        """Chi gli stava sopra è sceso al suo posto: p torna sotto e la pila risale."""
+        if p.posa != 'piatto':
+            return False
+        for q in self.su_mensola(p.libreria, p.mensola, assenti=False):
+            if q.id == p.id or q.sostegno != p.sostegno or bool(q.su) != bool(p.su) or abs(q.centro - p.centro) > 55:
+                continue
+            fila = self.pila(q)
+            fila = [self.posti[i] for i in fila[fila.index(q.id):]]
+            prima = [r.su for r in fila]
+            q.sostegno = p.id
+            for r in fila:
+                r.su = r.sopra(self.posti[r.sostegno])
+            if all(self.libero(r, margine=0, assenti=False) for r in (p, *fila)):
+                return True
+            q.sostegno = p.sostegno
+            for r, su in zip(fila, prima):
+                r.su = su
+        return False
 
     def _regge_ancora(self, p, tornano):
         q = self.posti.get(p.sostegno)
         if not q or (q.assente and q not in tornano) or (q.libreria, q.mensola) != (p.libreria, p.mensola):
             return False
         if p.su:
-            return q.su + q.alta == p.su
+            return abs(p.sopra(q) - p.su) < .01
         return min(abs(p.scatola[0] - q.scatola[1]), abs(q.scatola[0] - p.scatola[1])) < CORSA
 
     def _altrove(self, p):
@@ -413,8 +528,8 @@ class Disposizione:
                 if b - a >= largo:
                     possibili.append(replace(p, x=min(max(centro - largo / 2, a), b - largo)))
             if p.posa == 'costa':
-                possibili += [c for c in self._accostati(p, libreria, mensola, assenti) if abs(c.centro - centro) < 42]
-            if p.posa == 'piatto' or p.nome in PICCOLI and p.genere == 'oggetto':
+                possibili += [c for c in self._accostati(p, libreria, mensola, assenti) if abs(c.centro - centro) < 55]
+            if p.genere == 'gioco' and p.posa != 'costa' or p.nome in PICCOLI and p.genere == 'oggetto':
                 sopra = [c for c in self._impilati(p, libreria, mensola, assenti)
                          if abs(self.posti[c.sostegno].centro - centro) < self.posti[c.sostegno].larga / 2]
                 possibili = sopra or possibili
@@ -440,8 +555,10 @@ class Disposizione:
         return self._rimetti(replace(p), libreria, mensola, x + p.ingombro[0] / 2)
 
     def cambia_posa(self, id_):
+        """In piedi, coricato, di costa, di piatto: è sempre la stessa scatola, girata."""
         p = self.posti[id_]
-        nuova = self._forma(id_, {'costa': 'piatto', 'piatto': 'fronte'}.get(p.posa, 'costa'))
+        nuova = self._forma(id_, {'coricata': 'costa', 'costa': 'piatto', 'piatto': 'fronte'}.get(p.posa, 'coricata'),
+                            larga=min(p.misure[0], 150))
         mensole = sorted(range(3), key=lambda m: abs(m - p.mensola))
         return any(self._rimetti(replace(nuova), p.libreria, m, p.centro) for m in mensole)
 
@@ -450,21 +567,29 @@ class Disposizione:
         p = self.posti[id_]
         if p.posa not in ('fronte', 'appoggiata'):
             return False
-        giri = [1, -1, 0] if not p.angolo else [-1, 0] if p.angolo > 0 else [0]
-        for lato in giri:
-            if not lato:
-                if p.angolo:
-                    self._raddrizza(p)
+        for lato in [1, -1] if not p.angolo else [-1] if p.angolo > 0 else []:
+            for quanto in (self.caso.uniform(13, 34), 9):
+                c = replace(p, posa='appoggiata', angolo=lato * quanto, su=0, sostegno=None)
+                vicini = [v for v in self._accostati(c, p.libreria, p.mensola, assenti=False) if abs(v.centro - p.centro) < 144]
+                if vicini:
+                    self._senza_sostegno({id_})
+                    self.posti[id_] = min(vicini, key=lambda v: abs(v.centro - p.centro))
                     return True
-                return False
-            larga = min(p.larga, 160)
-            c = replace(p, posa='appoggiata', larga=larga, alta=larga * 1.5, angolo=lato * 9, sostegno=None)
-            vicini = [v for v in self._accostati(c, p.libreria, p.mensola, assenti=False) if abs(v.centro - p.centro) < 144]
-            if vicini:
-                self._senza_sostegno({id_})
-                self.posti[id_] = min(vicini, key=lambda v: abs(v.centro - p.centro))
-                return True
-        return False
+        if p.angolo and not self._rimetti(replace(p, posa='fronte', angolo=0), p.libreria, p.mensola, p.centro):
+            self._raddrizza(p)
+        return bool(p.angolo) or self.posti[id_] is not p
+
+    def rinnova(self, **opzioni):
+        """I giochi messi prima del 3D (di faccia, senza giro) prendono una posa nuova. Gli oggetti restano dove sono."""
+        giochi = {i: p.assente for i, p in self.posti.items() if p.genere == 'gioco'}
+        if all(self.posti[i].giro for i in giochi):
+            return False
+        self._senza_sostegno(set(giochi))
+        for id_ in giochi:
+            del self.posti[id_]
+        for id_, assente in giochi.items():
+            self.metti(id_, **opzioni).assente = assente
+        return True
 
     def altro_posto(self, id_, **opzioni):
         prima = self.posti[id_]

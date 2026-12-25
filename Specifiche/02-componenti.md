@@ -145,7 +145,7 @@ Ogni elenco o pagina che legge dati ne ha quattro. Se uno non è disegnato costr
 
 | Movimento | Durata | Curva |
 |---|---|---|
-| levetta | 90 ms per scatto | scatto |
+| levetta | 90 ms al centro, contati dal fotogramma che lo mostra | scatto |
 | comparsa di menu | 150 ms | rallenta alla fine |
 | apertura dei pannelli della Shell | 200 ms, opacità e 8 px di discesa | rallenta alla fine |
 | chiusura | 100–150 ms | accelera |
@@ -179,7 +179,7 @@ Ogni elenco o pagina che legge dati ne ha quattro. Se uno non è disegnato costr
 
 ## Testi e lingua
 
-- Lingua di partenza: italiano. Ogni testo passa da gettext (`_()`, `ngettext` per i plurali), dominio `frentani`. Nella Shell mantieni i testi originali in inglese dove esistono già, così arrivano le traduzioni di GNOME, e aggiungi i nuovi al nostro dominio.
+- Lingua di partenza: italiano. Ogni testo passa da gettext (`_()`, `ngettext` per i plurali), dominio `frentani`. Chi non usa l'italiano legge l'inglese. I nomi degli stili non passano mai da `_()`: tradotti, non troverebbero più il loro foglio. Nella Shell mantieni i testi originali in inglese dove esistono già, così arrivano le traduzioni di GNOME, e aggiungi i nuovi al nostro dominio.
 - Non comporre frasi unendo pezzi. Usa segnaposto con nome: `_('Collegato a {dispositivo}')`.
 - Date, ore, numeri e unità dal formato della lingua del sistema (`GLib.DateTime`, `Intl`, `locale`). L'orario segue `clock-format`.
 - Prevedi testi più lunghi del 40% e lingue da destra a sinistra: usa inizio e fine, non sinistra e destra. Le scale delle manopole e i comandi di riproduzione non si specchiano.

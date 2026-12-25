@@ -1,4 +1,5 @@
-// Scheda Cavi: un cavo unisce il jack (il computer) al dispositivo in uso.
+// Scheda Cavi: un cavo unisce il jack (il computer) al dispositivo in uso. Dalla parte
+// del jack è fisso: si muove solo la spina che va nel dispositivo.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
@@ -6,6 +7,7 @@ import Cairo from 'cairo';
 
 import {curvaCavo} from './audio-logica.js';
 import {immagine, metti, testo} from './pezzi.js';
+import {disegno as delDisegno, grande, ingrandisci, misura, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 // Il colore dice la zona solo sul bordo della scheda: il cavetto è uguale per tutti.
@@ -17,6 +19,7 @@ const CODA = 60 * SCALA;       // dalla bocca di una spina diritta a dove esce i
 const GOMITO = 46 * SCALA;     // dal centro della presa a dove esce il cavo
 const TELA = 140 * SCALA;      // lato delle tele delle spine
 const SCATTO = 26;
+const APPOGGIO = [282, 158, -78];   // la spina sfilata, accanto al jack: bocca e gradi
 
 const colore = (cr, [r, g, b], a = 1) => cr.setSourceRGBA(r / 255, g / 255, b / 255, a);
 
@@ -58,10 +61,9 @@ const dentro = ([x, y], [rx, ry, larga, alta]) =>
 export function zonaCavi(dati) {
     const {lato, dispositivi, staccato} = dati;
     const tinta = COLORI[lato];
-    const zona = new St.Widget({
+    const zona = grande(new St.Widget({
         name: `frentani-cavi-${lato}`, reactive: true, can_focus: true,
-        width: 376, height: 224,
-    });
+    }), 376, 224);
 
     // Quello in uso è sempre tra i primi tre visibili.
     const elenco = dispositivi.length > 3
@@ -78,8 +80,9 @@ export function zonaCavi(dati) {
     const attivo = elenco.find(d => d.attivo);
     const collegato = !staccato && attivo;
 
-    let presa = null;   // {da: 'jack' | id, punto: [x, y], mosso, origine}
-    const disegno = new St.DrawingArea({width: 376, height: 224});
+    let presa = null;   // la spina in mano: {punto: [x, y], mosso, origine, freccia, grab}
+    let spiega = false;
+    const disegno = new St.DrawingArea();
 
     const stato = testo('frentani-collegamento');
     stato.add_style_class_name('frentani-centrato');
@@ -87,38 +90,29 @@ export function zonaCavi(dati) {
         if (!elenco.length)
             return formato(_('Nessun dispositivo di {}'), lato);
         if (presa?.mosso)
-            return presa.da === 'jack' ? _('Rilascia su un dispositivo') : _('Rilascia sul jack');
+            return _('Rilascia su un dispositivo');
+        if (spiega)
+            return _('Estrai la spina e portala qui');
         if (!collegato)
             return formato(_('Nessun cavo: {}'), lato === 'uscita' ? _('audio spento') : _('microfono spento'));
         return formato(_('Collegato a {}'), attivo.nome);
     };
 
     // Il dispositivo su cui sta la spina che si ha in mano, se è un bersaglio.
-    const bersaglio = punto => {
-        if (presa.da === 'jack') {
-            return elenco.find((d, i) => i >= primo && i < primo + 3 &&
-                (Math.hypot(punto[0] - porta(d.id)[0], punto[1] - PORTA_Y) < SCATTO ||
-                    dentro(punto, [posto(i), 0, 112, 68])));
-        }
-        return Math.hypot(punto[0] - JACK[0], punto[1] - JACK[1]) < SCATTO ||
-            dentro(punto, [148, 126, 80, 62])
-            ? elenco.find(d => d.id === presa.da) : undefined;
-    };
+    const bersaglio = punto => elenco.find((d, i) => i >= primo && i < primo + 3 &&
+        (Math.hypot(punto[0] - porta(d.id)[0], punto[1] - PORTA_Y) < SCATTO ||
+            dentro(punto, [posto(i), 0, 112, 68])));
 
-    // Spina tenuta in mano: inclinata verso dove la si porta, in su verso un
-    // dispositivo, in giù verso il jack. La si tiene 20 px sotto la bocca.
-    const inMano = () => {
-        const daJack = presa.da === 'jack';
-        const fisso = daJack ? [JACK[0], JACK[1] + GOMITO]
-            : [porta(presa.da)[0], PORTA_Y + CODA];
-        const [mx, my] = presa.punto;
-        const piega = Math.max(-40, Math.min(40, (mx - fisso[0]) / 4));
-        const gradi = daJack ? piega : 180 - piega;
+    // Spina libera: appoggiata accanto al jack, o in mano, inclinata verso dove la
+    // si porta. La si tiene 20 px sotto la bocca.
+    const libera = () => {
+        const [mx, my] = presa?.punto ?? [];
+        const gradi = presa?.mosso ? Math.max(-40, Math.min(40, (mx - JACK[0]) / 4)) : APPOGGIO[2];
         const giro = gradi * Math.PI / 180;
         const asse = [-Math.sin(giro), Math.cos(giro)];
-        const bocca = [mx - 20 * SCALA * asse[0], my - 20 * SCALA * asse[1]];
-        return {daJack, fisso, gradi, bocca,
-            coda: [bocca[0] + CODA * asse[0], bocca[1] + CODA * asse[1]]};
+        const bocca = presa?.mosso
+            ? [mx - 20 * SCALA * asse[0], my - 20 * SCALA * asse[1]] : APPOGGIO.slice(0, 2);
+        return {gradi, bocca, coda: [bocca[0] + CODA * asse[0], bocca[1] + CODA * asse[1]]};
     };
     // Il dispositivo a cui il cavo è unito ora, anche solo in anteprima.
     const unito = () => presa?.mosso ? bersaglio(presa.punto) : collegato ? attivo : null;
@@ -127,8 +121,7 @@ export function zonaCavi(dati) {
         stato.text = scritta();
         for (const [id, scheda] of schede) {
             const d = elenco.find(e => e.id === id);
-            const acceso = (collegato && d.attivo) ||
-                (presa?.mosso && presa.da === 'jack');
+            const acceso = (collegato && d.attivo) || presa?.mosso;
             scheda.style = acceso
                 ? `border-color: rgb(${tinta.join(',')});` : 'border-color: transparent;';
         }
@@ -138,19 +131,20 @@ export function zonaCavi(dati) {
 
     const spina = nome => new St.Icon({
         gicon: new Gio.FileIcon({file: immagine(`../immagini-fisse/spina-${nome}.svg`)}),
-        icon_size: TELA, visible: false,
+        icon_size: qi(TELA), visible: false,
     });
     const spine = {infilata: spina('infilata'), gomito: spina('gomito'), mano: spina('mano')};
     spine.mano.set_pivot_point(0.5, 0.5);
     // Le tele delle spine hanno l'origine al centro.
     const posa = (quale, x, y, gradi = 0) => {
-        quale.set_position(Math.round(x - TELA / 2), Math.round(y - TELA / 2));
+        misura(quale, {x: Math.round(x - TELA / 2), y: Math.round(y - TELA / 2)});
         quale.rotation_angle_z = gradi;
         quale.visible = true;
     };
 
     disegno.connect('repaint', () => {
         const cr = disegno.get_context();
+        ingrandisci(cr);
         for (const [i, d] of elenco.entries()) {
             if (i < primo || i >= primo + 3)
                 continue;
@@ -163,29 +157,23 @@ export function zonaCavi(dati) {
             cr.stroke();
         }
         const d = unito();
-        if (d) {
-            cavo(cr, [porta(d.id)[0], PORTA_Y + CODA], [JACK[0], JACK[1] + GOMITO]);
-        } else if (presa?.mosso) {
-            const {coda, fisso} = inMano();
-            cavo(cr, coda, fisso);
-        }
+        if (elenco.length)
+            cavo(cr, d ? [porta(d.id)[0], PORTA_Y + CODA] : libera().coda, [JACK[0], JACK[1] + GOMITO]);
         cr.$dispose();
     });
 
     // Le spine stanno sopra il cavo disegnato.
     const posaSpine = () => {
         Object.values(spine).forEach(s => s.hide());
+        if (!elenco.length)
+            return;
+        posa(spine.gomito, ...JACK);
         const d = unito();
         if (d) {
             posa(spine.infilata, porta(d.id)[0], PORTA_Y);
-            posa(spine.gomito, ...JACK);
-        } else if (presa?.mosso) {
-            const {daJack, fisso, gradi, bocca} = inMano();
+        } else {
+            const {gradi, bocca} = libera();
             posa(spine.mano, ...bocca, gradi);
-            if (daJack)
-                posa(spine.gomito, ...JACK);
-            else
-                posa(spine.infilata, fisso[0], PORTA_Y);
         }
     };
 
@@ -193,26 +181,26 @@ export function zonaCavi(dati) {
         for (const [i, d] of elenco.entries()) {
             const scheda = schede.get(d.id);
             scheda.visible = i >= primo && i < primo + 3;
-            scheda.set_position(Math.round(posto(i)), 0);
+            misura(scheda, {x: Math.round(posto(i)), y: 0});
         }
         ridisegna();
     };
 
     for (const [i, d] of elenco.entries()) {
-        const contenuto = new St.Widget({width: 108, height: 64});
+        const contenuto = grande(new St.Widget(), 108, 64);
         const disegnato = SIMBOLI[d.icona];
-        metti(contenuto, new St.Icon({icon_size: 30, ...disegnato
+        metti(contenuto, new St.Icon({icon_size: qi(30), ...disegnato
             ? {gicon: new Gio.FileIcon({file: immagine(`../immagini-fisse/dispositivo-${disegnato}.svg`)})}
             : {icon_name: `${d.icona}-symbolic`}}), 39, 6, 30, 30);
         const nome = testo('frentani-dispositivo-nome', d.nome.toLocaleUpperCase());
         nome.add_style_class_name('frentani-centrato');
         metti(contenuto, nome, 2, 43, 104, 16);
-        const scheda = new St.Button({
+        const scheda = grande(new St.Button({
             name: 'frentani-dispositivo', style_class: 'frentani-dispositivo',
-            child: contenuto, can_focus: true, width: 112, height: 68,
+            child: contenuto, can_focus: true,
             accessible_name: `${d.descrizione}${collegato && d.attivo ? ', collegato' : ''}, ` +
                 formato(_('{} di {}'), i + 1, elenco.length),
-        });
+        }), 112, 68);
         scheda.connect('clicked', () => {
             if (!(collegato && d.attivo))
                 dati.collega(d.id);
@@ -228,21 +216,22 @@ export function zonaCavi(dati) {
 
     // Jack, disegno dei cavi sopra ogni cosa, testo.
     metti(zona, new St.Icon({
-        gicon: new Gio.FileIcon({file: immagine('jack.png')}), icon_size: 90 * SCALA,
+        gicon: new Gio.FileIcon({file: immagine('jack.png')}), icon_size: qi(90 * SCALA),
     }), JACK[0] - 45 * SCALA, JACK[1] - 45 * SCALA, 90 * SCALA, 90 * SCALA);
     schede.forEach(s => zona.add_child(s));
-    metti(zona, disegno, 0, 0);
+    metti(zona, disegno, 0, 0, 376, 224);
     Object.values(spine).forEach(sp => zona.add_child(sp));
     metti(zona, stato, 0, 204, 376, 17);
 
+    const scorri = passo => {
+        primo = Math.min(elenco.length - 3, Math.max(0, primo + passo));
+        disponi();
+    };
     if (elenco.length > 3) {
         [['‹', -1, -8], ['›', 1, 362]].forEach(([segno, passo, x]) => {
             const freccia = new St.Button({style_class: 'frentani-freccia', label: segno,
                 can_focus: true, accessible_name: passo < 0 ? _('Precedenti') : _('Successivi')});
-            freccia.connect('clicked', () => {
-                primo = Math.min(elenco.length - 3, Math.max(0, primo + passo));
-                disponi();
-            });
+            freccia.connect('clicked', () => scorri(passo));
             metti(zona, freccia, x, 76, 22, 32);
         });
     }
@@ -250,26 +239,17 @@ export function zonaCavi(dati) {
     const locale = evento => {
         const [x, y] = evento.get_coords();
         const [, lx, ly] = zona.transform_stage_point(x, y);
-        return [lx, ly];
+        return [delDisegno(lx), delDisegno(ly)];
     };
 
-    // Da dove si prende il cavo nel punto premuto.
-    const inizioPresa = punto => {
-        if (collegato) {
-            const [px] = porta(attivo.id);
-            if (dentro(punto, [px - 11, PORTA_Y - 5, 22, CODA + 8]))
-                return {da: 'jack', spina: true};
-            // La spina a gomito copre la presa: tirandola si porta il cavo su un altro dispositivo.
-            if (dentro(punto, [JACK[0] - 20, JACK[1] - 20, 40, 20 + GOMITO]))
-                return {da: 'jack', spina: true};
-        }
-        const i = elenco.findIndex((_d, n) => n >= primo && n < primo + 3 &&
-            dentro(punto, [posto(n), 0, 112, 76]));
-        if (i >= 0)
-            return {da: elenco[i].id};
-        if (elenco.length && dentro(punto, [148, 126, 80, 62]))
-            return {da: 'jack'};
-        return null;
+    // La spina si prende dov'è: nel dispositivo o appoggiata.
+    const sullaSpina = ([x, y]) => {
+        if (collegato)
+            return dentro([x, y], [porta(attivo.id)[0] - 14, PORTA_Y - 5, 28, CODA + 10]);
+        const {bocca, coda} = libera();
+        const [larga, alta] = [0, 1].map(i => Math.abs(bocca[i] - coda[i]));
+        return !!elenco.length && dentro([x, y], [Math.min(bocca[0], coda[0]) - 24,
+            Math.min(bocca[1], coda[1]) - 14, larga + 48, alta + 28]);
     };
 
     const molla = () => {
@@ -283,13 +263,18 @@ export function zonaCavi(dati) {
         const tipo = evento.type();
         if (tipo === Clutter.EventType.BUTTON_PRESS && !presa) {
             const punto = locale(evento);
-            const da = inizioPresa(punto);
-            if (!da)
+            if (sullaSpina(punto)) {
+                presa = {punto, origine: punto, mosso: false, freccia: 0, grab: global.stage.grab(zona)};
+                zona.grab_key_focus();
+                dati.inMano(true);
+                return Clutter.EVENT_STOP;
+            }
+            // Il mouse sulla scheda non sposta il cavo; da tastiera Invio sceglie il dispositivo.
+            const scheda = elenco.find((d, i) => i >= primo && i < primo + 3 && dentro(punto, [posto(i), 0, 112, 76]));
+            if (!scheda)
                 return Clutter.EVENT_PROPAGATE;
-            presa = {...da, punto, origine: punto, mosso: false,
-                grab: global.stage.grab(zona)};
-            zona.grab_key_focus();
-            dati.inMano(true);
+            spiega = !(collegato && scheda.attivo);
+            ridisegna();
             return Clutter.EVENT_STOP;
         }
         if (!presa)
@@ -298,19 +283,24 @@ export function zonaCavi(dati) {
             presa.punto = locale(evento);
             presa.mosso ||= Math.hypot(presa.punto[0] - presa.origine[0],
                 presa.punto[1] - presa.origine[1]) > 6;
-            ridisegna();
+            // Con la spina in mano sulle frecce compaiono gli altri dispositivi.
+            const [x, y] = presa.punto;
+            const freccia = elenco.length > 3 && y >= 68 && y <= 116 ? (x >= 358) - (x <= 18) : 0;
+            const passa = freccia && freccia !== presa.freccia;
+            presa.freccia = freccia;
+            if (passa)
+                scorri(freccia);
+            else
+                ridisegna();
         } else if (tipo === Clutter.EventType.BUTTON_RELEASE) {
-            const {da, mosso, spina: diSpina} = presa;
+            const {mosso} = presa;
             const trovato = mosso ? bersaglio(locale(evento)) : null;
+            spiega = false;
             molla();
-            if (trovato) {
-                if (!(collegato && trovato.attivo))
-                    dati.collega(trovato.id);
-            } else if (!mosso && diSpina) {
+            if (trovato && !(collegato && trovato.attivo))
+                dati.collega(trovato.id);
+            else if (!mosso && collegato)
                 dati.stacca();
-            } else if (!mosso && da !== 'jack' && !(collegato && da === attivo.id)) {
-                dati.collega(da);
-            }
         } else if (tipo === Clutter.EventType.KEY_PRESS &&
             evento.get_key_symbol() === Clutter.KEY_Escape) {
             molla();

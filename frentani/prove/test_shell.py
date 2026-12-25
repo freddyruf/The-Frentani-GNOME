@@ -125,12 +125,12 @@ def test_app_trascinata_nel_dock_diventa_preferita(scrivania):
 
 def test_dock_a_sinistra(scrivania):
     sinistra = passo(scrivania, 'sinistra')
-    assert circa([sinistra['campo'][0], sinistra['campo'][2]], [13, 89]), sinistra
+    assert circa([sinistra['campo'][0], sinistra['campo'][2]], [13, 90]), sinistra
     assert sinistra['area'] == [116, 34, 1804, 1046]
 
 
 def test_grandezza_delle_icone(scrivania):
-    assert passo(scrivania, 'piccolo')['campo'][3] == 81
+    assert passo(scrivania, 'piccolo')['campo'][3] == 82
 
 
 def test_cestino_nel_dock_solo_se_scelto(scrivania):
@@ -200,6 +200,13 @@ def test_la_scheda_cambia_l_impostazione_vera(scrivania):
     assert controllo(scrivania, 'scuroSubito') == [True, False, False]
     assert controllo(scrivania, 'scuroDopo') == ['su', True]
     assert controllo(scrivania, 'scuroTolto') == ['giu', False]
+
+
+@pytest.mark.parametrize('dove, attesi', [
+    ('scheda', ['giu', 'centrale', 'su']), ('occupata', ['su', 'centrale', 'giu']),
+    ('pagina', ['giu', 'centrale', 'su']), ('paginaSpenta', ['su', 'centrale', 'giu'])])
+def test_ogni_levetta_passa_dal_centro(scrivania, dove, attesi):
+    assert controllo(scrivania, 'passaggi')[dove] == attesi
 
 
 def test_levetta_del_wifi_aspetta_al_centro(scrivania):
@@ -309,11 +316,12 @@ def test_cavi_simboli_dei_dispositivi_disegnati(scrivania):
         assert circa(list(nostro.getpixel(punto)), [239, 234, 220], 8), (punto, nostro.getpixel(punto))
 
 
-def test_cavi_trascinamento_nei_due_versi(scrivania):
+def test_cavo_si_muove_solo_la_spina_del_dispositivo(scrivania):
     a = scrivania['audio']
-    assert a['daJack'] == ['uscita 2', 'Collegato a Cuffie']
-    assert a['daDispositivo'] == ['uscita 3', 'Collegato a HDMI']
+    assert a['fermi'] == [0, 'Estrai la spina e portala qui', 'Collegato a X100']
     assert a['aVuoto'] == 0
+    assert a['spostato'] == ['uscita 2', 'Collegato a Cuffie']
+    assert a['daTastiera'] == ['uscita 3', 'Collegato a HDMI']
 
 
 def test_cavo_staccato_spegne_l_audio(scrivania):
@@ -552,7 +560,7 @@ def test_dialogo_esegui_largo_500_al_centro(scrivania):
 
 def test_dock_modalita_pannello(scrivania):
     pannello = passo(scrivania, 'pannello')
-    assert circa(pannello['campo'], [13, 978, 1784, 89]), pannello
+    assert circa(pannello['campo'], [13, 977, 1783, 90]), pannello
 
 
 @pytest.mark.parametrize('nome, atteso', [
@@ -654,11 +662,11 @@ def test_dock_come_in_figma(scrivania):
     (campo,) = geometrie(scrivania, 'frentani-dock-campo')
     (nero,) = geometrie(scrivania, 'frentani-dock-blocco')
     icone = geometrie(scrivania, 'frentani-dock-app')
-    assert circa(campo, [614.5, 978, 581, 89]), campo
-    assert circa(nero, [1216.5, 978, 89, 89]), nero
+    assert circa(campo, [614, 977, 581, 90]), campo
+    assert circa(nero, [1216, 977, 90, 90]), nero
     assert len(icone) == 8
     for i, icona in enumerate(icone):
-        assert circa(icona, [635.5 + 69 * i, 991, 56, 56]), (i, icona)
+        assert circa(icona, [635 + 69 * i, 994, 56, 56]), (i, icona)
 
 
 # Colori presi dalla schermata Figma: legno, smusso, fessura, arancione.

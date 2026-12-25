@@ -8,7 +8,7 @@ from pathlib import Path
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 import aggancio_tema
-from comune import campo, in_fondo, scatola, tasto, tendina, testo
+from comune import campo, carattere, in_fondo, quanto, scatola, tasto, tendina, testo
 
 from . import logica, voce
 from .logica import durata
@@ -385,7 +385,7 @@ def prova_mouse(p):
     clic.connect('pressed', premuto)
     bersaglio.add_controller(clic)
     p.gruppo(_('Scorrimento'))
-    righe = scatola(True, 4, *(testo(f'{n}', _('dato'), margin_start=13) for n in range(1, 41)))
+    righe = scatola(True, 4, *(testo(f'{n}', 'dato', margin_start=13) for n in range(1, 41)))
     zona = p.aggiungi(Gtk.ScrolledWindow(child=righe, height_request=200, hscrollbar_policy=Gtk.PolicyType.NEVER))
     zona.add_css_class('bersaglio')
 
@@ -606,9 +606,10 @@ class Barre(Gtk.DrawingArea):
     def _disegna(self, __, c, larga, alta):
         testo_ = self.get_color()
         massimo = max([s or 0 for __, s, __ in self.giorni] + [self.limite or 0, 3600])
-        passo, base = larga / len(self.giorni), alta - 26
+        passo, base = larga / len(self.giorni), alta - 26 * quanto()
         spessa = min(34, passo * .6)
-        c.select_font_face('Inter Variable')
+        famiglia, fissa, *_punti = carattere()
+        c.select_font_face(famiglia)
         for i, (nome, s, oggi) in enumerate(self.giorni):
             h = (s or 0) / massimo * (base - 13)
             if oggi:
@@ -626,7 +627,7 @@ class Barre(Gtk.DrawingArea):
                 c.fill()
             if nome:
                 c.set_source_rgba(testo_.red, testo_.green, testo_.blue, 1 if oggi else .65)
-                c.set_font_size(12)
+                c.set_font_size(12 * quanto())
                 m = c.text_extents(nome)
                 c.move_to(passo * (i + .5) - m.width / 2, alta - 5)
                 c.show_text(nome)
@@ -637,8 +638,8 @@ class Barre(Gtk.DrawingArea):
             c.move_to(0, y)
             c.line_to(larga, y)
             c.stroke()
-            c.select_font_face('IBM Plex Mono')
-            c.set_font_size(11)
+            c.select_font_face(fissa)
+            c.set_font_size(11 * quanto())
             scritta = _('limite {}').format(durata(self.limite))
             c.move_to(larga - c.text_extents(scritta).width - 4, y - 5)
             c.show_text(scritta)
@@ -674,7 +675,7 @@ def benessere(p, d):
         lunedi = oggi - datetime.timedelta(oggi.weekday())
         sopra, grande_ = _('Tempo di utilizzo oggi'), durata(tempi.get(oggi, 0) // 60 * 60, '0 minuti')
         voci = [(GIORNI[n], tempi.get(lunedi + datetime.timedelta(n)), n == oggi.weekday()) for n in range(7)]
-    scheda = p.aggiungi(scatola(True, 5, testo(sopra, 'sotto-riga'), testo(grande_, _('oggi')),
+    scheda = p.aggiungi(scatola(True, 5, testo(sopra, 'sotto-riga'), testo(grande_, 'oggi'),
                                 Barre(voci, limite.valore if limitato.valore else 0)))
     scheda.add_css_class('scheda-tempo')
 
@@ -902,7 +903,7 @@ def telemetria(p, d):
         dati=lambda _: {'testo': esegui(['ubuntu-insights', 'collect', '--dry-run', '--force'])})
 def rapporto(p, d):
     p.nota(_('Questi sono i dati che verrebbero inviati.'))
-    p.aggiungi(testo(d['testo'].strip() or _('Il rapporto non si può preparare adesso.'), _('dato'), selectable=True, wrap=True,
+    p.aggiungi(testo(d['testo'].strip() or _('Il rapporto non si può preparare adesso.'), 'dato', selectable=True, wrap=True,
                      ellipsize=0))
 
 

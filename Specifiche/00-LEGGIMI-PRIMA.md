@@ -19,7 +19,7 @@ Non riaprirle. Se una si rivela impossibile, fermati e spiega perché.
 | Interruttori | Levette fotografate della lampada, nel centro di controllo e nelle Impostazioni. |
 | Volume | Non sta nel pannello principale: ha il Centro audio e la finestrella da tastiera. |
 | Cavo audio staccato | L'audio va in muto finché non si riattacca. |
-| Icona Musica nel dock | Apre Giradischi. |
+| Giradischi nel dock | Ha la sua icona, un disco con il braccio: la nota resta all'app Musica. |
 | Icone delle app | Si ridisegnano solo quelle di sistema. Discord, Steam, Bazaar, i browser, la posta e le altre app installate tengono la loro. |
 | Libreria | Mostra solo i giochi installati. Nessun galleggiamento continuo dei giochi. |
 
@@ -62,7 +62,7 @@ Se una funzione di GNOME non è citata da nessuna parte, **mantienila**: l'utent
 - File Figma privato, pagina **09 · Shell, centro di controllo e Impostazioni** (`30:2`). Tutto è lì, anche File e Libreria.
 - Il numero accanto a ogni schermata (per esempio `30:557`) è il suo identificativo nel file Figma.
 - Prima di realizzare una schermata cerca il suo nome nel [catalogo](catalogo/00-indice.md), leggi le uscite, poi apri l'immagine.
-- Le schermate sono 1920×1080. Le coordinate nei documenti sono `x,y larghezza×altezza`. Dove non è detto altro, si misurano dall'angolo in alto a sinistra dell'elemento che le contiene.
+- Le schermate sono 1920×1080, con Inter 11 e testo al 100%. Come cambiano per altri schermi e altre scelte: [Adattarsi all'utente](01-stile.md#adattarsi-allutente) e la tavola "Adattamento" (`174:149`, pagina 01). Le coordinate nei documenti sono `x,y larghezza×altezza`. Dove non è detto altro, si misurano dall'angolo in alto a sinistra dell'elemento che le contiene.
 - Se un numero di un documento differisce da Figma di 1 px, usa il documento.
 
 ## Che cosa del prototipo non va copiato
@@ -100,7 +100,7 @@ Correggili nel software, non riprodurli:
 - "Suoni senza correzioni" e "Suono senza correzioni": usa sempre la seconda.
 - L'opzione di accesso "GNOME su Xorg": la sessione installata qui richiede Wayland. Mostra solo le sessioni che esistono davvero.
 - Schermate superate: `Shell · Calendario`, `Shell · Calendario vuoto`, `Shell · Software`, `Shell · Selezione file`. Non realizzarle.
-- L'icona della musica nel dock apre la vecchia app Musica. Nel software apre Giradischi (deciso dall'utente).
+- L'icona nel dock è quella di Giradischi (`Icona/App/giradischi`) e apre Giradischi, in Figma e nel software. La nota è dell'app Musica, che resta solo nella griglia.
 - Alcuni testi grigi sono troppo chiari: usa i colori corretti di [01-stile.md](01-stile.md).
 
 ## Ordine di lavoro

@@ -13,7 +13,7 @@ Chiusa l'ultima finestra, File resta pronto per 10 minuti e si riapre dal bus (`
 | Elemento | Posizione |
 |---|---|
 | Indietro, Avanti | 13,13 e 42,13, 28×28 |
-| titolo della cartella | 86,17 Ubuntu Sans Bold 16 `#ECEBE7` |
+| titolo della cartella | 86,17 Ubuntu Sans Bold 16 `#ECEBE7` (se la persona ha scelto un altro carattere, il suo) |
 | selettore di vista | 300,13 149×28 `#FFF` 10%, raggio 8, quattro zone 35×22 |
 | Azioni | 466,13 |
 | Cerca | 640,13 233×28 `#FFF` 14% |

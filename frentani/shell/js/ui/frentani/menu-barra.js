@@ -6,6 +6,7 @@ import St from 'gi://St';
 import * as Main from '../main.js';
 import * as PopupMenu from '../popupMenu.js';
 import {Levetta, metti} from './pezzi.js';
+import {grande, q} from './scala.js';
 import {_} from './testi.js';
 
 // Un attore sopra un altro, fuori dalla sua disposizione: lo segue in tutto.
@@ -35,8 +36,8 @@ export function sopra(attore, sorgente, posto, chiude = sorgente) {
 }
 
 // Il punto rosso di Sapper sull'angolo del menu da cui esce.
-export function puntoRosso(menu, dove = l => [l - 20, -6]) {
-    sopra(new St.Widget({name: 'frentani-punto', style_class: 'frentani-punto', width: 12, height: 12}),
+export function puntoRosso(menu, dove = l => [l - q(20), -q(6)]) {
+    sopra(grande(new St.Widget({name: 'frentani-punto', style_class: 'frentani-punto'}), 12, 12),
         menu.box, dove, menu.actor);
 }
 
@@ -53,7 +54,7 @@ export function vestiMenu(menu, dove) {
 export function levaAlPosto(voce) {
     const interruttore = voce._switch;
     const leva = new Levetta(21, 26);
-    const posto = new St.Widget({width: 21, height: 26, y_align: Clutter.ActorAlign.CENTER});
+    const posto = grande(new St.Widget({y_align: Clutter.ActorAlign.CENTER}), 21, 26);
     voce._statusBin.child = null;
     metti(posto, leva.actor, 0, 0);
     metti(posto, interruttore, 0, 0, 21, 26);
@@ -194,7 +195,8 @@ function apriALato(sotto, menu) {
     let sx = Math.max(bx + box.width, interno.get_x() + interno.get_width()) + 4;
     if (sx + larga > area.x + area.width)
         sx = Math.min(bx, x) - larga - 4;
-    const sy = Math.clamp(y - 8, area.y + 34, Math.max(area.y + 34, area.y + area.height - alta - 13));
+    const cima = area.y + q(34);
+    const sy = Math.clamp(y - q(8), cima, Math.max(cima, area.y + area.height - alta - 13));
     sotto.actor.set_position(Math.round(sx - lx), Math.round(sy - ly));
 }
 

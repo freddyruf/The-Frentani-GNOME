@@ -1,6 +1,6 @@
 /* Il menu della scrivania di Figma (48:4674): quattro azioni rapide e poi le voci.
  * Si riusano le voci dell'estensione, con i loro collegamenti: cambia solo l'ordine. */
-/* exported riordina, menuFile, vestiRinomina, controllaNome, chiediCosaFare */
+/* exported testo, riordina, menuFile, vestiRinomina, controllaNome, chiediCosaFare */
 'use strict';
 // Il catalogo «frentani» sta accanto all'overlay della Shell (vedi frentani/testi.js).
 const overlay = /\/org\/gnome\/shell=([^:]+)/.exec(imports.gi.GLib.getenv('G_RESOURCE_OVERLAYS') || '');
@@ -13,13 +13,20 @@ function formato(testo, ...valori) {
     return testo.replace(/\{\}/g, () => String(valori[i++]));
 }
 
-const {Gdk, Gio, Gtk} = imports.gi;
+const {Gdk, Gio, Gtk, Pango} = imports.gi;
 const Prefs = imports.preferences;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const DBusUtils = imports.dbusUtils;
 const Operazioni = imports.operazioniFrentani;
 
 const DIMENSIONI = [['tiny', _('Piccola')], ['small', _('Normale')], ['standard', _('Grande')], ['large', _('Molto grande')]];
+
+// Quanto è grande il carattere dell'utente rispetto a Inter 11, dimensione del testo compresa.
+function testo() {
+    const {gtk_font_name: nome, gtk_xft_dpi: punti} = Gtk.Settings.get_default();
+    const corpo = Pango.FontDescription.from_string(nome).get_size() / Pango.SCALE || 11;
+    return corpo / 11 * (punti > 0 ? punti / 1024 / 96 : 1);
+}
 
 function vesti(voce, icona, testo, verticale = false, scorciatoia = '') {
     const figlio = voce.get_child();
@@ -34,7 +41,7 @@ function vesti(voce, icona, testo, verticale = false, scorciatoia = '') {
     riga.pack_start(new Gtk.Label({label: testo, xalign: verticale ? 0.5 : 0}), true, true, 0);
     if (scorciatoia) {
         const tasti = new Gtk.Label({label: scorciatoia});
-        tasti.get_style_context().add_class(_('scorciatoia'));
+        tasti.get_style_context().add_class('scorciatoia');
         riga.pack_end(tasti, false, false, 0);
     }
     voce.add(riga);

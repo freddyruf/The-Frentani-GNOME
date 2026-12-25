@@ -34,7 +34,6 @@
 "        DBusUtils.extensionControl.activate_action('doCut', this._getClipboardText());"
 "        azioniAvviso(notification, file,\n            () => clipboard.set_content(St.ClipboardType.CLIPBOARD, 'image/png', bytes));\n"
 "        const baseName = suggestedName ? suggestedName :  _('New Folder');"
-'        const cella = CELLA + Prefs.get_desired_width() - 120;\n        const altezza = CELLA + Prefs.get_desired_height() - 106;\n        this._marginLeft += 34;\n        this._marginTop += 16;\n        this._maxColumns = Math.floor((this._width - 34) / cella);\n        this._maxRows = Math.floor((this._height - 16) / altezza);\n        this._marginRight += this._width - 34 - this._maxColumns * cella;\n        this._marginBottom += this._height - 16 - this._maxRows * altezza;\n        this._width = this._maxColumns * cella;\n        this._height = this._maxRows * altezza;\n'
 "        const tagliati = this._getClipboardText();\n        DBusUtils.extensionControl.activate_action('doCut', tagliati);\n        if (tagliati.n_children())\n            imports.operazioniFrentani.tagliati(tagliati.deepUnpack(),\n                () => DBusUtils.extensionControl.activate_action('doCopy', tagliati));"
 '        contentBox.show_all();\n'
 "        if (!suggestedName && opts.rename) {\n            imports.operazioniFrentani.chiedi('cartella', [this._desktopDir.get_uri()], position.join(','));\n            return null;\n        }\n        const baseName = suggestedName ? suggestedName :  _('New Folder');"
@@ -402,7 +401,7 @@
 'Icone'
 'Icone/app'
 'Icone/app/connessioni-rete.svg'
-'Icone/app/musica.svg'
+'Icone/app/giradischi.svg'
 'IdLabel'
 'IdUUID'
 'IdUsage'
@@ -812,7 +811,6 @@
 'gpu{}'
 'height - stackHeight - maxNotificationsHeight);'
 'height - stackHeight);'
-'iconSize = 74;'
 'iconSize = Main.iconSizes[i];'
 'if (symbol === Clutter.KEY_s || symbol === Clutter.KEY_S) {'
 'if (this.frentaniTasto?.(event))\n            return Clutter.EVENT_STOP;\n\n        if (symbol === Clutter.KEY_s || symbol === Clutter.KEY_S) {'
@@ -841,16 +839,13 @@
 "import * as SwitcherPopup from './switcherPopup.js';\nimport {vestiCambioSchermo} from './frentani/dialoghi.js';"
 "import {_ as T_} from './{}frentani/testi.js';\n"
 "import {azioniAvviso} from './frentani/cattura.js';\nimport * as GrabHelper"
-"import {postoAvvisi, quantiAvvisi, vestiBlocco, vestiSblocco} from './frentani/blocco.js';\nimport * as AuthPrompt"
 "import {vestiCartella} from './frentani/attivita.js';\nimport * as AppFavorites"
-"import {vestiFinestra} from './frentani/cambio.js';\nimport * as SwitcherPopup"
 'in corso'
 "key = new Key({iconName: 'osk-hide-symbolic', hasAction: true});"
 'labelHeight + themeNode.get_padding(St.Side.BOTTOM);'
 'languageMenu'
 'legendaryConfig/legendary'
 'legendaryConfig/legendary/installed.json'
-'let iconSize = 74;'
 'let iconSize = Main.defaultIconSize;'
 'levelSwitch'
 'minHeight += labelMin + spacing;\n        natHeight += labelNat + spacing;\n'
@@ -978,26 +973,24 @@
 "this._authPrompt.connect('cancelled', this._fail.bind(this));"
 "this._authPrompt.connect('cancelled', this._fail.bind(this));\n            vestiSblocco(this._authPrompt);"
 "this._authPrompt.connect('failed', this._fail.bind(this));"
-"this._authPrompt.connect('failed', this._fail.bind(this));\n            // Il tasto Indietro non deve spostare il campo dal centro.\n            this._authPrompt._mainBox.translation_x = -62;"
 'this._icon.set_size(size * scaleFactor, size * scaleFactor);'
 'this._notifications.allocate(actorBox);'
 'this._promptBox.visible = progress > 0;'
 'this._promptBox.visible = progress > 0;\n        this._velo.opacity = Math.round(209 + 21 * progress);'
 'this._ratio = relWidth * 143 / (relHeight * 83);'
 'this._ratio = relWidth / relHeight;'
-'this._viewBox.set_size(720, 600);'
-'this._viewBox.width = this._viewBox.height = sensibleAppFolderSize;'
 'this.add_child(this._backgroundGroup);'
 "this.add_child(this._backgroundGroup);\n        this._velo = new St.Widget({style_class: 'frentani-velo-blocco', opacity: 209});\n        this._velo.add_constraint(new Clutter.BindConstraint(\n            {source: this, coordinate: Clutter.BindCoordinate.ALL}));\n        this.add_child(this._velo);"
 'this.height = Math.round(monitor.height * 420 / 1080);'
 "title: _('Select Audio Device'),"
-'translation_y: (-FADE_OUT_TRANSLATION * progress - 170) * scaleFactor,'
-'translation_y: (FADE_OUT_TRANSLATION * (1 - progress) - 35) * scaleFactor,'
 'translation_y: -FADE_OUT_TRANSLATION * progress * scaleFactor,'
 'translation_y: FADE_OUT_TRANSLATION * (1 - progress) * scaleFactor,'
 'ui/accessDialog.js'
 'ui/altTab.js'
 'ui/appDisplay.js'
+"import {vestiCartella} from './frentani/attivita.js';\nimport {qi} from './frentani/scala.js';\nimport * as AppFavorites"
+"            return new AppIcon(this._appSys.lookup_app(resultMeta['id']), {\n                expandTitleOnHover: false,\n            });"
+"            const trovata = new AppIcon(this._appSys.lookup_app(resultMeta['id']), {\n                expandTitleOnHover: false,\n            });\n            trovata.icon.setIconSize(qi(64));\n            return trovata;"
 'ui/audioDeviceSelection.js'
 'ui/backgroundMenu.js'
 'ui/closeDialog.js'
@@ -1009,7 +1002,6 @@
 'ui/unlockDialog.js'
 'use strict'
 'var elementSpacing = 2;'
-'var elementSpacing = 6;\nconst CELLA = 116;'
 'variante{}'
 'vestiFinestra(this, mutterWindow);'
 'vfunc_filter_key_event(event) {\n        if (this.frentaniTasto?.(event))\n            return true;'
@@ -1052,3 +1044,15 @@
 'ui/extensionSystem.js'
 'return extensions.filter(item => !disabledExtensions.includes(item));'
 "return extensions.filter(item => !disabledExtensions.includes(item) &&\n            item !== 'ubuntu-dock@ubuntu.com');"
+"this._authPrompt.connect('failed', this._fail.bind(this));\n            // Il tasto Indietro non deve spostare il campo dal centro.\n            this._authPrompt._mainBox.translation_x = -q(62);"
+"import {postoAvvisi, quantiAvvisi, vestiBlocco, vestiSblocco} from './frentani/blocco.js';\nimport {q} from './frentani/scala.js';\nimport * as AuthPrompt"
+'translation_y: FADE_OUT_TRANSLATION * (1 - progress) * scaleFactor - q(35),'
+'translation_y: -FADE_OUT_TRANSLATION * progress * scaleFactor - q(170),'
+"import {vestiFinestra} from './frentani/cambio.js';\nimport {qi} from './frentani/scala.js';\nimport * as SwitcherPopup"
+'let iconSize = qi(74);'
+'iconSize = qi(74);'
+'Foglio di stile adattato'
+'(?<=["\\\'])({}|Ubuntu Sans|{})(?=["\\\'])|(\\d+(?:\\.\\d+)?)pt\\b'
+'var elementSpacing = 6;\nconst CELLA = 116;\n// Quanto è più grande del nostro il carattere scelto dall’utente: le celle crescono con le etichette.\nconst cresciuto = () => imports.menuFrentani.testo() - 1;'
+'        const cella = CELLA + Prefs.get_desired_width() - 120 + Math.round(88 * cresciuto());\n        const altezza = CELLA + Prefs.get_desired_height() - 106 + Math.round(30 * cresciuto());\n        this._marginLeft += 34;\n        this._marginTop += 16;\n        this._maxColumns = Math.floor((this._width - 34) / cella);\n        this._maxRows = Math.floor((this._height - 16) / altezza);\n        this._marginRight += this._width - 34 - this._maxColumns * cella;\n        this._marginBottom += this._height - 16 - this._maxRows * altezza;\n        this._width = this._maxColumns * cella;\n        this._height = this._maxRows * altezza;\n'
+"Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1);\n        cssProvider = undefined;\n        // Carattere nuovo: la griglia si rifà come quando cambia la grandezza delle icone.\n        for (const nome of ['gtk-font-name', 'gtk-xft-dpi'])\n            Gtk.Settings.get_default().connect(`notify::${nome}`,\n                () => Prefs.desktopSettings.emit('changed::icon-size', 'icon-size'));"

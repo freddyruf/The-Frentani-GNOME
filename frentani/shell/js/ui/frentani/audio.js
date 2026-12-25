@@ -15,6 +15,7 @@ import {zonaCavi} from './cavi.js';
 import {manopola, passiDaEvento, posizioneSuScala, trascina, valoreAccessibile} from './manopola.js';
 import {ascoltaMixer, mixerDisponibile, scegliPreset} from './mixer.js';
 import {fondoMetallo, immagine, metti, pulsante, testo} from './pezzi.js';
+import {grande, ingrandisci, misura, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const SCHEDE = [['cavi', _('Cavi')], ['uscita', _('Uscita')], ['app', _('App')]];
@@ -48,11 +49,10 @@ const chiedi = (argomenti, fai) => {
     }
 };
 
-const foto = (nome, larga, alta) => new St.Widget({
-    width: larga, height: alta,
+const foto = (nome, larga, alta) => grande(new St.Widget({
     style: `background-image: url("${immagine(nome).get_uri()}");` +
         'background-size: contain;',
-});
+}), larga, alta);
 
 const centrato = (classe, contenuto) => {
     const etichetta = testo(classe, contenuto);
@@ -65,7 +65,7 @@ function suScala(scala, [cx, cy], fai) {
     scala.reactive = true;
     scala.connect('button-press-event', (_a, evento) => {
         const [x0, y0] = scala.get_transformed_position();
-        fai(posizioneSuScala(evento, x0 + cx, y0 + cy));
+        fai(posizioneSuScala(evento, x0 + q(cx), y0 + q(cy)));
         return Clutter.EVENT_STOP;
     });
 }
@@ -91,8 +91,7 @@ class CentroAudio {
         this._inMano = false;
         this._viste = new Map();
 
-        this.actor = new St.Widget({
-            name: 'frentani-sottomenu', reactive: true, width: 400, height: 640});
+        this.actor = grande(new St.Widget({name: 'frentani-sottomenu', reactive: true}), 400, 640);
         metti(this.actor, fondoMetallo(), 0, 0, 400, 640);
         const indietro = pulsante('frentani-indietro-audio', '‹', azioni.indietro);
         indietro.name = 'frentani-indietro';
@@ -105,7 +104,7 @@ class CentroAudio {
             metti(this.actor, linguetta, 12 + i * 128, 52, 120, 30);
             return [id, linguetta];
         });
-        this._corpo = new St.Widget({width: 400, height: 640});
+        this._corpo = grande(new St.Widget(), 400, 640);
         this.actor.add_child(this._corpo);
         metti(this.actor, pulsante('frentani-largo', _('Impostazioni audio'), () => {
             azioni.chiudi();
@@ -295,9 +294,10 @@ class CentroAudio {
         const scala = metti(this._corpo, foto('scala-volume.png', 200, 214), 100, 90);
         if (amplificato) {
             // L'arco oltre il 100% si colora di rosso.
-            const arco = new St.DrawingArea({width: 200, height: 200});
+            const arco = new St.DrawingArea();
             arco.connect('repaint', () => {
                 const cr = arco.get_context();
+                ingrandisci(cr);
                 const rad = gradi => (gradi - 90) * Math.PI / 180;
                 cr.arc(100, 100, 90, rad(angoloManopola(0.8)), rad(135));
                 cr.setSourceRGBA(192 / 255, 53 / 255, 43 / 255, 1);
@@ -306,7 +306,7 @@ class CentroAudio {
                 cr.stroke();
                 cr.$dispose();
             });
-            metti(this._corpo, arco, 101, 118);
+            metti(this._corpo, arco, 101, 118, 200, 200);
         }
         const percento = centrato('frentani-percento');
         const giro = manopola({
@@ -325,7 +325,7 @@ class CentroAudio {
         }
         metti(this._corpo, percento, 141, 306, 120, 27);
 
-        const tasto = new St.Widget({width: 54, height: 90});
+        const tasto = grande(new St.Widget(), 54, 90);
         metti(tasto, foto('tasto-muto.png', 40, 55), 7, 0);
         const spia = metti(tasto, new St.Widget({style_class: 'frentani-spia'}), 12, 64, 30, 5);
         metti(tasto, centrato('frentani-stampato-chiaro', 'MUTO'), 0, 75, 54, 14);
@@ -406,14 +406,14 @@ class CentroAudio {
         metti(this._corpo, testo('frentani-tenue', _('SX')), 112, 558, 20, 17);
         metti(this._corpo, testo('frentani-tenue', _('DX')), 372, 558, 20, 17);
         const pista = new St.Widget({
-            name: 'frentani-bilanciamento', width: 231, height: 21, reactive: stereo,
+            name: 'frentani-bilanciamento', reactive: stereo,
             can_focus: stereo, accessible_name: _('Bilanciamento'),
             accessible_role: Atk.Role.SLIDER, opacity: stereo ? 255 : 100});
         metti(pista, new St.Widget({style_class: 'frentani-pista'}), 10, 8, 210, 4);
         metti(pista, new St.Widget({style_class: 'frentani-centro'}), 114, 2, 2, 16);
         const pallino = metti(pista, new St.Widget({style_class: 'frentani-pallino'}),
             0, 0, 21, 21);
-        const sposta = () => pallino.set_position(Math.round(105 + valore * 105), 0);
+        const sposta = () => misura(pallino, {x: Math.round(105 + valore * 105)});
         const porta = nuovo => {
             toccato = true;
             valore = Math.min(1, Math.max(-1, nuovo));
@@ -446,9 +446,9 @@ class CentroAudio {
             if (ora - premuto < 400) {
                 porta(0);
             } else {
-                const da = (x - sinistra - 115) / 105;
+                const da = (x - sinistra - q(115)) / q(105);
                 porta(da);
-                trascina(pista, evento, dx => porta(da + dx / 105));
+                trascina(pista, evento, dx => porta(da + dx / q(105)));
             }
             premuto = ora;
             return Clutter.EVENT_STOP;
@@ -463,7 +463,7 @@ class CentroAudio {
             });
         }
         sposta();
-        metti(this._corpo, pista, 136, 556);
+        metti(this._corpo, pista, 136, 556, 231, 21);
         if (!stereo)
             return;
         pista.connect('destroy', () => (toccato = true));
@@ -511,9 +511,8 @@ class CentroAudio {
     }
 
     _schedaApp({nome, flussi, sistema, finita}) {
-        const scheda = new St.Widget({
-            name: 'frentani-app', style_class: 'frentani-app', width: 184, height: 186,
-            accessible_name: nome});
+        const scheda = grande(new St.Widget({
+            name: 'frentani-app', style_class: 'frentani-app', accessible_name: nome}), 184, 186);
         if (!sistema) {
             const vista = this._viste.get(nome) ?? {};
             if (vista.attesa && !finita) {
@@ -544,7 +543,7 @@ class CentroAudio {
             etichetta.add_style_class_name('frentani-centrato');
             metti(scheda, etichetta, 0, 162, 184, 16);
         } else {
-            const icona = new St.Icon({icon_size: 22, gicon: this._icona(nome, flussi[0])});
+            const icona = new St.Icon({icon_size: qi(22), gicon: this._icona(nome, flussi[0])});
             const muto = new St.Button({
                 child: icona, can_focus: !finita, reactive: !finita,
                 accessible_name: formato(_('Muto {}'), nome)});
@@ -579,7 +578,7 @@ class CentroAudio {
     _app() {
         const gruppi = this._gruppi();
         const righe = Math.max(1, Math.ceil(gruppi.length / 2));
-        const griglia = new St.Widget({width: 376, height: righe * 194 - 8});
+        const griglia = grande(new St.Widget(), 376, righe * 194 - 8);
         gruppi.forEach((g, i) => metti(griglia, this._schedaApp(g),
             (i % 2) * 192, Math.floor(i / 2) * 194));
         const contenuto = new St.BoxLayout();
@@ -592,7 +591,7 @@ class CentroAudio {
         }
 
         this._riga(434, _('Permetti il volume oltre il 100%'), 'allow-volume-above-100-percent');
-        const dentro = new St.Widget({width: 376, height: 44});
+        const dentro = grande(new St.Widget(), 376, 44);
         metti(dentro, testo('frentani-chiaro', _('Suono di avviso')), 13, 14, 270, 17);
         metti(dentro, testo('frentani-tenue', _('Scegli  ›')), 303, 14, 60, 17);
         const avviso = new St.Button({
@@ -608,7 +607,7 @@ class CentroAudio {
 
     _riga(y, nome, chiave) {
         const acceso = this._suono.get_boolean(chiave);
-        const dentro = new St.Widget({width: 376, height: 44});
+        const dentro = grande(new St.Widget(), 376, 44);
         metti(dentro, testo('frentani-chiaro', nome), 13, 14, 290, 17);
         const levetta = metti(dentro, new St.Widget({
             style_class: `frentani-scorri ${acceso ? 'acceso' : ''}`}), 320, 10, 44, 24);

@@ -12,7 +12,7 @@ A second desktop session for Ubuntu 26.04: GNOME Shell 50 with its own top bar, 
 
 Screenshots from the automated tests, with sample data.
 
-The interface is in Italian with an English translation. Code, comments and design specs are written in Italian; this README and the [wiki](../../wiki) are in English.
+The interface is in Italian for Italian users and in English for everybody else. Code, comments and design specs are written in Italian; this README and the [wiki](../../wiki) are in English.
 
 ## Contents of the desktop
 
@@ -20,17 +20,21 @@ The interface is in Italian with an English translation. Code, comments and desi
 |---|---|
 | Top bar and dock | Dark wood bar with a joint under it, flat two-block dock at the bottom |
 | Control centre | Compact panel, sized like Ubuntu's quick settings: one card with a photographed lever for each of Wi-Fi, Bluetooth, network, audio, power profile, do not disturb, night light, dark style and airplane mode, plus a power button |
-| Audio centre | Drag a patch cable from the computer to an output device; volume knob, a three-position mixer, per-app volume |
+| Audio centre | Carry the plug of a patch cable to an output device; volume knob, a three-position mixer, per-app volume |
 | Notification centre | Notifications grouped by app, media player, calendar, world clocks, weather |
 | Shell screens | Overview, app grid, search, window switcher, lock screen, dialogs, screenshot panel, emoji picker |
 | Files (`File`) | File manager with icon, list, column and gallery views, search as you type, tags, recent folders, desktop menu |
 | Turntable (`Giradischi`) | Controls whatever is playing through MPRIS; the record spins with the cover art on it |
 | Settings (`Impostazioni`) | Replacement for the GNOME Settings pages |
 | Resources (`Risorse`) | Apps, processes, CPU, memory, disks, network, GPU |
-| My library (`Libreria`) | Installed Steam, Lutris and Heroic games shown on a shelf |
+| My library (`Libreria`) | Installed Steam, Lutris and Heroic games as 3D boxes on a shelf |
 | Network login | Window for captive portals |
 
 The GNOME originals of Files, Settings and Resources stay installed and reachable.
+
+## Adapts to your settings
+
+The desktop follows what you set in Ubuntu: interface and fixed-width font, text size, screen size and scale, dock icon size and language. With the default settings it matches the drawings; with others everything grows or shrinks together, and most changes apply without logging out. It has been tried on simulated screens from 1280×720 to 4K, portrait included. Details in the [wiki](../../wiki/Adapting-to-the-User).
 
 ## Requirements
 

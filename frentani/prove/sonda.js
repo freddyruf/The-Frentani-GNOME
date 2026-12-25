@@ -10,6 +10,9 @@ import * as SystemActions from '../../misc/systemActions.js';
 import * as MessageTray from '../messageTray.js';
 import * as AltTab from '../altTab.js';
 import * as Main from '../main.js';
+import * as PopupMenu from '../popupMenu.js';
+import * as QuickSettings from '../quickSettings.js';
+import * as Adatta from './sonda-adatta.js';
 import * as Pannelli from './sonda-pannelli.js';
 
 function geometria(actor) {
@@ -38,6 +41,8 @@ function pausa(ms) {
 }
 
 async function scatta(percorso, conPuntatore = false) {
+    if (GLib.getenv('FRENTANI_DIFETTI'))
+        Adatta.annota(percorso);
     const flusso = Gio.File.new_for_path(percorso)
         .replace(null, false, Gio.FileCreateFlags.NONE, null);
     const foto = new Shell.Screenshot(), {width, height} = global.stage;
@@ -152,6 +157,7 @@ async function fine() {
         scrivania: provaScrivania, affianca: provaAffianca, menu: provaMenu, app: provaApp,
         esegui: provaEsegui, blocco: provaBlocco, vero: provaVero,
         ...Pannelli.prove({pausa, scatta, tutti, rettangolo, classe, puntatore}),
+        ...Adatta.prove({pausa, primo, rettangolo, scatta}),
     };
     Main.overview.hide();
     await pausa(600);
@@ -274,13 +280,47 @@ async function provaControllo(cartella) {
     esito.nonDisturbareSpento = [notifiche.get_boolean('show-banners'),
         scheda('Non disturbare').checked];
 
+    // Ogni levetta passa dal centro: contano i fotogrammi disegnati, non i valori intermedi.
+    const posizione = leva => leva?.style.match(/levetta-(\w+)/)[1];
+    const passaggi = async (trova, fai) => {
+        const visti = [posizione(trova())];
+        const id = global.stage.connect('after-paint', () => {
+            const ora = posizione(trova());
+            if (ora && ora !== visti.at(-1))
+                visti.push(ora);
+        });
+        fai();
+        await pausa(700);
+        global.stage.disconnect(id);
+        return visti;
+    };
+    const levaDi = nome => tutti(scheda(nome), a => a.name === 'frentani-leva')[0];
+    const disturbo = () => levaDi('Non disturbare');
+    // Il profilo di prova e la Shell senza scheda grafica spengono le animazioni: qui servono.
+    const aspetto = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const animazioni = si => {
+        aspetto.set_boolean('enable-animations', si);
+        St.Settings.get()[si ? 'uninhibit_animations' : 'inhibit_animations']();
+        return pausa(200);
+    };
+    await animazioni(true);
+    esito.animazioni = St.Settings.get().enable_animations;
+    esito.passaggi = {
+        scheda: await passaggi(disturbo, () => premi(disturbo().get_parent())),
+        // L'interruttore tiene ferma la Shell più a lungo del passaggio.
+        occupata: await passaggi(disturbo, () => {
+            premi(disturbo().get_parent());
+            GLib.usleep(250000);
+        }),
+    };
+    await animazioni(false);
+
     // NetworkManager risponde dopo 1,4 s: la levetta aspetta al centro e non ripete
     // la richiesta. activate() è finto: il Wi-Fi vero non si tocca.
     const wifi = qs._network._wirelessToggle;
     let richieste = 0;
     wifi.activate = () => richieste++;
-    const levaDi = nome => tutti(scheda(nome), a => a.name === 'frentani-leva')[0];
-    const posto = () => levaDi('Wi-Fi').style.match(/levetta-(\w+)/)[1];
+    const posto = () => posizione(levaDi('Wi-Fi'));
     premi(levaDi('Wi-Fi').get_parent());
     premi(levaDi('Wi-Fi').get_parent());
     await pausa(400);
@@ -330,6 +370,26 @@ async function provaControllo(cartella) {
     await pausa(600);
     esito.rete = misura('frentani-sottomenu');
     qs.menu.close();
+    await pausa(400);
+
+    // Nelle pagine interne la riga viene rifatta: la levetta deve passare lo stesso dal centro.
+    const indicatore = new QuickSettings.SystemIndicator();
+    const interruttore = new QuickSettings.QuickMenuToggle({title: 'Prova', iconName: 'face-smile-symbolic'});
+    interruttore.menu.addMenuItem(new PopupMenu.PopupSwitchMenuItem('Voce', false));
+    indicatore.quickSettingsItems.push(interruttore);
+    qs.addExternalIndicator(indicatore);
+    await animazioni(true);
+    qs.menu.open();
+    await pausa(500);
+    premi(scheda('Prova'));
+    await pausa(500);
+    const voce = () => tutti(Main.uiGroup, a => a.name === 'frentani-voce')[0];
+    for (const quale of ['pagina', 'paginaSpenta'])
+        esito.passaggi[quale] = await passaggi(() => tutti(voce(), a => a.name === 'frentani-leva')[0], () => premi(voce()));
+    qs.menu.close();
+    await animazioni(false);
+    interruttore.destroy();
+    indicatore.destroy();
     qs._volumeOutput.quickSettingsItems[0] = uscitaVera;
     await pausa(400);
     esito.chiuso = misura('frentani-pannello').length === 0 &&
@@ -586,32 +646,41 @@ async function provaAudio(cartella) {
     esito.collegato = collegamenti();
     await scatta(`${cartella}/audio-cavi.png`);
 
-    // Trascinare dal jack alle cuffie.
+    // Si muove solo la spina del dispositivo: il jack e le schede non spostano il cavo.
     const jack = () => {
         const [x, y] = rettangolo(uno('frentani-cavi-uscita'));
         return [x + 188, y + 156];
     };
-    await mouse.trascina(jack(), centro(dispositivi()[1]));
-    await pausa(500);
-    esito.daJack = [finto.registro.at(-1), collegamenti()[0]];
-    // Trascinare dal dispositivo (HDMI) al jack.
-    await mouse.trascina(centro(dispositivi()[2]), jack());
-    await pausa(500);
-    esito.daDispositivo = [finto.registro.at(-1), collegamenti()[0]];
-    // Rilascio a vuoto: non cambia niente.
+    const spina = i => {
+        const [x, y] = centro(dispositivi()[i]);
+        return [x, y + 48];
+    };
     const voci = finto.registro.length;
-    await mouse.trascina(centro(dispositivi()[0]), [jack()[0] + 160, jack()[1]]);
+    await mouse.trascina(jack(), centro(dispositivi()[1]));
+    await mouse.trascina(centro(dispositivi()[2]), jack());
+    await mouse.muovi(...centro(dispositivi()[1]));
+    await mouse.clic();
+    await pausa(300);
+    esito.fermi = [finto.registro.length - voci, ...collegamenti()];
+    // Rilascio a vuoto: la spina torna dov'era.
+    await mouse.trascina(spina(0), [jack()[0] + 160, jack()[1]]);
     await pausa(500);
     esito.aVuoto = finto.registro.length - voci;
-    // Un clic sulla spina stacca; un clic sul dispositivo ricollega.
-    const [hx, hy] = centro(dispositivi()[2]);
-    await mouse.muovi(hx, hy + 41);
+    await mouse.trascina(spina(0), centro(dispositivi()[1]), () => scatta(`${cartella}/audio-in-mano.png`));
+    await pausa(500);
+    esito.spostato = [finto.registro.at(-1), collegamenti()[0]];
+    // Da tastiera si sceglie il dispositivo: Invio sulla sua scheda.
+    dispositivi()[2].grab_key_focus();
+    await mouse.tasto(Clutter.KEY_Return);
+    await pausa(500);
+    esito.daTastiera = [finto.registro.at(-1), collegamenti()[0]];
+    // Un clic sulla spina la sfila: resta appoggiata accanto al jack, da lì si riprende.
+    await mouse.muovi(...spina(2));
     await mouse.clic();
     await pausa(500);
     esito.staccato = [finto.casse.is_muted, collegamenti()[0]];
     await scatta(`${cartella}/audio-staccato.png`);
-    await mouse.muovi(...centro(dispositivi()[0]));
-    await mouse.clic();
+    await mouse.trascina([jack()[0] + 105, jack()[1] + 4], centro(dispositivi()[0]));
     await pausa(500);
     esito.ricollegato = [finto.casse.is_muted, collegamenti()[0]];
 

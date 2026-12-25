@@ -1,15 +1,16 @@
-"""Il gioco viene davanti: la copertina vola dal suo posto, poi tutto resta fermo."""
+"""Il gioco viene davanti: la scatola vola dal suo posto girandosi, poi tutto resta fermo."""
 import time
 
 from gi.repository import Adw, GLib, Graphene, Gtk, Pango
 
 from comune import scatola, tasto, testo
 
-from .scaffale import BARRA, arrotondato, colore, disegna_copertina, disegna_costa, rettangolo
+from .disposizione import VISTA, assi
+from .scaffale import BARRA, arrotondato, colore, disegna_scatola, rettangolo
 from .sorgenti import NOMI
 from testi import _
 
-DAVANTI = (650, 595.7, 440, 660, -4)      # centro, misure, gradi
+DAVANTI = (650, 595.7, 660, .12, 0, 0, 24, -4)      # centro, altezza, quanto si vede da sopra, angoli: si vede anche la costa
 VOLO = 700
 
 
@@ -59,7 +60,7 @@ class Dettaglio(Gtk.Widget):
         self.schede = {}
         fila = scatola(False, 20, margin_top=34)
         for nome, giu in ((_('Ore giocate'), 8), (_('Ultima partita'), 32), (_('Spazio su disco'), 0)):
-            valore = self.schede[nome] = testo('', _('dato'), ellipsize=Pango.EllipsizeMode.NONE)
+            valore = self.schede[nome] = testo('', 'dato', ellipsize=Pango.EllipsizeMode.NONE)
             pezzo = scatola(True, 4, testo(nome, 'secondario', ellipsize=Pango.EllipsizeMode.NONE), valore,
                             margin_top=giu, valign=Gtk.Align.START, width_request=126)
             pezzo.add_css_class('info')
@@ -166,29 +167,21 @@ class Dettaglio(Gtk.Widget):
         w, h, t = self.get_width(), self.get_height(), self.t
         s.append_color(colore('#1D1D1B', .85 * t), rettangolo(0, 0, w, h))
         k = self.scaffale
-        fine = (DAVANTI[0] * k.scala + k.ox, (DAVANTI[1] - BARRA) * k.scala + k.oy, DAVANTI[2] * k.scala, DAVANTI[3] * k.scala,
-                DAVANTI[4])
-        inizio = list(k.dove(self.pezzo.posto))
-        spina = self.pezzo.posto.posa in ('costa', 'piatto')
-        if self.pezzo.posto.posa == 'piatto':
-            inizio[2:] = inizio[3], inizio[2], -90
-        if not self.vola:
-            inizio, spina = fine, False
-        x, y, larga, alta, angolo = (a + (b - a) * t for a, b in zip(inizio, fine))
+        posto = self.pezzo.posto
+        larga, alta, _spessa = misure = posto.misure
+        fine = (DAVANTI[0] * k.scala + k.ox, (DAVANTI[1] - BARRA) * k.scala + k.oy, DAVANTI[2] / alta * k.scala, *DAVANTI[3:])
+        inizio = (*k.dove(posto), k.scala, VISTA, *posto.angoli) if self.vola else fine
+        x, y, scala, vista, *angoli = (a + (b - a) * t for a, b in zip(inizio, fine))
         s.save()
         if not self.vola:
             s.push_opacity(t)
         s.translate(Graphene.Point().init(x, y))
-        s.rotate(angolo)
-        s.translate(Graphene.Point().init(-larga / 2, -alta / 2))
-        s.append_outset_shadow(arrotondato(rettangolo(0, 0, larga, alta), 3), colore('#000000', .5 * t), 0, 21 * t, 0, 34 * t)
-        if spina and t < .5:
-            disegna_costa(s, self, self.gioco, self.file, larga, alta)
-            s.push_opacity(t * 2)
-            disegna_copertina(s, self, self.gioco, self.file, larga, alta)
-            s.pop()
-        else:
-            disegna_copertina(s, self, self.gioco, self.file, larga, alta)
+        s.save()
+        s.rotate(angoli[-1])
+        r = rettangolo(-larga * scala / 2, -alta * scala / 2, larga * scala, alta * scala)
+        s.append_outset_shadow(arrotondato(r, 3), colore('#000000', .5 * t), 0, 21 * t, 0, 34 * t)
+        s.restore()
+        disegna_scatola(s, self, self.gioco, self.file, misure, assi(*angoli), scala, vista)
         if not self.vola:
             s.pop()
         s.restore()

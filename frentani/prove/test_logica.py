@@ -42,3 +42,8 @@ def test_logica_del_centro_di_controllo():
     esito = subprocess.run(['gjs', '-m', str(Path(__file__).with_name('controllo_test.js'))],
                            capture_output=True, text=True, timeout=30)
     assert esito.returncode == 0, esito.stderr
+
+def test_misure_che_seguono_carattere_e_schermo():
+    esito = subprocess.run(['gjs', '-m', str(Path(__file__).with_name('misure_test.js'))],
+                           capture_output=True, text=True, timeout=30)
+    assert esito.returncode == 0, esito.stderr

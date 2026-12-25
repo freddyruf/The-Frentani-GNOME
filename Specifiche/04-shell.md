@@ -1,6 +1,6 @@
 # Shell: barra, dock, Attività, blocco
 
-Coordinate riferite allo schermo 1920×1080. Colori e componenti: [01-stile.md](01-stile.md), [02-componenti.md](02-componenti.md). Testi e uscite di ogni schermata: [catalogo Shell](catalogo/shell.md).
+Coordinate riferite allo schermo 1920×1080, con Inter 11 e testo al 100%: con altre scelte tutto si ingrandisce o si restringe insieme, vedi [Adattarsi all'utente](01-stile.md#adattarsi-allutente). Colori e componenti: [01-stile.md](01-stile.md), [02-componenti.md](02-componenti.md). Testi e uscite di ogni schermata: [catalogo Shell](catalogo/shell.md).
 
 ## Barra superiore
 
@@ -43,15 +43,15 @@ La giunzione non riceve clic. L'area libera per le finestre inizia a y 34.
 
 Componente `13:9` (nelle schermate occupa `557,964 806×104`). Due blocchi piatti, senza texture:
 
-- campo delle app: `#EFEADC`, 89 di altezza, raggio 13, margine interno 21;
-- blocco nero di Mostra applicazioni: `#1D1D1B`, 89×89, raggio 13, a 21 dal campo;
+- campo delle app: `#EFEADC`, raggio 13, alto quanto l'icona più 34 (82 con le icone da 48), margine interno 21 ai due capi;
+- blocco nero di Mostra applicazioni: `#1D1D1B`, quadrato, alto uguale, raggio 13, a 21 dal campo;
 - ombra dei due blocchi: nero 30%, 0 8 21;
-- icone 48×48 (scelta dell'utente; 34, 56, 64 e 89 dalle Impostazioni) a 13 dal bordo superiore, passo 61;
-- app aperta: trattino 21×5, raggio 2,5, sotto l'icona (a 76 dal bordo superiore del blocco), `#1D1D1B`; `#C0352B` se è in primo piano.
+- icone 48×48 (scelta dell'utente; 34, 56, 64 e 89 dalle Impostazioni) al centro del campo: 17 sopra e 17 sotto, a ogni grandezza e su ogni lato dello schermo (deciso dall'utente il 25/12/2026); passo 61;
+- app aperta: trattino 21×5, raggio 2,5, in mezzo ai 17 px sotto l'icona, `#1D1D1B`; `#C0352B` se è in primo piano.
 
 Con otto app i due blocchi sono larghi in tutto 691 e stanno 13 px sopra il bordo dello schermo. La vecchia striscia di carta strappata è scartata.
 
-- Ordine predefinito: File, Browser, Posta, Terminale, Editor di testo, Giradischi (con l'icona della nota musicale), Software, Impostazioni, Mostra applicazioni.
+- Ordine predefinito: File, Browser, Posta, Terminale, Editor di testo, Giradischi, Software, Impostazioni, Mostra applicazioni.
 - Il campo delle app si allarga con il numero di icone; l'insieme resta centrato, con 13 px sotto.
 
 | Azione | Risultato |
@@ -119,6 +119,7 @@ L'elenco viene dalle app installate (`Shell.AppSystem`), senza quelle con `NoDis
 
 Schermata `42:1885`. Risultati in `560,165 800×420`, gruppi con intestazione: Applicazioni, File, Calcolatrice, Impostazioni, poi gli altri fornitori nell'ordine scelto nelle Impostazioni.
 
+- App: caselle da 144 con icona 64; il nome occupa tutta la larghezza della casella (118) e cresce con icona e casella.
 - Primi risultati entro 100 ms per le app. Gli altri gruppi arrivano quando sono pronti, senza spostare quello già scelto.
 - Il primo risultato è già scelto: Invio lo apre. Frecce per muoversi, Tab per passare al gruppo dopo.
 - Nessun risultato: "Nessun risultato per «…»".

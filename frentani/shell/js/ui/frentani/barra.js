@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {BARRA_LIBERA, GIUNZIONE} from './misure.js';
+import {alCambio, disegno, grande, ingrandisci, q} from './scala.js';
 
 function segnoInclinato(attivita) {
     attivita.get_children().forEach(figlio => figlio.hide());
@@ -23,7 +24,8 @@ function segnoInclinato(attivita) {
 
 function disegnaGiunzione(area) {
     const cr = area.get_context();
-    const [larghezza] = area.get_surface_size();
+    const larghezza = disegno(area.get_surface_size()[0]);
+    ingrandisci(cr);
     const Cairo = imports.cairo;
     for (const {y, altezza, colori} of GIUNZIONE.strati) {
         const alto = y - GIUNZIONE.y;
@@ -43,12 +45,11 @@ export function creaBarra({panel, layoutManager}) {
     // La barra è alta 32, ma le finestre cominciano a y 34.
     layoutManager.panelBox.orientation = Clutter.Orientation.VERTICAL;
     layoutManager.panelBox.add_child(
-        new St.Widget({height: BARRA_LIBERA - 32, reactive: false}));
+        grande(new St.Widget({reactive: false}), 1, BARRA_LIBERA - 32));
 
     const giunzione = new St.DrawingArea({
         name: 'frentani-giunzione',
         reactive: false,
-        height: GIUNZIONE.altezza,
     });
     giunzione.connect('repaint', disegnaGiunzione);
     layoutManager.addTopChrome(giunzione,
@@ -58,9 +59,10 @@ export function creaBarra({panel, layoutManager}) {
         const schermo = layoutManager.primaryMonitor;
         if (!schermo)
             return;
-        giunzione.set_position(schermo.x, schermo.y + GIUNZIONE.y);
-        giunzione.width = schermo.width;
+        giunzione.set_position(schermo.x, schermo.y + q(GIUNZIONE.y));
+        giunzione.set_size(schermo.width, q(GIUNZIONE.altezza));
     };
     layoutManager.connect('monitors-changed', colloca);
+    alCambio(colloca);
     colloca();
 }

@@ -112,7 +112,7 @@ def mobile(p, d):
     chiusa = bool(r.get('EnabledFacilityLocks', 0) & 1)
     p.levetta(_('Blocco SIM con PIN'), accesa=chiusa, sotto=_('Richiedi il PIN all’avvio'), cambia=lambda v: blocco(p, d, v))
     p.riga(_('Cambia PIN…'), va=lambda: cambia_pin(p, d), attiva=chiusa, sotto='' if chiusa else _('Prima attiva il blocco con PIN'))
-    p.riga(_('Dettagli modem'), va=lambda: p.dialogo(_('Dettagli modem'), '', [riga_dialogo(n, '', testo(v, 'valore-riga', _('dato'), selectable=True)) for n, v in (
+    p.riga(_('Dettagli modem'), va=lambda: p.dialogo(_('Dettagli modem'), '', [riga_dialogo(n, '', testo(v, 'valore-riga', 'dato', selectable=True)) for n, v in (
         (_('Produttore'), m['Manufacturer']), (_('Modello'), m['Model']), (_('Firmware'), m['Revision']), ('IMEI', m['EquipmentIdentifier'])) if v]))
 
 

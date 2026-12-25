@@ -37,43 +37,52 @@ uguale(posizioneRilascio(2000, 4, -1), 4);
 // Disposizione: in basso, a 56 px, coincide con Figma.
 const schermo = {x: 0, y: 0, width: 1920, height: 1080, sotto: 34};
 let d = disposizione('BOTTOM', 56, 8, 8, schermo);
-uguale(d.contenitore, [615, 964, 691, 116]);
-uguale(d.campo, [0, 14, 581, 89]);
-uguale(d.blocco, [602, 14, 89, 89]);
-uguale(d.icone[1], [90, 13]);
+uguale(d.contenitore, [614, 964, 692, 116]);
+uguale(d.campo, [0, 13, 581, 90]);
+uguale(d.blocco, [602, 13, 90, 90]);
+uguale(d.icone[1], [90, 17]);
 uguale(d.linea, null);
-uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 1), [107.5, 76, 21, 5]);
+uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 1), [107.5, 79, 21, 5]);
 
 // Una app non preferita: la linea separa, il campo si allarga.
 d = disposizione('BOTTOM', 56, 8, 9, schermo);
-uguale(d.campo, [0, 14, 664, 89]);
-uguale(d.linea, [573, 27.5, 1, 34]);
-uguale(d.icone[8], [587, 13]);
+uguale(d.campo, [0, 13, 664, 90]);
+uguale(d.linea, [573, 28, 1, 34]);
+uguale(d.icone[8], [587, 17]);
 
 // A sinistra e a destra: stessa cosa in verticale, i segni verso il bordo.
 d = disposizione('LEFT', 56, 8, 8, schermo);
-uguale(d.contenitore, [0, 212, 116, 691]);
-uguale(d.campo, [13, 0, 89, 581]);
-uguale(d.blocco, [13, 602, 89, 89]);
-uguale(d.icone[1], [20, 90]);
-uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [8, 38.5, 5, 21]);
+uguale(d.contenitore, [0, 211, 116, 692]);
+uguale(d.campo, [13, 0, 90, 581]);
+uguale(d.blocco, [13, 602, 90, 90]);
+uguale(d.icone[1], [17, 90]);
+uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [6, 38.5, 5, 21]);
 d = disposizione('RIGHT', 56, 8, 8, schermo);
-uguale(d.contenitore, [1804, 212, 116, 691]);
-uguale(d.campo, [14, 0, 89, 581]);
-uguale(d.icone[0], [13, 21]);
-uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [76, 38.5, 5, 21]);
+uguale(d.contenitore, [1804, 211, 116, 692]);
+uguale(d.campo, [13, 0, 90, 581]);
+uguale(d.icone[0], [17, 21]);
+uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [79, 38.5, 5, 21]);
 
 // Grandezza scelta in Impostazioni.
-uguale(disposizione('BOTTOM', 48, 8, 8, schermo).campo, [0, 14, 517, 81]);
+uguale(disposizione('BOTTOM', 48, 8, 8, schermo).campo, [0, 13, 517, 82]);
 
 // Modalità pannello: il campo arriva ai bordi, le icone restano grandi uguali.
 d = disposizione('BOTTOM', 56, 8, 8, schermo, true);
 uguale(d.contenitore, [13, 964, 1894, 116]);
-uguale(d.campo, [0, 14, 1784, 89]);
-uguale(d.blocco, [1805, 14, 89, 89]);
-uguale(d.icone[1], [90, 13]);
+uguale(d.campo, [0, 13, 1783, 90]);
+uguale(d.blocco, [1804, 13, 90, 90]);
+uguale(d.icone[1], [90, 17]);
 d = disposizione('LEFT', 56, 8, 8, schermo, true);
 uguale(d.contenitore, [0, 47, 116, 1020]);
+
+// Le icone stanno al centro del campo, a ogni grandezza e su ogni lato.
+for (const lato of ['BOTTOM', 'LEFT', 'RIGHT']) {
+    for (const icona of [34, 48, 56, 64, 89]) {
+        d = disposizione(lato, icona, 8, 8, schermo);
+        const verso = lato === 'BOTTOM' ? 1 : 0;
+        uguale(d.icone[0][verso] * 2 + icona, d.campo[2 + verso]);
+    }
+}
 
 // Indicatori delle app: sei in vista, chi chiede attenzione resta sempre.
 const otto = Array.from({length: 8}, () => ({}));
@@ -87,9 +96,9 @@ uguale(indicatoriInVista(otto), [true, true, true, true, false, false, true, tru
 // Troppe app: il campo si ferma ai bordi e le icone scorrono, senza uscire dallo schermo.
 d = disposizione('BOTTOM', 56, 8, 40, schermo);
 uguale(d.contenitore, [13, 964, 1894, 116]);
-uguale(d.campo, [0, 14, 1784, 89]);
-uguale(d.scorre, 21 + 39 * 69 + 14 + 56 + 21 - 1784);
-uguale(d.icone[0], [21, 13]);
+uguale(d.campo, [0, 13, 1783, 90]);
+uguale(d.scorre, 21 + 39 * 69 + 14 + 56 + 21 - 1783);
+uguale(d.icone[0], [21, 17]);
 d = disposizione('BOTTOM', 56, 8, 40, schermo, false, 100);
-uguale(d.icone[0], [-79, 13]);
+uguale(d.icone[0], [-79, 17]);
 uguale(disposizione('BOTTOM', 56, 8, 8, schermo).scorre, 0);

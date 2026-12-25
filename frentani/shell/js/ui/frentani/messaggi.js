@@ -14,12 +14,12 @@ import {formatTime} from '../../misc/dateUtils.js';
 
 import {quando} from './notifiche-logica.js';
 import {immagine, metti, pulsante, testo} from './pezzi.js';
+import {grande, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const CENTRO = Clutter.ActorAlign.CENTER;
-const TESTA = 34;       // intestazione alta 26 più lo spazio sotto
-const STRISCIA = 6;
-const RIENTRO = 13;
+// intestazione alta 26 più lo spazio sotto
+const DISEGNO = {testa: 34, striscia: 6, rientro: 13};
 const SOGLIA = 89;      // trascinato di lato oltre questa misura, l'avviso si elimina
 
 export const ora = momento => formatTime(momento, {timeOnly: true}).trim();
@@ -160,7 +160,7 @@ function vestiComparsa(messaggio) {
     scriviTempo(testa.timeLabel, '· ');
 
     const icona = new St.Icon({
-        style_class: 'frentani-avviso-icona', icon_size: 34, y_align: Clutter.ActorAlign.START,
+        style_class: 'frentani-avviso-icona', icon_size: qi(34), y_align: Clutter.ActorAlign.START,
         gicon: nota.gicon ?? nota.source.icon, fallback_icon_name: 'dialog-information-symbolic',
     });
     figura.opacity = 0;
@@ -212,6 +212,7 @@ const DisposizioneGruppo = GObject.registerClass({
 
     // Posizioni degli avvisi: [y, altezza, rientro], più il fondo del gruppo.
     _misure(gruppo, larghezza) {
+        const [TESTA, STRISCIA, RIENTRO] = [q(DISEGNO.testa), q(DISEGNO.striscia), q(DISEGNO.rientro)];
         const altezze = this._avvisi(gruppo).map(a => a.get_preferred_height(larghezza)[1]);
         const e = this._expansion;
         let [aperto, chiuso] = [TESTA, TESTA];
@@ -225,13 +226,13 @@ const DisposizioneGruppo = GObject.registerClass({
             chiuso = sotto;
             return posto;
         });
-        const spazio = altezze.length > 1 ? 11 : 5;
+        const spazio = q(altezze.length > 1 ? 11 : 5);
         return {posti, fondo: chiuso * (1 - e) + aperto * e + spazio};
     }
 
     getExpandedHeight(gruppo, larghezza) {
         const alta = this._avvisi(gruppo)
-            .reduce((somma, a) => somma + a.get_preferred_height(larghezza)[1], TESTA);
+            .reduce((somma, a) => somma + a.get_preferred_height(larghezza)[1], q(DISEGNO.testa));
         return [alta, alta];
     }
 
@@ -251,9 +252,10 @@ const DisposizioneGruppo = GObject.registerClass({
         const larghezza = spazio.x2 - spazio.x1;
         const colloca = (attore, x, y, larga, alta) => attore.allocate(new Clutter.ActorBox({
             x1: spazio.x1 + x, y1: spazio.y1 + y, x2: spazio.x1 + x + larga, y2: spazio.y1 + y + alta}));
-        colloca(this._testa, 0, 0, larghezza, 26);
+        const testa = q(DISEGNO.testa);
+        colloca(this._testa, 0, 0, larghezza, q(26));
         if (this._cover.visible)
-            colloca(this._cover, 0, TESTA, larghezza, spazio.y2 - spazio.y1 - TESTA);
+            colloca(this._cover, 0, testa, larghezza, spazio.y2 - spazio.y1 - testa);
         const {posti} = this._misure(gruppo, larghezza);
         this._avvisi(gruppo).forEach((avviso, i) => {
             const [y, alta, rientro] = posti[i];
@@ -270,7 +272,7 @@ function vestiGruppo(gruppo, vista) {
     // GNOME nasconde l'intestazione del gruppo chiuso: in Figma resta.
     testa.hide = () => {};
     testa.show();
-    const icona = new St.Icon({icon_size: 21, y_align: CENTRO, fallback_icon_name: 'application-x-executable-symbolic'});
+    const icona = new St.Icon({icon_size: qi(21), y_align: CENTRO, fallback_icon_name: 'application-x-executable-symbolic'});
     sorgente.bind_property('icon', icona, 'gicon', GObject.BindingFlags.SYNC_CREATE);
     const nome = testo('message-group-title');
     nome.x_expand = true;
@@ -311,7 +313,7 @@ const minuti = micro => {
 // La carta del lettore: copertina, tre comandi, barra indicativa e tempi.
 function vestiLettore(messaggio) {
     const {_player: lettore, _header: testa, titleLabel: titolo, _bodyBin: corpo, _icon: copertina} = messaggio;
-    const carta = new St.Widget({width: 448, height: 144});
+    const carta = grande(new St.Widget(), 448, 144);
     const origine = testo('frentani-lettore-app');
     lettore.source.bind_property('title', origine, 'text', GObject.BindingFlags.SYNC_CREATE);
     const vecchia = messaggio.child;
@@ -322,7 +324,7 @@ function vestiLettore(messaggio) {
     testa.hide();
     copertina.y_expand = false;
     metti(carta, copertina, 13, 13, 89, 89);
-    copertina.icon_size = 89;
+    copertina.icon_size = qi(89);
     metti(carta, origine, 115, 13, 320, 16);
     metti(carta, titolo, 115, 31, 320, 20);
     metti(carta, corpo, 115, 54, 320, 18);
@@ -347,7 +349,7 @@ function vestiLettore(messaggio) {
         barra.visible = trascorso.visible = durata.visible = lunga > 0 && posizione !== null;
         if (!barra.visible)
             return;
-        passata.width = Math.round(422 * Math.min(1, posizione / lunga));
+        grande(passata, Math.round(422 * Math.min(1, posizione / lunga)), 3);
         trascorso.text = minuti(posizione);
         durata.text = minuti(lunga);
     };

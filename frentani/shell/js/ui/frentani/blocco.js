@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from '../main.js';
+import {q} from './scala.js';
 import {_, formato} from './testi.js';
 
 const DAL_FONDO = 140;
@@ -21,7 +22,7 @@ const TESTI = () => new Map([
 // Avvisi a y 520, larghi 400, fino al suggerimento in fondo (Figma: schermo alto 1080).
 export function postoAvvisi(larga, alta, altiAvvisi) {
     const y = Math.round(alta * 520 / 1080);
-    return [Math.round((larga - 400) / 2), y, 400, Math.max(0, Math.min(altiAvvisi, alta - DAL_FONDO - 21 - y))];
+    return [Math.round((larga - q(400)) / 2), y, q(400), Math.max(0, Math.min(altiAvvisi, alta - q(DAL_FONDO + 21) - y))];
 }
 
 export function vestiSblocco(prompt) {
@@ -35,7 +36,7 @@ export function vestiSblocco(prompt) {
     messaggio.connect('notify::text', cambia);
     cambia();
     // Vicini al campo: sotto c'è Cambia utente.
-    messaggio.translation_y = maiuscole.translation_y = -13 * St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    messaggio.translation_y = maiuscole.translation_y = -q(13);
     maiuscole.text = _('Maiuscole attive');
 }
 
@@ -58,9 +59,8 @@ export function vestiBlocco(dialogo) {
 
     const metti = () => {
         const {x, y, width, height} = Main.layoutManager.primaryMonitor;
-        const scala = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        altro.set_position(x + Math.round(width / 2) - 100 * scala, y + Math.round(height * 760 / 1080));
-        invito.set_position(x + Math.round((width - invito.get_preferred_width(-1)[1]) / 2), y + height - DAL_FONDO * scala);
+        altro.set_position(x + Math.round(width / 2) - q(100), y + Math.round(height * 760 / 1080));
+        invito.set_position(x + Math.round((width - invito.get_preferred_width(-1)[1]) / 2), y + height - q(DAL_FONDO));
     };
     Main.layoutManager.connectObject('monitors-changed', metti, altro);
     invito.connect('style-changed', metti);

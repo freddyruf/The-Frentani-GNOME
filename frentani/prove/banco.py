@@ -11,6 +11,17 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
 RADICE = QUI.parent
+# L'ultima voce spegne la ricerca dei computer in rete: resterebbe accesa dopo la prova.
+CHIAVI = '''[org/gnome/desktop/interface]
+icon-theme='Frentani'
+font-name='Inter Variable 11'
+monospace-font-name='IBM Plex Mono 11'
+enable-animations=false
+[org/gnome/shell]
+welcome-dialog-last-shown-version='999'
+[org/gnome/system/wsdd]
+display-mode='disabled'
+'''
 
 
 def esegui(app, passi, cartella, funzione='prova', aspetto='chiaro', monitor='1920x1080', secondi=60, argomenti=(), prepara=None, env_piu=()):
@@ -31,10 +42,7 @@ def esegui(app, passi, cartella, funzione='prova', aspetto='chiaro', monitor='19
     chiavi = config / 'glib-2.0/settings/keyfile'
     if not chiavi.exists():
         chiavi.parent.mkdir(parents=True)
-        chiavi.write_text("[org/gnome/desktop/interface]\nicon-theme='Frentani'\nfont-name='Inter Variable 11'\n"
-                          "enable-animations=false\n[org/gnome/shell]\nwelcome-dialog-last-shown-version='999'\n"
-                          # Niente ricerca dei computer in rete: resterebbe accesa dopo la prova.
-                          "[org/gnome/system/wsdd]\ndisplay-mode='disabled'\n")
+        chiavi.write_text(CHIAVI)
     if prepara:
         prepara(casa)
     env = dict(os.environ, HOME=str(casa), XDG_DATA_HOME=str(dati), XDG_CONFIG_HOME=str(config),

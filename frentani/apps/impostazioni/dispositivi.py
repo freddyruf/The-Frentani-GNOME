@@ -107,7 +107,7 @@ def dispositivo(p, x):
                                                                                sbaglio=p.avvisa))
 
     def dato(n, v):
-        return riga_dialogo(n, '', testo(v, 'valore-riga', _('dato')))
+        return riga_dialogo(n, '', testo(v, 'valore-riga', 'dato'))
     corpo = [riga_dialogo(_('Connessione'), '', leva)]
     if x['batteria'] is not None:
         corpo.append(dato(_('Batteria'), f"{x['batteria']} %"))
@@ -449,7 +449,7 @@ def dettagli_stampante(p, s):
             _aiuto(p, 'PrinterAddOptionDefault', '(ssas)', s['nome'], chiave, [valore])
         corpo = [*testo_vivo(_('Nome (Invio per salvare)'), s['titolo'], 'PrinterSetInfo'),
                  *testo_vivo(_('Posizione (Invio per salvare)'), s['dove'], 'PrinterSetLocation'),
-                 riga_dialogo(_('Indirizzo'), '', testo(s['indirizzo'], 'valore-riga', _('dato'), max_width_chars=44))]
+                 riga_dialogo(_('Indirizzo'), '', testo(s['indirizzo'], 'valore-riga', 'dato', max_width_chars=44))]
         carte = [('A4', 'iso_a4_210x297mm'), ('A3', 'iso_a3_297x420mm'), ('A5', 'iso_a5_148x210mm'), (_('Lettera'), 'na_letter_8.5x11in'),
                  (_('Foto 10 × 15'), 'na_index-4x6_4x6in')]
         carte = [c for c in carte if c[1] in a.get('media-supported', [])]
@@ -549,7 +549,7 @@ def _manca(p, pacchetto, perche):
     def copia():
         p.get_clipboard().set(comando)
         p.finestra.avvisa(_('Comando copiato'))
-    p.dialogo(_('Serve {}').format(pacchetto), perche, [testo(comando, _('dato'), selectable=True)],
+    p.dialogo(_('Serve {}').format(pacchetto), perche, [testo(comando, 'dato', selectable=True)],
               [(_('Chiudi'), None, ''), (_('Copia il comando'), copia, 'primario')], 480)
 
 

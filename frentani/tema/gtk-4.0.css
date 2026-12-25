@@ -26,9 +26,9 @@
   }
 
   /* Titoli in Allerta Stencil, tasti squadrati. */
-  windowtitle .title, headerbar .title, .title-1, .title-2 { font-family: "Allerta Stencil"; font-weight: 400; font-size: 13pt; }
-  .title-1 { font-size: 21pt; }
-  windowtitle .subtitle { font-size: 8pt; }
+  windowtitle .title, headerbar .title, .title-1, .title-2 { font-family: "Allerta Stencil"; font-weight: 400; font-size: 1.182rem; }
+  .title-1 { font-size: 1.909rem; }
+  windowtitle .subtitle { font-size: 0.7273rem; }
   /* Giradischi ha i suoi tasti tondi. */
   window:not(.giradischi) button, entry, spinbutton { border-radius: 8px; }
   headerbar button, headerbar menubutton > button, headerbar splitbutton {
@@ -56,7 +56,7 @@
   .card { border-radius: 13px; box-shadow: none; }
 
   /* File: testata di legno, pagina di carta, scelta col punto rosso. */
-  window.view { font-family: "Ubuntu Sans"; --view-bg-color: #F7F4EA; }
+  window.view { --view-bg-color: #F7F4EA; }
   window.view toolbarview > .top-bar {
     background-color: #1A0C06; color: #ECEBE7;
     background-image: linear-gradient(to top, #170603 3px, transparent 3px), url("legno.jpg");
@@ -72,7 +72,7 @@
   window.view headerbar button:hover { background-color: var(--tasto-sopra); }
   window.view headerbar button:checked { background-color: var(--scelto); }
   window.view headerbar windowcontrols > button > image { background-color: transparent; }
-  window.view headerbar .title { font-family: "Ubuntu Sans"; font-weight: 700; font-size: 12pt; }
+  window.view headerbar .title { font-weight: 700; font-size: 1.091rem; }
   window.view .nautilus-pathbar { background-color: rgb(255 255 255 / 14%); border-radius: 8px; }
   window.view .navigation-sidebar row:selected {
     color: #1D1D1B; background-color: #EFEADC;
@@ -86,10 +86,10 @@
   /* Calcolatrice: quadrante nero, cifre bianche, uguale rosso. */
   .display-container { background-color: #1D1D1B; color: #EFEADC; border-radius: 8px; }
   .display-container textview, .display-container textview text, .display-container .history-view {
-    background: none; color: #EFEADC; font-family: "IBM Plex Mono"; caret-color: #C0352B;
+    background: none; color: #EFEADC; font-family: var(--monospace-font-family, "IBM Plex Mono"); caret-color: #C0352B;
   }
   .display-container .history-entry { border-top-color: rgb(239 234 220 / 13%); }
-  .math-buttons button { background-color: var(--tasto); border-radius: 8px; font-family: "IBM Plex Mono"; font-weight: 400; }
+  .math-buttons button { background-color: var(--tasto); border-radius: 8px; font-family: var(--monospace-font-family, "IBM Plex Mono"); font-weight: 400; }
   .math-buttons button:hover { background-color: var(--tasto-sopra); }
   .math-buttons button.number-button, .math-buttons button.numeric-point-button { background-color: var(--card-bg-color); }
   .math-buttons button.suggested-action, .math-buttons button.result-button { background-color: #C0352B; color: #F7F4EA; }

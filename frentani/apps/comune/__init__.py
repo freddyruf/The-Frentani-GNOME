@@ -1,4 +1,5 @@
 """Quello che le app Frentani hanno in comune: stile, impostazioni, menu, dialoghi."""
+import re
 from pathlib import Path
 
 import gi
@@ -7,6 +8,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from testi import _  # noqa: E402
+
+from .carattere import PUNTI, adatta  # noqa: E402
 
 QUI = Path(__file__).resolve().parent
 TEMA = QUI.parents[1] / 'tema'
@@ -30,7 +33,23 @@ def chiavi(nome):
     return Gio.Settings.new_full(schema, None, None) if schema else None
 
 
-def metti_stile(*fogli):
+def carattere():
+    """Famiglia, famiglia a larghezza fissa, punti e dimensione del testo scelti dall'utente."""
+    gtk = Gtk.Settings.get_default()
+    normale = Pango.FontDescription(gtk.get_property('gtk-font-name'))
+    fissa = Pango.FontDescription(Adw.StyleManager.get_default().get_monospace_font_name())
+    return (normale.get_family(), fissa.get_family(), normale.get_size() / Pango.SCALE or PUNTI,
+            max(gtk.get_property('gtk-xft-dpi') / 1024 / 96, .5))
+
+
+def quanto():
+    """Di quanto è più grande il testo rispetto al disegno."""
+    _famiglia, _fissa, punti, testo_ = carattere()
+    return punti / PUNTI * testo_
+
+
+def metti_stile(*fogli, a_misura=False):
+    """a_misura: la finestra si ingrandisce tutta insieme, le scritte restano quelle del disegno."""
     aspetto = Adw.StyleManager.get_default()
     for n, foglio in enumerate((TEMA / 'gtk-4.0.css', QUI / 'stile.css', *fogli)):
         stile = Gtk.CssProvider()
@@ -44,7 +63,18 @@ def metti_stile(*fogli):
         aspetto.connect('notify::dark', segui)
         aspetto.connect('notify::high-contrast', segui)
         segui()
-        stile.load_from_path(str(foglio))
+        # Senza un file di partenza le immagini vogliono l'indirizzo intero.
+        css = re.sub(r'url\("([^"]+)"\)', lambda m, da=foglio: f'url("{(Path(da).parent / m[1]).resolve().as_uri()}")',
+                     Path(foglio).read_text())
+
+        def scrivi(*_, stile=stile, css=css):
+            famiglia, fissa, punti, testo_ = carattere()
+            stile.load_from_string(adatta(css, famiglia, fissa, PUNTI / testo_ if a_misura else punti))
+        gtk = Gtk.Settings.get_default()
+        for chiave in ('gtk-font-name', *(['gtk-xft-dpi'] if a_misura else [])):
+            gtk.connect(f'notify::{chiave}', scrivi)
+        aspetto.connect('notify::monospace-font-name', scrivi)
+        scrivi()
         # Sopra il foglio utente: è lo stesso tema, ma generico.
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), stile,
@@ -148,7 +178,7 @@ class Menu(Gtk.Popover):
         if isinstance(azione, list):
             dentro.append(Gtk.Image(icon_name='go-next-symbolic', pixel_size=12))
         elif scorciatoia:
-            dentro.append(testo(scorciatoia, _('scorciatoia')))
+            dentro.append(testo(scorciatoia, 'scorciatoia'))
         pulsante = Gtk.Button(child=dentro, sensitive=attiva)
         pulsante.update_property([Gtk.AccessibleProperty.LABEL], [scritta])
 
@@ -179,7 +209,7 @@ def _figli(contenitore):
 def riga(nome, valore):
     """Riga bianca di un dialogo: valore testo oppure widget."""
     pezzo = valore if isinstance(valore, Gtk.Widget) else testo(
-        valore, _('valore'), hexpand=True, selectable=True, focusable=False, tooltip_text=valore)
+        valore, 'valore', hexpand=True, selectable=True, focusable=False, tooltip_text=valore)
     pezzo.set_hexpand(True)
     box = scatola(False, 13, testo(nome, 'nome-riga', width_chars=14), pezzo)
     box.add_css_class('riga-dialogo')
@@ -258,7 +288,7 @@ def tendina(voci, scelta=0, cambia=None):
 
 
 class Levetta(Gtk.Button):
-    """La levetta della Tizio: su = acceso, passando dal centro (90 ms)."""
+    """La levetta della Tizio: su = acceso, passando dal centro (90 ms dal fotogramma che lo mostra)."""
 
     def __init__(self, accesa, cambia, nome=''):
         super().__init__(focus_on_click=False, valign=Gtk.Align.CENTER, halign=Gtk.Align.END,
@@ -282,11 +312,19 @@ class Levetta(Gtk.Button):
         self.accesa = accesa
         self.update_state([Gtk.AccessibleState.CHECKED], [int(accesa)])
         fine = 'su' if accesa else 'giu'
-        if subito or not self.get_settings().get_property('gtk-enable-animations'):
+        if subito or not self.get_mapped() or not self.get_settings().get_property('gtk-enable-animations'):
             self._mostra(fine)
             return
         self._mostra('centrale')
-        GLib.timeout_add(90, lambda: self._mostra('su' if self.accesa else 'giu'))
+        inizio = []
+
+        def passa(_levetta, orologio):
+            inizio.append(orologio.get_frame_time())
+            if inizio[-1] - inizio[0] < 90000:
+                return True
+            self._mostra('su' if self.accesa else 'giu')
+            return False
+        self.add_tick_callback(passa)
 
     def _mostra(self, posa):
         self.immagine.set_from_file(str(QUI / f'levetta-{posa}.png'))
@@ -304,10 +342,10 @@ def in_fondo(lavoro, dopo=None):
 
 
 class App(Adw.Application):
-    def __init__(self, nome, fogli=(), flags=Gio.ApplicationFlags.DEFAULT_FLAGS):
+    def __init__(self, nome, fogli=(), flags=Gio.ApplicationFlags.DEFAULT_FLAGS, a_misura=False):
         super().__init__(application_id=nome, flags=flags)
-        self.fogli = fogli
+        self.fogli, self.a_misura = fogli, a_misura
 
     def do_startup(self):
         Adw.Application.do_startup(self)
-        metti_stile(*self.fogli)
+        metti_stile(*self.fogli, a_misura=self.a_misura)

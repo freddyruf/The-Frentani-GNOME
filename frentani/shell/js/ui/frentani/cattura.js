@@ -7,6 +7,7 @@ import St from 'gi://St';
 import * as Main from '../main.js';
 import {Tooltip} from '../screenshot.js';
 import {CENTRATO, fondoMetallo, Levetta, metti, pulsante} from './pezzi.js';
+import {grande, qi} from './scala.js';
 import {_} from './testi.js';
 
 const [LARGO, ALTO] = [500, 246];
@@ -20,7 +21,7 @@ function vesti(tasto, icona, scritta) {
     tasto.accessible_name = scritta;
     const riga = new St.BoxLayout({style_class: 'frentani-cattura-riga', x_align: CENTRATO, y_align: CENTRATO});
     if (icona)
-        riga.add_child(new St.Icon({icon_name: icona, icon_size: 16}));
+        riga.add_child(new St.Icon({icon_name: icona, icon_size: qi(16)}));
     const etichetta = new St.Label({text: scritta, y_align: Clutter.ActorAlign.CENTER});
     riga.add_child(etichetta);
     tasto.set_child(riga);
@@ -97,7 +98,7 @@ export function sistemaCattura() {
             figlio.open = () => {};
     }
 
-    const foglio = new St.Widget({name: 'frentani-cattura', width: LARGO, height: ALTO});
+    const foglio = grande(new St.Widget({name: 'frentani-cattura'}), LARGO, ALTO);
     pannello.add_child(foglio);
     metti(foglio, fondoMetallo(), 0, 0, LARGO, ALTO);
     vesti(ui._selectionButton, 'screenshot-ui-area-symbolic', _('Area'));
@@ -113,7 +114,7 @@ export function sistemaCattura() {
     const puntatore = ui._showPointerButton;
     puntatore.style_class = 'frentani-cattura-puntatore';
     puntatore.accessible_name = _('Mostra il puntatore');
-    const dentro = new St.Widget({width: 458, height: 44});
+    const dentro = grande(new St.Widget(), 458, 44);
     metti(dentro, new St.Label({text: _('Mostra il puntatore')}), 13, 14);
     const leva = new Levetta(29, 36);
     metti(dentro, leva.actor, 416, 4);
@@ -136,6 +137,6 @@ export function sistemaCattura() {
     ui.frentaniTasto = evento => tastoArea(ui, evento);
 
     const {screenRecording} = Main.panel.statusArea;
-    screenRecording?._box.insert_child_at_index(new St.Widget({
-        style_class: 'frentani-registra-punto', width: 8, height: 8, y_align: Clutter.ActorAlign.CENTER}), 0);
+    screenRecording?._box.insert_child_at_index(grande(new St.Widget({
+        style_class: 'frentani-registra-punto', y_align: Clutter.ActorAlign.CENTER}), 8, 8), 0);
 }

@@ -20,6 +20,7 @@ import {PopupSeparatorMenuItem} from '../popupMenu.js';
 import {WelcomeDialog} from '../welcomeDialog.js';
 import {WindowMenu} from '../windowMenu.js';
 import {scorciatoia, vestiMenu, voceConIcona} from './menu-barra.js';
+import {qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const pulsanti = dialogo => (dialogo.dialogLayout ?? dialogo).buttonLayout;
@@ -201,7 +202,7 @@ export function vestiPermesso(dialogo, icona, nega) {
     dialogo.dialogLayout.add_style_class_name('frentani-permesso');
     const testata = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
     testata.add_child(new St.Icon({
-        gicon: icona, fallback_icon_name: 'dialog-question-symbolic', icon_size: 48,
+        gicon: icona, fallback_icon_name: 'dialog-question-symbolic', icon_size: qi(48),
         x_expand: true, x_align: Clutter.ActorAlign.CENTER,
     }));
     const chiudi = new St.Button({

@@ -63,16 +63,19 @@ Il jack rappresenta il computer. Un cavo lo unisce al dispositivo in uso.
 
 ### Trascinamento
 
-Stati in Figma: Libero, Mano jack, Mano 1/2/3, Collegato 1/2/3 (`87:542` uscita, `87:897` ingresso).
+Stati in Figma: Libero (la spina riposa accanto al jack), Spina in mano, Collegato 1/2/3 (`87:542` uscita, `87:897` ingresso).
 
-1. Si può partire **dal jack verso un dispositivo** o **dal dispositivo verso il jack**.
-2. Premendo compare il cavo, fisso dalla parte di partenza e con la spina in mano dall'altra. Segue il puntatore a ogni fotogramma.
+**Deciso dall'utente (25/12/2026)**: si muove solo la spina che entra nel dispositivo. Dalla parte del jack il cavo è fisso; per scegliere un altro dispositivo si estrae quella spina e la si porta di là.
+
+1. Si prende la **spina del dispositivo**, infilata o appoggiata accanto al jack. Jack, spina a gomito e schede dei dispositivi non si trascinano.
+2. La spina resta in mano, inclinata verso dove la si porta (al massimo 40°), e segue il puntatore a ogni fotogramma. L'altro capo resta nel jack.
 3. Il cavo pende per il suo peso ed esce verso il basso da entrambi i capi: curva di Bézier con i due punti di controllo alla stessa altezza, sotto il capo più basso di 0,2 × distanza (minimo 24, massimo 40 px). Se i capi distano meno di 70 px in orizzontale, il primo controllo si sposta di lato della differenza.
-4. I bersagli validi si accendono con un contorno. Testo: "Rilascia su un dispositivo" o "Rilascia sul jack".
+4. I bersagli validi si accendono con un contorno. Testo: "Rilascia su un dispositivo".
 5. A meno di 26 px dal centro della presa la spina scatta dentro.
 6. Rilascio valido: il cavo resta attaccato, il dispositivo diventa quello in uso, il testo dice "Collegato a Casse". Breve suono di scatto se i suoni degli eventi sono attivi.
-7. Rilascio a vuoto: il cavo torna com'era. Esc durante il trascinamento fa lo stesso.
-8. Tirando una delle due spine attaccate (la diritta o quella a gomito sul jack) si porta il cavo su un altro dispositivo: in mano c'è sempre la spina diritta, inclinata verso dove la si porta (al massimo 40°). Un clic senza trascinare stacca.
+7. Rilascio a vuoto: la spina torna dov'era. Esc durante il trascinamento fa lo stesso.
+8. Un clic sulla spina senza trascinare la sfila: resta appoggiata a destra del jack (bocca a 282,158 nella zona del cavo, girata di -78°), con il cavo ancora nel jack. Da lì si riprende.
+9. Con più di tre dispositivi, portando la spina sopra ‹ o › la fila scorre di un posto.
 
 Collegare un dispositivo nuovo quando ce n'è già uno: il cavo vecchio si sposta, non ne nasce un secondo.
 
@@ -82,7 +85,7 @@ PipeWire ha sempre un'uscita predefinita, quindi "nessun cavo" non esiste nel si
 
 ### Senza trascinare
 
-- Clic o Invio su un dispositivo: collega. Clic su quello già collegato: niente. Clic sulla sua spina: stacca.
+- Clic su un dispositivo: non sposta il cavo, il testo dice "Estrai la spina e portala qui". Invio o Spazio sulla sua scheda (tastiera e lettore di schermo): collega. Canc su quello in uso, o clic sulla sua spina: stacca.
 - Tab porta tra i dispositivi, che per il lettore di schermo sono un gruppo a scelta singola: "Casse, collegato, 1 di 3".
 
 ### Numero e tipo di dispositivi

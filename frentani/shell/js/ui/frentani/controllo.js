@@ -19,6 +19,7 @@ import {paginaAudio} from './audio.js';
 import {luceNotturna} from './controllo-logica.js';
 import {paginaMenu, paginaSpegni} from './pagine.js';
 import {paginaBluetooth, paginaLuminosita, paginaRete, paginaTastiera, paginaWifi} from './sottomenu.js';
+import {grande, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const primo = indicatore => indicatore?.quickSettingsItems[0] ?? null;
@@ -91,6 +92,9 @@ function cerca(radice, filtro) {
     return null;
 }
 
+const righeConLeva = radice => radice.get_children()
+    .flatMap(figlio => [...figlio.leva ? [figlio] : [], ...righeConLeva(figlio)]);
+
 const FRECCE = {
     [Clutter.KEY_Up]: St.DirectionType.UP, [Clutter.KEY_Down]: St.DirectionType.DOWN,
     [Clutter.KEY_Left]: St.DirectionType.LEFT, [Clutter.KEY_Right]: St.DirectionType.RIGHT,
@@ -119,7 +123,7 @@ export class Controllo {
         const apri = this.menu.open.bind(this.menu);
         this.menu.open = animazione => {
             const schermo = Main.layoutManager.primaryMonitor;
-            this._appiglio.set_position(schermo.x + schermo.width - 13, schermo.y + 45);
+            this._appiglio.set_position(schermo.x + schermo.width - q(13), schermo.y + q(45));
             apri(animazione);
         };
         this._chiediIbernazione();
@@ -171,9 +175,9 @@ export class Controllo {
         this._ciclo.push([oggetto, oggetto.connect(segnale, fai)]);
     }
 
-    _pagina(actor, larghezza, altezza) {
-        const {height} = Main.layoutManager.primaryMonitor;
-        const spazio = Math.floor((height - 58) / St.ThemeContext.get_for_stage(global.stage).scale_factor);
+    _pagina(actor) {
+        const {width: larghezza, height: altezza} = actor;
+        const spazio = Main.layoutManager.primaryMonitor.height - q(58);
         if (altezza <= spazio) {
             this._radice.set_size(larghezza, altezza);
             this._radice.add_child(actor);
@@ -183,9 +187,10 @@ export class Controllo {
         const dentro = new St.BoxLayout();
         dentro.add_child(actor);
         this._radice.set_size(larghezza, spazio);
-        metti(this._radice, new St.ScrollView({
+        this._radice.add_child(new St.ScrollView({
             child: dentro, hscrollbar_policy: St.PolicyType.NEVER, style_class: 'frentani-scorre',
-        }), 0, 0, larghezza, spazio);
+            width: larghezza, height: spazio,
+        }));
     }
 
     // Una pagina è una funzione che costruisce l'attore dalle azioni: per ridisegnarla
@@ -205,7 +210,7 @@ export class Controllo {
             vai: altra => this._vai(altra, null, [crea, cercatore, prima]),
             segui: (oggetto, segnale, fai) => oggetto && seguiti.push([oggetto, oggetto.connect(segnale, fai)]),
             ridisegna: () => {
-                // I segnali arrivano a raffica: un ridisegno solo, e dopo che la levetta è passata.
+                // I segnali arrivano a raffica: un ridisegno solo.
                 if (this._attuale !== crea || this._attesa)
                     return;
                 this._attesa = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 120, () => {
@@ -220,13 +225,18 @@ export class Controllo {
         const rinnova = this._attuale === crea;
         const fuoco = rinnova ? global.stage.get_key_focus()?.chiave : null;
         const altezza = rinnova ? cerca(this._radice, a => a.name === 'frentani-scorri')?.vadjustment.value : 0;
+        const leve = new Map((rinnova ? righeConLeva(this._radice) : []).map(r => [r.chiave, r.leva.stato]));
         this._svuota(cercatore);
         this._attuale = crea;
         this._ciclo.push(...seguiti);
         if (cercatore && !this._cercatore)
             cercatore._startScanning();
         this._cercatore = cercatore;
-        this._pagina(actor, actor.width, actor.height);
+        this._pagina(actor);
+        for (const r of righeConLeva(actor)) {
+            if (leve.has(r.chiave))
+                r.leva.riparti(leve.get(r.chiave));
+        }
         const scorri = cerca(actor, a => a.name === 'frentani-scorri');
         if (altezza && scorri)
             scorri.vadjustment.value = altezza;
@@ -282,13 +292,13 @@ export class Controllo {
             name: 'frentani-scheda', style_class: 'frentani-scheda', can_focus: true,
         });
         ruoloInterruttore(scheda);
-        const dentro = new St.Widget({width: SCHEDA[0], height: SCHEDA[1]});
+        const dentro = grande(new St.Widget(), ...SCHEDA);
         scheda.set_child(dentro);
         const acceso = () => propria ? propria.acceso()
             : segno ? segno.visible : !!toggle?.visible && !!toggle.checked;
         const fondo = metti(dentro, fondoScheda(acceso, RAGGIO), 0, 0, ...SCHEDA);
 
-        const simbolo = metti(dentro, new St.Icon({icon_size: 16}), 12, 16, 16, 16);
+        const simbolo = metti(dentro, new St.Icon({icon_size: qi(16)}), 12, 16, 16, 16);
         const titolo = metti(dentro, testo('frentani-nome'), 34, 7, 108, 17);
         const stato = metti(dentro, testo('frentani-stato-testo'), 34, 27, 108, 15);
         const leva = new Levetta(22, 28);
@@ -302,15 +312,7 @@ export class Controllo {
         // Per lo stile scuro GNOME copre lo schermo con una foto di com'era: la
         // levetta deve arrivare in fondo prima, o si muove sotto la foto.
         let attesa = false;
-        // Il Wi-Fi risponde dopo più di un secondo (la radio si accende): intanto la
-        // levetta sta al centro e non si ripete la richiesta. 5 s se non risponde.
-        let richiesta = 0, era = false;
-        const arrivata = () => {
-            if (richiesta)
-                GLib.source_remove(richiesta);
-            richiesta = 0;
-        };
-        scheda.connect('destroy', arrivata);
+        let era = false;
         const premi = () => {
             if (propria)
                 return propria.premi();
@@ -319,15 +321,11 @@ export class Controllo {
                 return;
             }
             if (toggle === this._qs._network?._wirelessToggle) {
-                if (richiesta)
+                // Risponde dopo più di un secondo (la radio si accende): non si ripete la richiesta.
+                if (leva.inAttesa)
                     return;
                 era = toggle.checked;
-                richiesta = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 5000, () => {
-                    richiesta = 0;
-                    aggiorna();
-                    return GLib.SOURCE_REMOVE;
-                });
-                leva.porta('centrale');
+                leva.aspetta();
                 return cambia(toggle);
             }
             if (icona !== 'dark-mode-symbolic')
@@ -337,7 +335,7 @@ export class Controllo {
             attesa = true;
             leva.porta(toggle.checked ? 'giu' : 'su');
             // Anche se intanto il pannello si chiude, il tema va cambiato.
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
                 attesa = false;
                 cambia(toggle);
                 return GLib.SOURCE_REMOVE;
@@ -356,9 +354,7 @@ export class Controllo {
             simbolo.icon_name = fissa ? icona : toggle.icon_name;
             if (!fissa && toggle.gicon)
                 simbolo.gicon = toggle.gicon;
-            if (richiesta && toggle.checked !== era)
-                arrivata();
-            if (!richiesta)
+            if (!leva.inAttesa || toggle.checked !== era)
                 leva.porta(acceso() ? 'su' : 'giu');
             tastoLeva.reactive = presente;
             scheda.reactive = scheda.can_focus = presente || !!propria || conPagina();
@@ -409,7 +405,7 @@ export class Controllo {
     _tondo(nome, icona, fai) {
         const tasto = new St.Button({
             style_class: 'frentani-tondo', can_focus: true, accessible_name: nome,
-            child: new St.Icon({icon_name: icona, icon_size: 16})});
+            child: new St.Icon({icon_name: icona, icon_size: qi(16)})});
         tasto.connect('clicked', fai);
         return tasto;
     }
@@ -465,7 +461,7 @@ export class Controllo {
         const origine = primo(this._qs._brightness);
         if (!origine?.visible)
             return y;
-        const segno = new St.Bin({child: new St.Icon({icon_name: 'display-brightness-symbolic', icon_size: 16})});
+        const segno = new St.Bin({child: new St.Icon({icon_name: 'display-brightness-symbolic', icon_size: qi(16)})});
         // Più schermi regolabili: GNOME offre l'elenco.
         let schermi = null;
         if (origine.menuEnabled) {
@@ -485,10 +481,10 @@ export class Controllo {
             name: 'frentani-accensione', style_class: 'frentani-accensione',
             child: foto, can_focus: true, accessible_name: _('Spegni'),
         });
-        foto.set_size(40, 54);
+        grande(foto, 40, 54);
         metti(pannello, tasto, LARGO - MARGINE - 40, y, 40, 54);
         // La foto si ritrae finché il tasto è premuto.
-        tasto.connect('notify::pressed', () => foto.set_size(...tasto.pressed ? [38, 52] : [40, 54]));
+        tasto.connect('notify::pressed', () => grande(foto, ...tasto.pressed ? [38, 52] : [40, 54]));
         tasto.connect('clicked', () => this._vai(azioni => paginaSpegni(azioni, this._iberna)));
     }
 
@@ -517,9 +513,8 @@ export class Controllo {
         const y = sopra + Math.ceil(tutte.length / 2) * (SCHEDA[1] + SPAZIO) + SPAZIO;
         this._accensione(pannello, y);
         const altezza = y + 54 + MARGINE;
-        fondo.set_size(LARGO, altezza);
-        pannello.set_size(LARGO, altezza);
-        this._pagina(pannello, LARGO, altezza);
+        grande(fondo, LARGO, altezza);
+        this._pagina(grande(pannello, LARGO, altezza));
     }
 }
 

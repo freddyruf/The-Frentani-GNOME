@@ -1,10 +1,10 @@
-"""La finestra di Giradischi: 576×660, e quella piccola 360×113."""
+"""La finestra di Giradischi: 576×660, e quella piccola 360×113, ingrandite insieme al testo dell'utente."""
 import math
 from pathlib import Path
 
 from gi.repository import Gdk, Gio, GLib, Graphene, Gsk, Gtk, Pango
 
-from comune import impostazioni, in_fondo, scatola
+from comune import impostazioni, in_fondo, quanto, scatola
 
 from . import copertine, disegno, logica, volume
 from .mpris import RADICE, Mpris, ora
@@ -39,6 +39,14 @@ def metti(fisso, figlio, x, y, larga=None, alta=None):
     return figlio
 
 
+def ingrandito(figlio, scala):
+    """Tutto insieme, disegni, scritte e tocchi: dentro restano le misure di Figma."""
+    fisso = Gtk.Fixed()
+    fisso.put(figlio, 0, 0)
+    fisso.set_child_transform(figlio, Gsk.Transform().scale(scala, scala))
+    return fisso
+
+
 class Finestra(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=_('Giradischi'), decorated=False, resizable=False)
@@ -63,11 +71,15 @@ class Finestra(Gtk.ApplicationWindow):
         self.trascina_braccio = None
         # Dove sta il braccio senza oscillazione, e dove deve andare.
         self.base_braccio = self.meta_braccio = logica.BRACCIO_RIPOSO
+        # Su uno schermo basso rimpicciolisce per stare fra la barra e il dock.
+        # shortcut: si sceglie all'apertura; seguirla dal vivo se qualcuno cambia spesso il testo.
+        alta = min((s.get_geometry().height for s in self.get_display().get_monitors()), default=1080)
+        self.scala = max(.6, min(quanto(), (alta - 130) / 660))
         self.pile = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.pile.add_named(self._grande(), 'grande')
         self.pile.add_named(self._piccola(), 'piccola')
         self.sopra = Gtk.Overlay(child=Gtk.WindowHandle(child=self.pile))
-        self.set_child(self.sopra)
+        self.set_child(ingrandito(self.sopra, self.scala))
 
         tasti = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         tasti.connect('key-pressed', self._tasto)
@@ -200,24 +212,27 @@ class Finestra(Gtk.ApplicationWindow):
         self.add_css_class('piccola')
         self.pile.set_visible_child_name('piccola')
         self.set_title(_('Giradischi piccolo'))
-        self.set_default_size(360, 113)
+        self.set_default_size(round(360 * self.scala), round(113 * self.scala))
 
     def ingrandisci(self):
         self.remove_css_class('piccola')
         self.pile.set_visible_child_name('grande')
         self.set_title(_('Giradischi'))
-        self.set_default_size(576, 660)
+        self.set_default_size(round(576 * self.scala), round(660 * self.scala))
 
     # ---- riquadri ----
 
     def _riquadro(self, sopra, figli, lato=Gtk.PositionType.BOTTOM):
         scorre = Gtk.ScrolledWindow(child=scatola(True, 0, *figli), propagate_natural_height=True, max_content_height=330,
                                     hscrollbar_policy=Gtk.PolicyType.NEVER)
-        riquadro = Gtk.Popover(child=scorre, has_arrow=False, position=lato,
+        riquadro = Gtk.Popover(child=ingrandito(scorre, self.scala), has_arrow=False, position=lato,
                                halign=Gtk.Align.START if lato == Gtk.PositionType.BOTTOM else Gtk.Align.END)
         riquadro.add_css_class('giradischi')
         # Figlio della finestra: dentro un pulsante ne prenderebbe lo stile.
         riquadro.set_parent(self)
+        dentro = scorre.get_child()
+        scorre.set_size_request(max(217, dentro.measure(Gtk.Orientation.HORIZONTAL, -1)[1]),
+                                min(330, dentro.measure(Gtk.Orientation.VERTICAL, -1)[1]))
         r = sopra.compute_bounds(self)[1]
         punto = Gdk.Rectangle()
         punto.x, punto.y, punto.width, punto.height = (int(v) for v in (r.origin.x, r.origin.y, r.size.width, r.size.height))

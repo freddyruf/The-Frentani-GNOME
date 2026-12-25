@@ -574,6 +574,8 @@
 .list-search-result-description { color: #c9c4b8; }
 .grid-search-results { spacing: 13px; }
 #overviewGroup .grid-search-results .overview-tile { color: #efeadc; }
+/* Il nome ha tutta la larghezza della casella: queste icone sono quadrate, larghe quanto alte. */
+#overviewGroup .grid-search-results .overview-icon { min-height: 103px; padding-top: 15px; icon-size: 64px; }
 .search-statustext { font-family: 'Inter Variable'; font-size: 15.75pt; font-weight: 500; color: #1d1d1b; }
 
 /* Cambio finestra. */
@@ -929,3 +931,34 @@
 }
 .popup-menu-content .popup-menu-item:insensitive, .frentani-sottomenu .popup-menu-item:insensitive { color: rgba(239, 234, 220, 0.4); }
 .frentani-dock-tasto:drop { background-color: rgba(36, 66, 122, 0.35); border-radius: 13px; }
+
+/* Affiancamento */
+.frentani-affianca { font-family: 'Inter Variable'; color: #efeadc; }
+.frentani-affianca-titolo { font-family: 'Allerta Stencil'; font-size: 15.75pt; color: #efeadc; }
+.frentani-assistente { background-color: rgba(29, 29, 27, 0.86); border-radius: 13px; }
+.frentani-assistente-carta { background-color: #f7f4ea; border-radius: 13px; color: #1d1d1b; font-size: 9pt; }
+.frentani-assistente-fascia { background-color: #e3ddcb; border-radius: 13px 13px 0 0; }
+.frentani-assistente-esc { background-color: rgba(239, 234, 220, 0.14); border-radius: 8px; font-size: 9pt; color: #efeadc; }
+.frentani-assistente-esc:hover { background-color: rgba(239, 234, 220, 0.22); }
+.frentani-affianca-velo { background-color: rgba(29, 29, 27, 0.3); }
+.frentani-affianca-pannello {
+    background-color: #1d1d1b; border-radius: 13px; box-shadow: 0 13px 34px rgba(0, 0, 0, 0.34);
+}
+.frentani-affianca-tasti { font-family: 'IBM Plex Mono'; font-size: 9pt; color: #8d8a83; }
+.frentani-affianca-nota { font-size: 9pt; color: #8d8a83; }
+.frentani-affianca-finestra { background-color: #efeadc; border-radius: 8px; color: #1d1d1b; font-size: 9.75pt; }
+.frentani-affianca-scelta { box-shadow: inset 0 0 0 3px #c0352b; }
+.frentani-affianca-posto { border-radius: 8px; font-size: 9pt; color: #efeadc; }
+.frentani-affianca-posto:insensitive { color: #6b6a66; }
+.frentani-affianca-schermo { background-color: #3e3d3a; border-radius: 5px; }
+.frentani-affianca-zona { background-color: #9db7c9; border-radius: 3px; }
+.frentani-affianca-posto:hover .frentani-affianca-schermo,
+.frentani-affianca-posto.frentani-affianca-scelta .frentani-affianca-schermo { background-color: #55534e; }
+.frentani-affianca-vuoto { font-size: 9.75pt; font-weight: 600; color: #efeadc; }
+.frentani-affianca-mostra { background-color: #3e3d3a; border-radius: 8px; font-size: 9.75pt; color: #efeadc; }
+.frentani-affianca-mostra:hover { background-color: #55534e; }
+.frentani-maniglia { background-color: #c0352b; border-radius: 6px; }
+.frentani-maniglia-testo {
+    background-color: #1d1d1b; border-radius: 8px; color: #efeadc; text-align: center;
+    font-family: 'IBM Plex Mono'; font-size: 9pt; padding-top: 7px;
+}

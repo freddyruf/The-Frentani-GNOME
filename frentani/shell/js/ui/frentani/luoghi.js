@@ -86,7 +86,8 @@ export function tastoLuogo(voce, lato) {
         button_mask: St.ButtonMask.ONE | St.ButtonMask.THREE,
         can_focus: true,
     });
-    tasto.set_size(lato, lato);
+    const {scale_factor: scala} = St.ThemeContext.get_for_stage(global.stage);
+    tasto.set_size(lato * scala, lato * scala);
     return tasto;
 }
 

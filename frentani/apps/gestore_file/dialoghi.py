@@ -310,7 +310,7 @@ class Giorno(Gtk.MenuButton):
     def __init__(self):
         self.calendario = Gtk.Calendar()
         super().__init__(popover=Gtk.Popover(child=self.calendario, has_arrow=False), has_frame=False)
-        self.set_child(testo('', _('valore')))
+        self.set_child(testo('', 'valore'))
         self.calendario.connect('day-selected', self._scelto)
         self.calendario.connect('notify', lambda *_: self._scrivi())
         self._scrivi()
@@ -416,7 +416,7 @@ def proprieta(finestra, file):
     infos = [m.info_di(f) for f in file]
     info, uno = infos[0], len(file) == 1
     cartella = uno and info.get_file_type() == m.CARTELLA
-    grande = testo(_('calcolo…'), _('valore'), hexpand=True)
+    grande = testo(_('calcolo…'), 'valore', hexpand=True)
     annulla = Gio.Cancellable()
 
     def pesa():
@@ -454,7 +454,7 @@ def proprieta(finestra, file):
                 corpo.append(riga(_('Il tuo accesso'), dict(LIVELLI_CARTELLA)[mio]))
                 if _si_puo_dentro(file[0].get_path()):
                     cambia = tasto(_('Cambia permessi ›'), None, lambda: (dialogo.close(), permessi_dentro(finestra, file[0])),
-                                   _('collegamento'))
+                                   'collegamento')
                     cambia.get_child().set_halign(Gtk.Align.START)
                     corpo.append(riga(_('File contenuti'), cambia))
     pulsanti = [(_('Chiudi'), None, 'primario')]

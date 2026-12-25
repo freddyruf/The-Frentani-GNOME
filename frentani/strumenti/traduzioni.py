@@ -152,6 +152,10 @@ def compila(cartella):
         mo = Path(cartella) / file.stem / 'LC_MESSAGES/frentani.mo'
         mo.parent.mkdir(parents=True, exist_ok=True)
         mo.write_bytes(struct.pack(f'<7I{4 * n}I', 0x950412de, 0, n, 28, 28 + 8 * n, 0, 0, *tabelle) + dati)
+    # Chi non usa l'italiano né una lingua del catalogo legge l'inglese.
+    for lingua in Path('/usr/share/locale').iterdir():
+        if lingua.name != 'it' and not (Path(cartella) / lingua.name).exists():
+            (Path(cartella) / lingua.name).symlink_to('en')
 
 
 if __name__ == '__main__':

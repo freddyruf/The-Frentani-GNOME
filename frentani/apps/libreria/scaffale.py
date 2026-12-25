@@ -9,18 +9,19 @@ import gi
 gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Adw, Gdk, GdkPixbuf, GLib, GObject, Graphene, Gsk, Gtk, Pango  # noqa: E402
 
-from .disposizione import OGGETTI, X0, X1
+from .disposizione import FRONTE, OGGETTI, PIANI, PIANO, POGGIA, VISTA, X0, X1, facce
 from testi import _
 
 QUI = Path(__file__).resolve().parent
 LARGA, ALTA, BARRA = 1920, 1080, 55
-PIANI = (360, 682, 1004)          # bordo alto delle mensole
-APPOGGIO = 5                      # i pezzi poggiano un po' dentro la faccia di sopra
+TARGA = 80                        # la targa sta sul fronte della mensola
+PLASTICA = '#3A3A36'              # la custodia, dove non c'è stampa
 SCAFFALI = ('alto', _('di mezzo'), 'basso')
 NOMI_OGGETTI = {'creatura': _('Creatura spaziale'), 'orso': _('Orso'), 'robot': _('Robot'), 'diario': _('Diario'),
                 'sfera': _('Sfera di vetro'), 'clessidra': _('Clessidra'), 'scatola': _('Scatola'), 'vinili': _('Pila di vinili'),
                 'targa': _('Targa')}
-NOMI_POSE = {'fronte': _('di fronte'), 'appoggiata': 'appoggiato', 'costa': _('di costa'), 'piatto': _('di piatto')}
+NOMI_POSE = {'fronte': _('di fronte'), 'appoggiata': 'appoggiato', 'coricata': _('coricato'), 'costa': _('di costa'),
+             'piatto': _('di piatto')}
 
 
 def colore(testo, alfa=1.0):
@@ -93,14 +94,14 @@ def disegna_copertina(s, widget, gioco, file, w, h):
 
 
 def disegna_costa(s, widget, gioco, file, w, h):
-    """La costa in piedi, titolo dall'alto in basso. Di piatto è la stessa, girata."""
+    """La costa in piedi, titolo dall'alto in basso. Di piatto è la stessa, girata con la scatola."""
     r = rettangolo(0, 0, w, h)
-    s.push_rounded_clip(arrotondato(r, 2 * w / 42))
+    s.push_clip(r)
     s.append_color(colore('#50504C'), r)
     if texture := immagine(file) if file else None:
         _riempi(s, texture, w, h)
         s.append_color(colore('#1D1D1B', .62), r)
-    strato = _scritta(widget, gioco.titolo, 'Inter Variable', w * .36, 600)
+    strato = _scritta(widget, gioco.titolo, 'Inter Variable', w * .44, 600)
     strato.set_width(int((h - w * .8) * Pango.SCALE))
     strato.set_ellipsize(Pango.EllipsizeMode.END)
     strato.set_single_paragraph_mode(True)
@@ -111,6 +112,26 @@ def disegna_costa(s, widget, gioco, file, w, h):
     s.append_layout(strato, colore('#EFEADC'))
     s.restore()
     s.pop()
+
+
+def disegna_scatola(s, widget, gioco, file, misure, assi, k, vista=VISTA):
+    """Il gioco in 3D, con lo zero al centro della scatola: copertina, costa e plastica dove si apre."""
+    for nome, (w, h), (xx, yx, xy, yy, dx, dy), ombra in facce(misure, assi, vista):
+        w, h = w * k, h * k
+        s.save()
+        s.transform(Gsk.Transform.new().matrix_2d(xx, yx, xy, yy, dx * k, dy * k))
+        r = rettangolo(0, 0, w, h)
+        s.append_color(colore(PLASTICA), r)
+        if nome == 'fronte':
+            disegna_copertina(s, widget, gioco, file, w, h)
+        elif nome == 'costa':
+            disegna_costa(s, widget, gioco, file, w, h)
+        elif nome != 'dietro':
+            # La riga dove le due metà della custodia si chiudono.
+            riga = rettangolo(w * .46, 0, w * .08, h) if nome == 'apre' else rettangolo(0, h * .46, w, h * .08)
+            s.append_color(colore('#000000', .55), riga)
+        s.append_color(colore('#000000', ombra), r)
+        s.restore()
 
 
 class Pezzo(Gtk.Widget):
@@ -134,29 +155,56 @@ class Pezzo(Gtk.Widget):
     def do_measure(self, _verso, _altro):
         return 0, 0, -1, -1
 
+    def _figura(self):
+        """La sagoma sullo schermo, nelle coordinate del pezzo."""
+        p, k = self.posto, self.scaffale.scala
+        return [((x - p.x) * k, self.get_height() - (y - p.su) * k) for x, y in p.poligono()]
+
+    def do_contains(self, x, y):
+        """Il clic vale sulla scatola, non negli angoli vuoti del suo ingombro: lì può esserci il vicino."""
+        if self.posto.posa == 'targa':
+            return 0 <= x < self.get_width() and 0 <= y < self.get_height()
+        figura = self._figura()
+        lati = [(bx - ax) * (y - ay) - (by - ay) * (x - ax) for (ax, ay), (bx, by) in zip(figura, figura[1:] + figura[:1])]
+        return all(v <= 0 for v in lati) or all(v >= 0 for v in lati)
+
+    def _contorno(self, s):
+        """Segue la sagoma. Il colore lo dà lo stile: trasparente quando non serve."""
+        tinta = self.get_color()
+        if not tinta.alpha or self.posto.posa == 'targa':
+            return
+        strada = Gsk.PathBuilder.new()
+        figura = self._figura()
+        strada.move_to(*figura[0])
+        for punto in figura[1:]:
+            strada.line_to(*punto)
+        strada.close()
+        # Sta sotto al disegno: se ne vede solo la metà di fuori.
+        tratto = Gsk.Stroke.new(13)
+        tratto.set_line_join(Gsk.LineJoin.ROUND)
+        if self.has_css_class('disponi'):
+            tratto.set_dash([13, 8])
+        s.append_stroke(strada.to_path(), tratto, tinta)
+
     def do_snapshot(self, s):
         w, h, p = self.get_width(), self.get_height(), self.posto
         if not w or not h:
             return
+        self._contorno(s)
         if self.gioco is None:
             s.append_scaled_texture(oggetto(p.nome, math.ceil(w * self.get_scale_factor())), Gsk.ScalingFilter.TRILINEAR,
                                     rettangolo(0, 0, w, h))
             if p.posa == 'targa':
-                misura = h * .67
-                strato = _scritta(self, self.scaffale.targa, 'Allerta Stencil', misura)
-                if (larga := strato.get_pixel_size()[0]) > w * .72:
-                    strato = _scritta(self, self.scaffale.targa, 'Allerta Stencil', misura * w * .72 / larga)
+                misura = h * .76
+                strato = _scritta(self, self.scaffale.targa, 'Inter Variable', misura, 700)
+                if (larga := strato.get_pixel_size()[0]) > w * .78:   # tra le due fasce blu
+                    strato = _scritta(self, self.scaffale.targa, 'Inter Variable', misura * w * .78 / larga, 700)
                 larga, alta = strato.get_pixel_size()
                 s.translate(Graphene.Point().init((w - larga) / 2, (h - alta) / 2))
-                s.append_layout(strato, colore('#EFEADC'))
-        elif p.posa == 'costa':
-            disegna_costa(s, self, self.gioco, self.file, w, h)
-        elif p.posa == 'piatto':
-            s.translate(Graphene.Point().init(0, h))
-            s.rotate(-90)
-            disegna_costa(s, self, self.gioco, self.file, h, w)
+                s.append_layout(strato, colore('#17181A'))
         else:
-            disegna_copertina(s, self, self.gioco, self.file, w, h)
+            s.translate(Graphene.Point().init(w / 2, h / 2))
+            disegna_scatola(s, self, self.gioco, self.file, p.misure, p.assi, self.scaffale.scala)
 
 
 class Scaffale(Gtk.Widget):
@@ -207,8 +255,8 @@ class Scaffale(Gtk.Widget):
         d = self.disposizione
         vivi = [p for p in d.posti.values() if p.libreria == self.libreria and not p.assente
                 and (p.genere == 'oggetto' or p.id in self.giochi)]
-        # Ordine di lettura; la targa per ultima, perché sta davanti.
-        vivi.sort(key=lambda p: (p.posa == 'targa', p.mensola, p.centro, p.su))
+        # Ordine di lettura, le pile dal basso; la targa per ultima, perché sta davanti.
+        vivi.sort(key=lambda p: (p.posa == 'targa', p.mensola, d.posti[d.pila(p)[0]].centro, p.su))
         ids = {p.id for p in vivi}
         for id_ in [i for i in self.pezzi if i not in ids]:
             self.pezzi.pop(id_).unparent()
@@ -247,18 +295,15 @@ class Scaffale(Gtk.Widget):
         self.scala = s = min(w / LARGA, h / alto)
         self.ox, self.oy = (w - LARGA * s) / 2, h - alto * s
         for pezzo in self.pezzi.values():
-            cx, cy, larga, alta, angolo = self.dove(pezzo.posto)
-            if pezzo.preso:
-                cx, cy = pezzo.preso
-            t = Gsk.Transform.new().translate(Graphene.Point().init(cx, cy)).rotate(angolo) \
-                .translate(Graphene.Point().init(-larga / 2, -alta / 2))
-            pezzo.allocate(max(1, round(larga)), max(1, round(alta)), -1, t)
+            cx, cy = pezzo.preso or self.dove(pezzo.posto)
+            larga, alta = (max(1, round(m * s)) for m in pezzo.posto.ingombro)
+            pezzo.allocate(larga, alta, -1,
+                           Gsk.Transform.new().translate(Graphene.Point().init(cx - larga / 2, cy - alta / 2)))
 
     def dove(self, p):
-        """(centro x, centro y, larghezza, altezza, gradi) sullo schermo."""
-        s = self.scala
-        base = PIANI[p.mensola] + APPOGGIO - p.su if p.posa != 'targa' else PIANI[p.mensola] + 32
-        return ((p.centro) * s + self.ox, (base - p.ingombro[1] / 2 - BARRA) * s + self.oy, p.larga * s, p.alta * s, p.angolo)
+        """Il centro sullo schermo."""
+        base = PIANI[p.mensola] + (TARGA if p.posa == 'targa' else POGGIA - p.su)
+        return p.centro * self.scala + self.ox, (base - p.ingombro[1] / 2 - BARRA) * self.scala + self.oy
 
     def do_snapshot(self, s):
         w, h, k = self.get_width(), self.get_height(), self.scala
@@ -271,14 +316,14 @@ class Scaffale(Gtk.Widget):
         s.pop()
         for piano in PIANI:
             y = (piano - BARRA) * k + self.oy
-            x, lunga, meta = X0 * k + self.ox, (X1 - X0) * k, 21 * k
-            ombra = arrotondato(rettangolo(x + 10 * k, y, lunga - 20 * k, 2 * meta), 0)
-            s.append_outset_shadow(ombra, colore('#000000', .5 if scuro else .25), 0, 13 * k, 0, 13 * k)
-            s.append_color(colore('#A82A24'), rettangolo(x, y, lunga, 2 * meta))
-            s.append_color(colore('#C8322B'), rettangolo(x, y, lunga, meta))
+            x, lunga, fronte = X0 * k + self.ox, (X1 - X0) * k, y + PIANO * k
+            ombra = arrotondato(rettangolo(x + 10 * k, y, lunga - 20 * k, (PIANO + FRONTE) * k), 0)
+            s.append_outset_shadow(ombra, colore('#000000', .5 if scuro else .25), 0, 21 * k, 0, 21 * k)
+            s.append_color(colore('#C8322B'), rettangolo(x, y, lunga, PIANO * k))
+            s.append_color(colore('#A82A24'), rettangolo(x, fronte, lunga, FRONTE * k))
         if self.segno:
             p = self.segno
-            y = (PIANI[p.mensola] - 14 - p.su - BARRA) * k + self.oy
+            y = (PIANI[p.mensola] + POGGIA - 8 - p.su - BARRA) * k + self.oy
             s.append_color(colore('#EFEADC' if scuro else '#1D1D1B', .4), rettangolo(p.x * k + self.ox, y, p.ingombro[0] * k, 8 * k))
         figlio = self.get_first_child()
         while figlio:
@@ -316,14 +361,14 @@ class Scaffale(Gtk.Widget):
     def in_scena(self, x, y):
         """Da un punto dello schermo a (mensola, x di Figma)."""
         fx, fy = (x - self.ox) / self.scala, (y - self.oy) / self.scala + BARRA
-        return next((n for n, piano in enumerate(PIANI) if fy < piano + 21), 2), fx
+        return next((n for n, piano in enumerate(PIANI) if fy < piano + PIANO), 2), fx
 
     def _prende(self, gesto, x, y):
         self.trascinato = self._sotto(x, y) if self.disponi else None
         if not self.trascinato:
             gesto.set_state(Gtk.EventSequenceState.DENIED)
             return
-        self.partenza = self.dove(self.trascinato.posto)[:2]
+        self.partenza = self.dove(self.trascinato.posto)
 
     def _porta(self, _gesto, dx, dy):
         pezzo = self.trascinato
@@ -409,12 +454,12 @@ class Scaffale(Gtk.Widget):
 
     def vicino(self, pezzo, verso_x, verso_y):
         """Il gioco più vicino in quella direzione: conta di più restare sulla linea."""
-        x, y = self.dove(pezzo.posto)[:2]
+        x, y = self.dove(pezzo.posto)
         scelta = None
         for altro in self.pezzi.values():
             if altro is pezzo or not altro.get_focusable() or not altro.get_can_target():
                 continue
-            ax, ay = self.dove(altro.posto)[:2]
+            ax, ay = self.dove(altro.posto)
             avanti, lato = ((ax - x) * verso_x, abs(ay - y)) if verso_x else ((ay - y) * verso_y, abs(ax - x))
             if verso_y and altro.posto.mensola == pezzo.posto.mensola and not (altro.posto.su or pezzo.posto.su):
                 continue
@@ -440,7 +485,7 @@ class Scaffale(Gtk.Widget):
         elif nome == 'Menu' or (nome == 'F10' and stato & Gdk.ModifierType.SHIFT_MASK):
             if not pezzo.gioco:
                 return False
-            x, y = self.dove(pezzo.posto)[:2]
+            x, y = self.dove(pezzo.posto)
             self.emit('menu', pezzo, x, y)
         elif self.disponi and nome in ('r', 'R'):
             if pezzo.gioco:

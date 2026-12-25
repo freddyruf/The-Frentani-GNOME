@@ -8,6 +8,7 @@ import * as Main from '../main.js';
 import {angoloManopola} from './audio-logica.js';
 import {foto, INDICE} from './manopola.js';
 import {fondoMetallo, metti, testo} from './pezzi.js';
+import {grande, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const SCOMPARSA = 1500;
@@ -29,7 +30,6 @@ const Finestrella = {
     crea(indiceSchermo) {
         const actor = new St.Widget({
             name: 'frentani-finestrella', visible: false, reactive: false,
-            width: 377, height: 89,
         });
         Main.uiGroup.add_child(actor);
         let dati = {};
@@ -50,6 +50,7 @@ const Finestrella = {
 
         const disegna = () => {
             actor.destroy_all_children();
+            grande(actor, 377, 89);
             metti(actor, fondoMetallo(), 0, 0, 377, 89);
             const nomi = dati.icona?.get_names?.() ?? [];
             const e = prefisso => nomi.some(n => n.startsWith(prefisso));
@@ -85,7 +86,7 @@ const Finestrella = {
                     // Muto: la manopola resta dov'era.
                     muto && uscita ? uscita.volume / 65536 : livello ?? 0);
             } else if (dati.icona) {
-                metti(actor, new St.Icon({gicon: dati.icona, icon_size: 34}), 27, 27, 34, 34);
+                metti(actor, new St.Icon({gicon: dati.icona, icon_size: qi(34)}), 27, 27, 34, 34);
             }
 
             const titolo = testo('frentani-finestrella-etichetta',
@@ -128,8 +129,8 @@ const Finestrella = {
                 const schermo = Main.layoutManager.monitors[indiceSchermo];
                 // In Figma finisce 137 px sopra il bordo, sopra il dock.
                 actor.set_position(
-                    schermo.x + Math.floor((schermo.width - 377) / 2) + 1,
-                    schermo.y + schermo.height - 137 - 89);
+                    schermo.x + Math.floor((schermo.width - q(377)) / 2) + 1,
+                    schermo.y + schermo.height - q(137 + 89));
                 actor.remove_all_transitions();
                 Main.uiGroup.set_child_above_sibling(actor, null);
                 if (!actor.visible) {

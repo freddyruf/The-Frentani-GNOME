@@ -50,7 +50,7 @@ def smonta(finestra, mount, espelli, fatto):
         righe = []
         for nome in app:
             r = scatola(False, 13, Gtk.Image(gicon=icone[nome] or Gio.ThemedIcon.new('application-x-executable'),
-                                             pixel_size=21), testo(nome, _('valore'), hexpand=True))
+                                             pixel_size=21), testo(nome, 'valore', hexpand=True))
             r.add_css_class('riga-dialogo')
             righe.append(r)
         quante = _('un’app sta usando') if len(app) == 1 else _('alcune app stanno usando')

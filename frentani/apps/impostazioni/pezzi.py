@@ -463,7 +463,7 @@ class Pagina(Gtk.ScrolledWindow):
         cur = Cursore(minimo, massimo, chiave.valore if chiave else valore, None, passo, nome)
         cur.set_size_request(320, -1)
         cur.set_hexpand(False)
-        numero = testo('', 'valore-riga', _('dato'), xalign=1, width_chars=8, visible=bool(scritta))
+        numero = testo('', 'valore-riga', 'dato', xalign=1, width_chars=8, visible=bool(scritta))
 
         def mosso(v):
             chiave.metti(v) if chiave else cambia(v)
@@ -642,7 +642,7 @@ class Modulo(Gtk.Box):
 
     def dato(self, nome, valore):
         if valore:
-            self.append(riga_dialogo(nome, '', testo(valore, 'valore-riga', _('dato'), selectable=True)))
+            self.append(riga_dialogo(nome, '', testo(valore, 'valore-riga', 'dato', selectable=True)))
 
     def nota(self, scritta, *classi):
         self.append(testo(scritta, *(classi or ('secondario',)), wrap=True, ellipsize=Pango.EllipsizeMode.NONE))

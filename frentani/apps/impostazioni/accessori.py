@@ -65,7 +65,7 @@ def _autorizza(p, x, nome):
 
 def _un_bolt(p, x, nome):
     quando = x.get('StoreTime') or x.get('AuthorizeTime')
-    corpo = [riga_dialogo(n, '', testo(v, 'valore-riga', _('dato'))) for n, v in (
+    corpo = [riga_dialogo(n, '', testo(v, 'valore-riga', 'dato')) for n, v in (
         (_('Stato'), _('Autorizzato') if x['Stored'] or x['Status'] == 'authorized' else stato_bolt(x)), (_('Identificativo'), x['Uid']),
         (_('Prima autorizzazione'), GLib.DateTime.new_from_unix_local(quando).format('%-d %b %Y') if quando else '')) if v]
     if x['Stored']:

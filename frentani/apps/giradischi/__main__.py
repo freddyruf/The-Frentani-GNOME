@@ -8,7 +8,7 @@ from .finestra import Finestra
 
 class Giradischi(App):
     def __init__(self):
-        super().__init__('org.frentani.Giradischi', [Path(__file__).parent / 'stile.css'])
+        super().__init__('org.frentani.Giradischi', [Path(__file__).parent / 'stile.css'], a_misura=True)
 
     def do_activate(self):
         (self.get_active_window() or Finestra(self)).present()

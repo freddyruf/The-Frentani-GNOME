@@ -6,7 +6,7 @@ Cataloghi: [Scrivania](catalogo/scrivania.md), [Finestre](catalogo/finestre.md),
 
 Schermata `53:31453`. Le gestisce l'estensione `ding`, che è un processo separato in GTK: si cambia aspetto e testi, non il motore.
 
-- Icona 104×104, prime posizioni x 40 e 156, y 56, 172, 288, 404 (passo 116). Nome Inter 13 `#EFEADC` su due righe al massimo, con ombra sottile per leggerlo sull'arancione.
+- Icona 104×104, prime posizioni x 40 e 156, y 56, 172, 288, 404 (passo 116). Nome Inter 13 `#EFEADC` su due righe al massimo, con ombra sottile per leggerlo sull'arancione. Con un carattere più grande la cella cresce (88 di larghezza e 30 di altezza per ogni 100% in più), così il nome ha lo stesso spazio.
 - Scelta: fondo `#1D1D1B` 45%, raggio 8.
 - Contenuto: file di `~/Scrivania`, più Home, Cestino e dischi se attivi (`show-home`, `show-trash`, `show-volumes`).
 - Ordine e posizione: `start-corner`, `arrangeorder`, `keep-arranged`, `keep-stacked`, `icon-size`.

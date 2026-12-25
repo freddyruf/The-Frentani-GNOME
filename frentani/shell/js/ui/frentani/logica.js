@@ -44,15 +44,14 @@ export function posizioneRilascio(x, preferite, da, icona = 56) {
 // scorse le icone quando non ci stanno tutte ("scorre" dice fin dove si può).
 export function disposizione(posizione, icona, preferite, voci, schermo, pannello = false, scarto = 0) {
     const lato = posizione !== 'BOTTOM';
-    const spesso = icona + 33;
-    const riservato = spesso + 27;
+    // Intorno alle icone lo spazio è uguale: 17 px dai due bordi del campo.
+    const rientro = 17;
+    const spesso = icona + 2 * rientro;
+    const bordo = 13;
+    const riservato = spesso + 2 * bordo;
     const passo = icona + 13;
     const dove = (lungo, traverso, l, a) =>
         lato ? [traverso, lungo, a, l] : [lungo, traverso, l, a];
-    // Dal bordo: 13 px, il blocco, e il resto verso l'interno.
-    const bordo = posizione === 'LEFT' ? 13 : 14;
-    // Spazio per i segni: dalla parte del bordo dello schermo.
-    const rientro = posizione === 'LEFT' ? 20 : 13;
 
     const conLinea = preferite > 0 && voci > preferite;
     const inizio = i => 21 - scarto + i * passo + (conLinea && i >= preferite ? 14 : 0);
@@ -87,7 +86,8 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
         linea: conLinea
             ? dove(inizio(preferite) - 14, (spesso - 34) / 2, 1, 34) : null,
         segno: ({x, larghezza, altezza}, i) => {
-            const traverso = posizione === 'LEFT' ? 13 - altezza : rientro + icona + 7;
+            // I segni stanno a metà dello spazio verso il bordo dello schermo.
+            const traverso = (rientro - altezza) / 2 + (posizione === 'LEFT' ? 0 : rientro + icona);
             return dove(inizio(i) + x * icona / 56, traverso, larghezza, altezza);
         },
     };

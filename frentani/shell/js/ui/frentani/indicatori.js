@@ -11,6 +11,7 @@ import * as PopupMenu from '../popupMenu.js';
 import {indicatoriInVista} from './logica.js';
 import {vestiMenu} from './menu-barra.js';
 import {testo} from './pezzi.js';
+import {q} from './scala.js';
 import {_} from './testi.js';
 
 const RUOLO = 'appindicator-';
@@ -66,7 +67,7 @@ function suggerimento(tasto) {
                 const [x, y] = tasto.get_transformed_position();
                 const schermo = Main.layoutManager.primaryMonitor;
                 etichetta.set_position(Math.round(Math.clamp(x + (tasto.width - etichetta.width) / 2,
-                    schermo.x + 8, schermo.x + schermo.width - etichetta.width - 8)), Math.round(y + 43));
+                    schermo.x + 8, schermo.x + schermo.width - etichetta.width - 8)), Math.round(y + q(43)));
             });
         });
     });

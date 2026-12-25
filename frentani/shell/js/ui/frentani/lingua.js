@@ -16,6 +16,7 @@ import {MonitorWorkspaceSwitcherPopup} from '../workspaceSwitcherPopup.js';
 import {apriEmoji} from './emoji.js';
 import {scorciatoia, sopra, vestiMenu, voceConIcona} from './menu-barra.js';
 import {metti, pulsante, testo} from './pezzi.js';
+import {disegno, grande, q} from './scala.js';
 import {apriTastiera} from './tastiera.js';
 import {tastiDi} from './xkb.js';
 import {_, formato} from './testi.js';
@@ -44,7 +45,7 @@ export function mostraDisposizione(sorgente) {
     const foglio = metti(velo, new St.Widget({
         name: 'frentani-disposizione', style_class: 'frentani-disposizione', reactive: true,
         accessible_name: formato(_('Disposizione tastiera: {}'), sorgente.displayName),
-    }), Math.round((width - 920) / 2), Math.round((height - 400) / 2) - 40, 920, 400);
+    }), Math.round((disegno(width) - 920) / 2), Math.round((disegno(height) - 400) / 2) - 40, 920, 400);
     let presa = null;
     const chiudi = () => {
         Main.popModal(presa);
@@ -138,7 +139,7 @@ function sistemaCambioLingua() {
             nome.text = nomeBreve(this._items[i].displayName);
         });
         sopra(testo('frentani-cambio-aiuto', _('Super+Spazio · Maiusc+Super+Spazio indietro')),
-            lista, (l, a) => [21, a - 34], this);
+            lista, (l, a) => [q(21), a - q(34)], this);
     };
 }
 
@@ -161,17 +162,17 @@ function sistemaCambioArea() {
         const schermo = Main.layoutManager.primaryMonitor;
         const aree = global.workspace_manager.n_workspaces;
         // Con molte aree si vedono quelle intorno all'attuale.
-        const quante = Math.min(aree, Math.floor((schermo.width * 0.9 - 24) / PASSO));
+        const quante = Math.min(aree, Math.floor((disegno(schermo.width) * 0.9 - 24) / PASSO));
         const da = Math.max(0, Math.min(attiva - Math.floor(quante / 2), aree - quante));
-        const foglio = new St.Widget({
-            name: 'frentani-cambio-area', width: Math.max(quante * PASSO + 24, 252), height: 150});
+        const largo = Math.max(quante * PASSO + 24, 252);
+        const foglio = grande(new St.Widget({name: 'frentani-cambio-area'}), largo, 150);
         this._list.add_child(foglio);
         for (let n = 0; n < quante; n++) {
             const i = da + n, x = 21 + n * PASSO;
             const area = global.workspace_manager.get_workspace_by_index(i);
             const riquadro = metti(foglio, new St.Widget({
                 name: 'frentani-area', clip_to_allocation: true,
-                style_class: `frentani-area${i === attiva ? _(' attiva') : ''}`,
+                style_class: `frentani-area${i === attiva ? ' attiva' : ''}`,
             }), x, 21, larga, alta);
             for (const finestra of area.list_windows()) {
                 if (finestra.minimized || finestra.skip_taskbar || !finestra.showing_on_its_workspace())
@@ -183,12 +184,12 @@ function sistemaCambioArea() {
                     Math.max(4, Math.round(r.width / schermo.width * larga)),
                     Math.max(4, Math.round(r.height / schermo.height * alta)));
             }
-            metti(foglio, testo(`frentani-area-nome${i === attiva ? _(' attiva') : ''}`, nomeArea(area, i)),
+            metti(foglio, testo(`frentani-area-nome${i === attiva ? ' attiva' : ''}`, nomeArea(area, i)),
                 x, 82, larga, 18);
             if (i === attiva)
                 metti(foglio, new St.Widget({style_class: 'frentani-punto'}), x + larga / 2 - 4, 104, 8, 8);
         }
-        metti(foglio, testo('frentani-cambio-aiuto', _('Super+Pag↑ / Pag↓')), 21, 122, foglio.width - 42, 16);
+        metti(foglio, testo('frentani-cambio-aiuto', _('Super+Pag↑ / Pag↓')), 21, 122, largo - 42, 16);
     };
 }
 

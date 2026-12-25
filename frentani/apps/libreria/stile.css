@@ -18,13 +18,15 @@ window.libreria .testata-legno windowcontrols button > image { background: none;
 window.libreria .testata-legno windowcontrols button:hover > image { background: rgb(255 255 255 / 20%); }
 window.libreria .testata-legno windowcontrols button.close:hover > image { background: #C0352B; }
 
-pezzo { filter: drop-shadow(3px 5px 5px rgb(0 0 0 / 28%)); transition: opacity 150ms; }
-pezzo.preso { filter: drop-shadow(5px 13px 13px rgb(0 0 0 / 38%)); }
-pezzo.nuovo { outline: 5px solid #FFFFFF; outline-offset: 0; border-radius: 3px; }
-/* Il contorno del fuoco è di 5 px, come chiede la specifica: dev'essere visibile anche sulle copertine scure. */
-pezzo:focus-visible { outline: 5px solid var(--fuoco); outline-offset: 3px; border-radius: 3px; }
-pezzo.disponi:focus { outline: 2px dashed var(--testo); outline-offset: 4px; }
-pezzo.disponi:focus-visible { outline: 5px dashed var(--fuoco); outline-offset: 4px; }
+/* Il contorno lo disegna il pezzo, lungo la sagoma e con questo colore: 5 px, da vedere anche sulle copertine scure. */
+pezzo { filter: drop-shadow(5px 5px 5px rgb(0 0 0 / 34%)); transition: opacity 150ms; color: transparent; outline: none; }
+pezzo.preso { filter: drop-shadow(8px 21px 13px rgb(0 0 0 / 38%)); }
+pezzo.nuovo { color: #FFFFFF; }
+pezzo:focus-visible { color: var(--fuoco); }
+pezzo.disponi:focus { color: var(--testo); }
+pezzo.disponi:focus-visible { color: var(--fuoco); }
+pezzo.targa:focus-visible { outline: 5px solid var(--fuoco); outline-offset: 3px; border-radius: 3px; }
+pezzo.targa.disponi:focus { outline: 5px dashed var(--testo); outline-offset: 3px; }
 
 .scheda { background: var(--finestra); color: var(--testo); border-radius: 13px; padding: 24px 34px; box-shadow: 0 13px 34px rgb(0 0 0 / 30%); }
 .scheda.avviso { padding: 18px 24px; }
@@ -68,5 +70,5 @@ window.libreria toast { background: #1D1D1B; color: #EFEADC; border-radius: 21px
 @media (prefers-contrast: more) {
   window.libreria .testata-legno { background-image: none; background-color: #000000; }
   .scheda, .davanti .info, window.libreria .testata-legno button.legno { outline: 2px solid currentColor; }
-  pezzo { outline: 1px solid var(--testo); }
+  pezzo { color: var(--testo); }
 }

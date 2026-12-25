@@ -45,8 +45,8 @@ def test_costruisci_prepara_overlay_e_modo(fatta):
 def test_costruisci_ritaglia_le_texture(fatta):
     from PIL import Image
     immagini = fatta / 'overlay/ui/frentani/immagini'
-    assert Image.open(immagini / 'barra.png').size == (1920, 32)
-    assert Image.open(immagini / 'sfondo.jpg').size == (1920, 1080)
+    assert Image.open(immagini / 'barra.png').size == (3840, 64)
+    assert Image.open(immagini / 'sfondo.jpg').size == (3840, 2160)
     # La Shell le decodifica alla prima apertura del pannello: piccole, o si sente l'attesa.
     assert max(Image.open(immagini / 'levetta-su.png').size) == 132
     assert max(Image.open(immagini / 'accensione.png').size) == 162
@@ -60,7 +60,7 @@ def test_ritocca_cambia_la_riga_o_si_ferma():
 
 
 def test_costruisci_rimpicciolisce_le_icone_del_cambio_finestra(fatta):
-    assert 'let iconSize = 74;' in (fatta / 'overlay/ui/altTab.js').read_text()
+    assert 'let iconSize = qi(74);' in (fatta / 'overlay/ui/altTab.js').read_text()
 
 
 def test_costruisci_mette_il_velo_sulla_schermata_di_blocco(fatta):
@@ -107,7 +107,7 @@ def test_i_pannelli_di_gnome_aprono_le_nostre_impostazioni(fatta):
 
 def test_le_app_di_gnome_restano_con_un_altro_nome(fatta):
     voce = (fatta / 'share/applications/org.gnome.Nautilus.desktop').read_text()
-    assert 'Name=File (GNOME)\n' in voce and 'Exec=nautilus --new-window %U' in voce
+    assert 'Name[it]=File (GNOME)\n' in voce and voce.count('Name[it]=') == 1 and 'Exec=nautilus --new-window %U' in voce
 
 
 def test_il_dock_dell_utente_passa_alle_nostre_app():

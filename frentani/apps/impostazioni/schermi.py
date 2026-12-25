@@ -1,7 +1,7 @@
 """Schermi e luce notturna."""
 from gi.repository import Gdk, GLib, Gtk
 
-from comune import campo
+from comune import campo, carattere, quanto
 
 from .logica import Schermi, ora_numero, ora_testo
 from .pezzi import Bus, Chiave, pagina
@@ -74,7 +74,7 @@ class Tavolo(Gtk.DrawingArea):
             c.set_source_rgb(*((.97, .957, .918) if chiaro else (.114, .114, .106)))
             for scritta, tipo, corpo, giu in (
                     ('1 2' if self.s.disposizione == 'duplica' else str(n + 1), 'Allerta Stencil', 34, a / 2 + 2),
-                    (m.nome, 'Inter Variable', 11, a / 2 + 21)):
+                    (m.nome, carattere()[0], 11 * quanto(), a / 2 + 10 + 11 * quanto())):
                 c.select_font_face(tipo)
                 c.set_font_size(corpo)
                 while scritta and c.text_extents(scritta).width > l - 13:

@@ -8,6 +8,7 @@ import St from 'gi://St';
 import * as Main from '../main.js';
 import {cerca, conTono, recenti} from './emoji-logica.js';
 import {metti, testo} from './pezzi.js';
+import {disegno, qi} from './scala.js';
 import {_} from './testi.js';
 
 // La seconda voce è la chiave nei dati, la terza si legge a schermo.
@@ -75,11 +76,13 @@ class Selettore {
             name: 'frentani-emoji', style_class: 'frentani-emoji', reactive: true,
             accessible_name: _('Selettore emoji'),
         });
-        metti(this._telo, p, Math.round((schermo.width - 400) / 2), schermo.height - 610, 400, 430);
+        // Con lo schermo basso o il testo grande sale fin sotto la barra, non oltre.
+        metti(this._telo, p, Math.round((disegno(schermo.width) - 400) / 2),
+            Math.max(42, disegno(schermo.height) - 610), 400, 430);
 
         this._cerca = metti(p, new St.Entry({
             style_class: 'frentani-emoji-cerca', hint_text: _('Cerca'), can_focus: true,
-            secondary_icon: new St.Icon({icon_name: 'edit-clear-symbolic', icon_size: 13, opacity: 0}),
+            secondary_icon: new St.Icon({icon_name: 'edit-clear-symbolic', icon_size: qi(13), opacity: 0}),
         }), 13, 13, 374, 34);
         this._cerca.connect('secondary-icon-clicked', () => this._cerca.set_text(''));
         const campo = this._cerca.clutter_text;
@@ -183,7 +186,7 @@ class Selettore {
 
     // I pulsanti fino a una pagina sotto quella che si vede: crearli tutti farebbe aspettare l'apertura.
     _aggiungi() {
-        const fino = Math.ceil((this._scorri.vadjustment.value + 2 * 256) / CELLA[1]) * COLONNE;
+        const fino = Math.ceil((disegno(this._scorri.vadjustment.value) + 2 * 256) / CELLA[1]) * COLONNE;
         this._voci.slice(0, fino).forEach((voce, i) => {
             if (i < this._griglia.get_n_children())
                 return;
@@ -195,7 +198,7 @@ class Selettore {
             tasto.connect('key-focus-in', () => {
                 const {vadjustment} = this._scorri;
                 vadjustment.value = Math.min(Math.max(vadjustment.value,
-                    tasto.y + CELLA[1] - vadjustment.page_size), tasto.y);
+                    tasto.y + tasto.height - vadjustment.page_size), tasto.y);
             });
         });
     }

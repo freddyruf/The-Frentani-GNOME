@@ -257,7 +257,10 @@ def prima_volta():
         if gruppo + nome == '/org/gnome/shell/favorite-apps' and valore.startswith('['):
             riga = f'{nome}={profilo.preferite_nostre(ast.literal_eval(valore))}'
         elif uguale and gruppo + nome in chiavi:
-            continue
+            if not nome.endswith(('font-name', 'titlebar-font')):
+                continue
+            # Chi ha cambiato carattere o misura li ritrova; se la famiglia è quella di Ubuntu vale la nostra.
+            riga = riga.replace('Ubuntu Sans Mono', 'IBM Plex Mono').replace('Ubuntu Sans', 'Inter Variable')
         righe.append(riga)
     sorgente = cartella_corrente() / 'preferenze'
     sorgente.mkdir(exist_ok=True)

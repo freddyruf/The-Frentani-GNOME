@@ -82,7 +82,7 @@ class Scheda(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=5, height_request=alta)
         self.add_css_class('scheda-grafico')
         self.nome, self.barre = nome, barre
-        self.valore, self.fondo = testo('', _('valore'), xalign=1), testo('', 'fondo')
+        self.valore, self.fondo = testo('', 'valore', xalign=1), testo('', 'fondo')
         self.append(scatola(False, 8, testo(nome, hexpand=True), self.valore))
         self.append(barre)
         if piccola:
@@ -111,7 +111,7 @@ class Riquadri(Gtk.FlowBox):
                          max_children_per_line=4, min_children_per_line=2)
         self.valori = {}
         for nome in nomi:
-            v = testo('—', _('valore'), selectable=nome.startswith('Indirizzo'))
+            v = testo('—', 'valore', selectable=nome.startswith('Indirizzo'))
             dentro = scatola(True, 3, testo(nome, 'nome'), v)
             if clic and nome in clic:
                 pezzo = Gtk.Button(child=dentro)

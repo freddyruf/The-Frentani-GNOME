@@ -7,21 +7,20 @@ import St from 'gi://St';
 import {WindowPreview} from '../windowPreview.js';
 import {Workspace} from '../workspace.js';
 import {WorkspaceThumbnail} from '../workspaceThumbnail.js';
+import {q, qi} from './scala.js';
 import {_} from './testi.js';
 
 const ALTA = 34, SOTTO = 13;
-
-const scala = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
 
 function creaBarra(vista) {
     const {_icon: icona, _title: titolo, _closeButton: chiudi} = vista;
     icona.destroy();
     const app = Shell.WindowTracker.get_default().get_window_app(vista.metaWindow);
-    vista._icon = app.create_icon_texture(21);
+    vista._icon = app.create_icon_texture(qi(21));
 
     // Prosegue dietro la finestra: gli angoli tondi delle app non lasciano buchi.
     const barra = new St.BoxLayout({
-        name: 'frentani-anteprima', style_class: 'frentani-anteprima', reactive: true, height: (ALTA + SOTTO) * scala()});
+        name: 'frentani-anteprima', style_class: 'frentani-anteprima', reactive: true, height: q(ALTA + SOTTO)});
     for (const attore of [titolo, chiudi]) {
         attore.clear_constraints();
         vista.remove_child(attore);
@@ -36,7 +35,7 @@ function creaBarra(vista) {
 
     vista.insert_child_at_index(barra, 0);
     // Larga quanto l'anteprima: la finestra qui dentro prende la misura solo dopo.
-    barra.translation_y = -ALTA * scala();
+    barra.translation_y = -q(ALTA);
     barra.add_constraint(new Clutter.BindConstraint({source: vista, coordinate: Clutter.BindCoordinate.WIDTH}));
     vista._frentaniBarra = barra;
     vista._updateIconScale();
@@ -101,7 +100,7 @@ export function sistemaAnteprime() {
     };
     prototype._adjustOverlayOffsets = () => {};
     prototype.overlapHeights = () => [0, 0];
-    prototype.chromeHeights = () => [ALTA * scala(), 0];
+    prototype.chromeHeights = () => [q(ALTA), 0];
     prototype.chromeWidths = () => [0, 0];
     prototype.showOverlay = function () {
         if (!this._overlayEnabled || this._overlayShown)

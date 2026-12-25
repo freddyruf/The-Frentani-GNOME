@@ -5,10 +5,24 @@ Devi costruire un'applicazione desktop per GNOME (Linux) che mostra i giochi ins
 ## Riferimenti
 
 - Figma (file privato), pagina **09 · Shell, centro di controllo e Impostazioni**, schermate "Libreria · …", flussi "Primo avvio" e "Libreria".
-- Oggetti decorativi: disegni vettoriali `Libreria/oggetti/*.svg` (in Figma componenti `Oggetto/…`, nella pagina "08 · Libreria giochi"). Si rigenerano con `oggetti/genera.py`. I PNG nella stessa cartella sono vecchi ritagli: non usarli.
+- Oggetti decorativi: disegni vettoriali `Libreria/oggetti/*.svg` (in Figma componenti `Oggetto/…`, nella pagina "08 · Libreria giochi"). Si rigenerano con `oggetti/genera.py`. Accanto c'è `Libreria/Gioco 3D`: la scatola in sette pose, per ogni gioco del prototipo e per chi non ha copertina. I PNG nella stessa cartella sono vecchi ritagli: non usarli.
 - Legno della barra: `Texture/Texture legno scuro bordo scrivania 1.png`.
 
-Gli oggetti sono disegni a colori piatti, senza foto. Robot, creatura spaziale e sfera di vetro sono disegni originali. Per la targa includi il carattere Allerta Stencil o converti la scritta in tracciati.
+Gli oggetti sono disegni vettoriali con luci, ombre e materiali, senza foto dentro. Non usare filtri SVG (Figma non li importa): la grana è fatta di trattini.
+
+| File | Che cosa ritrae |
+|---|---|
+| `robot` | robot a molla, forme piatte |
+| `creatura` | creatura spaziale con un occhio solo |
+| `sfera` | sfera di vetro con un pianeta dentro |
+| `orso` | orso di bronzo ossidato con la fascia borchiata |
+| `clessidra` | cornice nera, vuota dietro (si vede il muro), sabbia rossa |
+| `targa` | targa italiana bianca con le due fasce blu; la scritta è Inter grassetto #17181A, larga al massimo il 78% della targa |
+| `vinili` | pila di dischi con sopra una busta ocra e rossa e una bianca |
+| `scatola` | cassetta blu di metallo con maniglia, serratura, chiave e due coniglietti adesivi |
+| `diario` | diario di pelle con le foglie impresse, laccio e bottone di legno |
+
+La sagoma che fa da appoggio (`SAGOME` in `disposizione.py`) segue il contorno del disegno entro 3 px: se cambi un disegno, aggiornala. La prova `test_la_sagoma_segue_il_disegno` lo controlla.
 
 ## Idea di fondo
 
@@ -53,7 +67,7 @@ Stile, componenti e regole comuni del desktop: [Specifiche/00-LEGGIMI-PRIMA.md](
 Finestra di riferimento 1920×1080; scala tutto in proporzione (minimo consigliato 1280×720).
 
 - Barra alta 55 px in legno scuro, con "giunzione" sotto: fessura `#170603` di 3 px e filo di luce `#FFD1B3` di 1 px.
-- Muro `#EDE9DF`. Mensole da x=80 a x=1840, piano superiore a **y=360, 682, 1004**: fascia `#C8322B` di 21 px, fronte `#A82A24` di 21 px, ombra sfocata sotto. In basso il mobile in legno scuro.
+- Muro `#EDE9DF`. Mensole da x=80 a x=1840, bordo di dietro del piano a **y=300, 624, 948**: piano `#C8322B` di 34 px, fronte `#A82A24` di 55 px (deciso dall'utente il 25/12/2026: mensole spesse), ombra sfocata sotto. I pezzi poggiano a 29 px dal bordo di dietro; sopra restano 262 px liberi. La targa sta sul fronte della mensola di sotto. In basso il mobile in legno scuro.
 - Pannelli `#F7F4EA`, raggio 13, ombra morbida. Pulsante primario `#1D1D1B` con testo `#EFEADC`; secondario `#E3DDCB`.
 - Testo `#1D1D1B`, secondario `#6F6C66`. 
 - Caratteri (Google Fonts, licenza OFL; includili nell'applicazione, sul computer non sono installati tutti):
@@ -66,36 +80,39 @@ Finestra di riferimento 1920×1080; scala tutto in proporzione (minimo consiglia
 
 ## Il gioco viene davanti (dettaglio, schermate 05, 06, 07)
 
-È la copertina stessa a staccarsi dallo scaffale.
+È la scatola stessa a staccarsi dallo scaffale.
 
-1. **Volo** (0,7 s, ease-out): la copertina parte dal suo posto, anche inclinata, e arriva davanti, a sinistra del centro, grande 440×660 e inclinata di 4°. Il posto sullo scaffale resta vuoto. Il resto si scurisce (`#1D1D1B` all'85%).
+1. **Volo** (0,7 s, ease-out): la scatola parte dal suo posto, nella posa che ha, si gira in volo e arriva davanti, a sinistra del centro, con la copertina alta 660, girata di 24° (si vede la costa) e inclinata di 4°. Il posto sullo scaffale resta vuoto. Il resto si scurisce (`#1D1D1B` all'85%).
 2. **Poi tutto resta fermo.** Nessun galleggiamento né oscillazione, né della copertina né delle info.
 3. **Info accanto**, senza riquadro unico: titolo e riga dei dati sul fondo scuro, poi descrizione, tre schedine (ore, ultima partita, spazio) e pulsanti. Sono ferme.
 4. **Rimetti a posto** (o Esc): volo al contrario, fino alla stessa posizione e posa di prima.
 
 Con le animazioni ridotte di sistema (`gtk-enable-animations` spento) niente volo: una semplice dissolvenza.
 
-Il prototipo mostra il volo per Cairn e Big Walk; nell’app vale per tutti i giochi, anche per quelli di costa o di piatto (ruotano mentre arrivano). I fotogrammi "· galleggia" nella pagina "99 · Archivio" sono scartati: non seguirli.
+Il prototipo mostra il volo per Cairn e Big Walk; nell’app vale per tutti i giochi, anche per quelli di costa o di piatto (la scatola si gira mentre arriva). I fotogrammi "· galleggia" nella pagina "99 · Archivio" sono scartati: non seguirli.
 
 ## Pose di un gioco
 
-Copertina in proporzione 2:3.
+Ogni gioco è una **scatola in 3D** (deciso dall'utente il 25/12/2026): copertina larga 128–150 in proporzione 2:3, spessa 36. La misura resta sua in ogni posa. Si guarda un po' dall'alto, senza punto di fuga: ciò che viene avanti di 4 scende di 1 sullo schermo. Se ne vedono due o tre facce: copertina, costa con il titolo, plastica `#3A3A36` con la riga dove la custodia si apre. La luce viene da sinistra, dall'alto e da davanti; le facce in ombra si scuriscono fino al 40%.
 
 | Posa | Misure | Regole |
 |---|---|---|
-| Di fronte | larghezza 134–172 | dritta |
-| Appoggiata | come sopra, rotazione ±7–12° | solo se il lato verso cui pende tocca un oggetto o un altro gioco |
-| Di costa | 42 × 206–232 | strisce in gruppi da 2–5; titolo verticale, dall'alto in basso, su copertina scurita |
-| Di piatto | 200–226 × 36 | pile da 2–4, titolo orizzontale; un piccolo oggetto può stare in cima |
+| Di fronte | girato di 8–34° a destra o a sinistra | mai perfettamente di faccia; uno su quattro è a testa in giù |
+| Appoggiata | inclinata di 8–38°, girata di 4–21° | solo se il lato verso cui pende tocca un oggetto o un altro gioco; uno su quattro è a testa in giù |
+| Coricata | sul lato lungo, girata di 6–30° | titolo della copertina di traverso; anche in cima a una pila |
+| Di costa | girata di 8–34°: si vedono costa e copertina di scorcio | in gruppi fino a 5, contro un oggetto o un'altra costa; titolo verticale, dall'alto in basso, su copertina scurita |
+| Di piatto | girata di 3–30°, ognuna a modo suo | pile storte fino a 4, titolo orizzontale; in cima può starci un piccolo oggetto o un altro gioco in piedi o coricato |
+
+Un gioco può stare anche **sopra** la clessidra e la scatola blu, che hanno un piano in cima.
 
 Gli oggetti fanno da appoggio e da fermalibri: diario, robot, sfera di vetro, creatura spaziale, orso, clessidra, scatola blu, pila di vinili, targa "FRENTANI" (davanti al bordo della mensola). Altezze nel prototipo: robot 212, sfera 180, vinili 178, diario 156, clessidra 144, creatura 100, orso 67, scatola 67, targa 37.
 
 ## Come scegliere il posto
 
-1. Ogni mensola è un segmento; calcola gli intervalli liberi usando il rettangolo ingombrante **dopo** la rotazione, con 8 px di margine.
+1. Ogni mensola è un segmento; calcola gli intervalli liberi usando l'ingombro della scatola **già girata e proiettata**, con 8 px di margine.
 2. Genera le combinazioni posto + posa possibili: di fronte ovunque ci stia; appoggiata solo a contatto con un sostegno; di costa vicino ad altre coste o a un fermalibro; di piatto su una pila o per iniziarne una.
-3. Scegline una a caso, pesando: di fronte 50%, appoggiata 20%, costa 20%, piatto 10%. Favorisci i giochi usati di recente nelle pose di fronte solo **al momento dell'inserimento**.
-4. Salva posizione, posa, angolo e libreria. Non ricalcolare ai successivi avvii.
+3. Scegline una a caso, pesando: di fronte 14%, appoggiata 32%, coricata 20%, costa 14%, piatto 20%. Favorisci i giochi usati di recente nelle pose di fronte solo **al momento dell'inserimento**.
+4. Salva posizione, posa, giro, verso, angolo e libreria. Non ricalcolare ai successivi avvii. Unica eccezione: i giochi salvati prima del 3D (giro 0) prendono una posa nuova una volta sola.
 5. Se non c'è posto, crea una nuova libreria.
 6. Se si toglie un gioco o un oggetto che faceva da sostegno, raddrizza solo chi ci si appoggiava.
 7. Rispetta le impostazioni "Posto a caso per i nuovi giochi" e "Appoggiali agli oggetti".
@@ -106,7 +123,7 @@ Gli oggetti fanno da appoggio e da fermalibri: diario, robot, sfera di vetro, cr
 - **Lutris**: database e `~/.local/share/lutris/games/*.yml`. Escludi le voci che puntano a programmi di installazione (`setup.exe`).
 - **Heroic** (Epic, GOG): facoltativo, se installato.
 - **A mano**: nome + comando di avvio.
-- **Regola: sullo scaffale ci sono solo i giochi installati.** Quelli solo posseduti non compaiono, né sbiaditi né con un pulsante "Installa". Un gioco compare quando il download è completo (Steam: `StateFlags` con il bit 4, installazione completa). Se viene disinstallato sparisce, ma la sua posizione resta salvata: se torna, torna lì. I giochi che si appoggiavano a lui si raddrizzano.
+- **Regola: sullo scaffale ci sono solo i giochi installati.** Quelli solo posseduti non compaiono, né sbiaditi né con un pulsante "Installa". Un gioco che sparisce e poi torna (disco staccato, sorgente spenta) riprende esattamente il suo posto, anche sotto una pila: quelli sopra risalgono. Un gioco compare quando il download è completo (Steam: `StateFlags` con il bit 4, installazione completa). Se viene disinstallato sparisce, ma la sua posizione resta salvata: se torna, torna lì. I giochi che si appoggiavano a lui si raddrizzano.
 
 Controlla la cartella all'avvio e osserva le modifiche mentre l'app è aperta.
 

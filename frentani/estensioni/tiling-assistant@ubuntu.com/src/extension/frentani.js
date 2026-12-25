@@ -6,6 +6,7 @@ import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/a
 
 import {Orientation, Settings} from '../common.js';
 import {Rect, Util} from './utility.js';
+import {disegno, q, qi} from 'resource:///org/gnome/shell/ui/frentani/scala.js';
 import {_} from 'resource:///org/gnome/shell/ui/frentani/testi.js';
 import {TilingWindowManager as Twm} from './tilingWindowManager.js';
 
@@ -20,22 +21,23 @@ const POSTI = [
     [_('Tutto'), 'tile-maximize', [0, 0, 1, 1]],
 ];
 
+// Posizioni e misure sono quelle del disegno: q() le porta alla grandezza scelta dall'utente.
 function riquadro(classe, x, y, width, height, altro = {}) {
-    return new St.Widget({style_class: classe, x, y, width, height, ...altro});
+    return new St.Widget({style_class: classe, x: q(x), y: q(y), width: q(width), height: q(height), ...altro});
 }
 
 function scritta(text, classe, x, y, width, altro = {}) {
-    return new St.Label({text, style_class: classe, x, y, width, ...altro});
+    return new St.Label({text, style_class: classe, x: q(x), y: q(y), width: q(width), ...altro});
 }
 
 // Al centro dello spazio dato; se il testo è lungo finisce con i puntini.
 function centrata(text, classe, x, y, width) {
-    return new St.Bin({x, y, width, child: new St.Label({text, style_class: classe,
+    return new St.Bin({x: q(x), y: q(y), width: q(width), child: new St.Label({text, style_class: classe,
         x_align: Clutter.ActorAlign.CENTER, x_expand: true})});
 }
 
 function tasto(classe, nome, x, y, width, height, azione) {
-    const bottone = new St.Button({style_class: classe, x, y, width, height,
+    const bottone = new St.Button({style_class: classe, x: q(x), y: q(y), width: q(width), height: q(height),
         accessible_name: nome, can_focus: true});
     bottone.connect('clicked', azione);
     return bottone;
@@ -146,9 +148,9 @@ export const TilingSwitcherPopup = GObject.registerClass({
         const y1 = y + (y <= area.y ? bordo : mezzo);
         const x2 = x + width - (x + width >= area.x + area.width ? bordo : mezzo);
         const y2 = y + height - (y + height >= area.y + area.height ? bordo : mezzo);
-        const larga = x2 - x1, alta = y2 - y1;
+        const larga = disegno(x2 - x1), alta = disegno(y2 - y1);
 
-        const pannello = riquadro('frentani-assistente', x1 - this.x, y1 - this.y, larga, alta,
+        const pannello = riquadro('frentani-assistente', disegno(x1 - this.x), disegno(y1 - this.y), larga, alta,
             {name: 'frentani-assistente', reactive: true});
         pannello.connect('button-press-event', (_a, evento) => {
             // Il tasto destro annulla, come nell'originale.
@@ -167,11 +169,12 @@ export const TilingSwitcherPopup = GObject.registerClass({
         const alto = Math.min(CARTA[1], Math.max(alta - 90 - 73, 100));
         const icone = Math.min(64, alto - 34 - 13 - 34);
         const righe = Math.ceil(this._finestre.length / this.colonne);
-        const griglia = riquadro('', 0, 0, this.colonne * (carta + 21) - 21, righe * (alto + 21) - 21,
+        const larghe = this.colonne * (carta + 21) - 21;
+        const griglia = riquadro('', 0, 0, larghe, righe * (alto + 21) - 21,
             {name: 'frentani-assistente-carte'});
         const scorre = new St.ScrollView({
-            x: Math.floor((larga - griglia.width) / 2), y: 90,
-            width: griglia.width, height: Math.max(alta - 90 - 73, 100),
+            x: q(Math.floor((larga - larghe) / 2)), y: q(90),
+            width: q(larghe), height: q(Math.max(alta - 90 - 73, 100)),
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.EXTERNAL,
             child: new St.Viewport({layout_manager: new Clutter.FixedLayout()}),
         });
@@ -187,9 +190,9 @@ export const TilingSwitcherPopup = GObject.registerClass({
                 carta, alto, azione);
             const dentro = riquadro('', 0, 0, carta, alto);
             dentro.add_child(riquadro('frentani-assistente-fascia', 0, 0, carta, 34));
-            const icona = app?.create_icon_texture(icone);
+            const icona = app?.create_icon_texture(qi(icone));
             if (icona) {
-                icona.set_position((carta - icone) / 2, 34 + Math.round((alto - 68 - icone) * 63 / 118));
+                icona.set_position(q((carta - icone) / 2), q(34 + Math.round((alto - 68 - icone) * 63 / 118)));
                 dentro.add_child(icona);
             }
             dentro.add_child(centrata(nome, '', 13, alto - 34, carta - 26));
@@ -248,8 +251,8 @@ class FrentaniAffianca extends Sopra {
 
         const alta = altre.length ? 440 : 330;
         const pannello = riquadro('frentani-affianca-pannello',
-            Math.max(0, Math.round((schermo.width - 720) / 2)),
-            Math.max(0, Math.min(Math.round(schermo.height / 4), schermo.height - alta)),
+            Math.max(0, Math.round((disegno(schermo.width) - 720) / 2)),
+            Math.max(0, Math.min(Math.round(disegno(schermo.height) / 4), disegno(schermo.height) - alta)),
             720, alta, {name: 'frentani-affianca', reactive: true});
         pannello.connect('button-press-event', () => Clutter.EVENT_STOP);
         this.add_child(pannello);
@@ -266,7 +269,7 @@ class FrentaniAffianca extends Sopra {
 
     _finestre(pannello, altre) {
         const fila = riquadro('', 0, 0, altre.length * 231 - 15, 150, {name: 'frentani-affianca-finestre'});
-        const scorre = new St.ScrollView({x: 21, y: 68, width: 678, height: 150,
+        const scorre = new St.ScrollView({x: q(21), y: q(68), width: q(678), height: q(150),
             hscrollbar_policy: St.PolicyType.EXTERNAL, vscrollbar_policy: St.PolicyType.NEVER,
             child: new St.Viewport({layout_manager: new Clutter.FixedLayout()})});
         scorre.child.add_child(fila);
@@ -279,9 +282,9 @@ class FrentaniAffianca extends Sopra {
             const azione = () => this._conAttiva(finestra);
             const voce = tasto('frentani-affianca-finestra', nome, i * 231, 0, 216, 150, azione);
             const dentro = riquadro('', 0, 0, 216, 150);
-            const icona = app?.create_icon_texture(64);
+            const icona = app?.create_icon_texture(qi(64));
             if (icona) {
-                icona.set_position(76, 32);
+                icona.set_position(q(76), q(32));
                 dentro.add_child(icona);
             }
             dentro.add_child(centrata(nome, '', 8, 116, 200));
@@ -387,7 +390,7 @@ class Maniglia {
         this._barra = riquadro('frentani-maniglia', 0, 0, verticale ? 12 : 100, verticale ? 100 : 12,
             {name: 'frentani-maniglia'});
         this._testo = scritta('', 'frentani-maniglia-testo', 0, 0, 120,
-            {name: 'frentani-maniglia-testo', height: 30});
+            {name: 'frentani-maniglia-testo', height: q(30)});
         Main.layoutManager.uiGroup.add_child(this._barra);
         Main.layoutManager.uiGroup.add_child(this._testo);
         const area = finestra.get_work_area_current_monitor();
@@ -401,7 +404,7 @@ class Maniglia {
             const y = verticale ? r.y + r.height / 2 : linea;
             this._barra.set_position(Math.round(x - this._barra.width / 2),
                 Math.round(y - this._barra.height / 2));
-            this._testo.set_position(Math.round(x - 60), Math.round(y + this._barra.height / 2 + 10));
+            this._testo.set_position(Math.round(x - q(60)), Math.round(y + this._barra.height / 2 + q(10)));
         };
         segui();
         this._finestra = finestra;

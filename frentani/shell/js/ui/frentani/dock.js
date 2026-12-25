@@ -16,15 +16,21 @@ import * as PopupMenu from '../popupMenu.js';
 import {luoghi, menuLuogo, tastoLuogo} from './luoghi.js';
 import {appDelDock, azioneClic, disposizione, posizioneRilascio, ruota, trattini} from './logica.js';
 import {BARRA_LIBERA} from './misure.js';
+import {qi} from './scala.js';
 import {_} from './testi.js';
 
 function blocco(nome) {
     return new St.Widget({name: nome, style_class: nome, reactive: true});
 }
 
+// Le icone hanno la grandezza scelta in Impostazioni: il dock segue solo la scala dello schermo.
+const scala = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
+
 function sistema(actor, [x, y, larghezza, altezza]) {
-    actor.set_position(x, y);
-    actor.set_size(larghezza, altezza);
+    const s = scala();
+    actor.set_position(x * s, y * s);
+    if (larghezza !== undefined)
+        actor.set_size(larghezza * s, altezza * s);
 }
 
 function premi(app) {
@@ -85,7 +91,7 @@ export class Dock {
             handleDragOver: source => this._accetta(source)
                 ? DND.DragMotionResult.MOVE_DROP : DND.DragMotionResult.CONTINUE,
             acceptDrop: (source, _attore, x, y) =>
-                this._lascia(source, this._disp.lato ? y : x),
+                this._lascia(source, (this._disp.lato ? y : x) / scala()),
         };
         // Con troppe app la rotella fa scorrere il dock invece di girare tra le finestre.
         this._campo.connect('captured-event', (_attore, evento) => {
@@ -151,7 +157,8 @@ export class Dock {
     get _schermo() {
         const {x, y, width, height} = this._layoutManager.monitors[this._opzioni.schermo];
         const primario = this._opzioni.schermo === this._layoutManager.primaryIndex;
-        return {x, y, width, height, sotto: primario ? BARRA_LIBERA : 0};
+        const s = scala();
+        return {x: x / s, y: y / s, width: width / s, height: height / s, sotto: primario ? qi(BARRA_LIBERA) : 0};
     }
 
     // Dock a scomparsa: esce se il puntatore tocca il bordo; con "intelligente"
@@ -204,7 +211,7 @@ export class Dock {
     }
 
     _finestraSotto() {
-        const [x, y, larghezza, altezza] = this._disp.contenitore;
+        const [x, y, larghezza, altezza] = this._disp.contenitore.map(n => n * scala());
         const area = global.workspace_manager.get_active_workspace();
         return area.list_windows().some(finestra => {
             if (finestra.minimized || finestra.get_window_type() === Meta.WindowType.DESKTOP)
@@ -257,7 +264,7 @@ export class Dock {
             button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO | St.ButtonMask.THREE,
             can_focus: true,
         });
-        tasto.set_size(this._opzioni.icona, this._opzioni.icona);
+        tasto.set_size(this._opzioni.icona * scala(), this._opzioni.icona * scala());
         this._trascinabile(app, tasto);
         tasto.connect('clicked', (_tasto, pulsante) => {
             this._nascondiNome();
@@ -434,11 +441,11 @@ export class Dock {
         if (!this._disp.scorre)
             this._campo.remove_clip();
         else if (this._disp.lato)
-            this._campo.set_clip(-34, 0, larga + 68, alta);
+            this._campo.set_clip(-34, 0, larga * scala() + 68, alta * scala());
         else
-            this._campo.set_clip(0, -34, larga, alta + 68);
+            this._campo.set_clip(0, -34, larga * scala(), alta * scala() + 68);
         // Il blocco cresce con le icone: Mostra applicazioni resta al centro.
-        this._blocco.first_child.set_position(16, 16);
+        sistema(this._blocco.first_child, [17, 17]);
 
         this._linea?.destroy();
         this._linea = null;
@@ -455,13 +462,13 @@ export class Dock {
                 this._tasti.set(app, tasto);
                 this._campo.add_child(tasto);
             }
-            tasto.set_position(...this._disp.icone[i]);
+            sistema(tasto, this._disp.icone[i]);
         });
         this._ordine = tutte;
         this._togliLuoghi();
         altri.forEach((voce, i) => {
             const tasto = tastoLuogo(voce, this._opzioni.icona);
-            tasto.set_position(...this._disp.icone[tutte.length + i]);
+            sistema(tasto, this._disp.icone[tutte.length + i]);
             this._campo.add_child(tasto);
             const menu = menuLuogo(voce, tasto, this._latoMenu);
             menu.actor.add_style_class_name('frentani-menu-dock');
@@ -509,7 +516,7 @@ export class Dock {
                 name: 'frentani-dock-numero', style_class: 'frentani-dock-numero',
                 text: voce.count > 99 ? '99+' : `${voce.count}`,
             });
-            numero.set_position(x + lato - 13, y - 8);
+            sistema(numero, [x + lato - 13, y - 8]);
             aggiungi(numero);
         }
         if (voce['progress-visible']) {

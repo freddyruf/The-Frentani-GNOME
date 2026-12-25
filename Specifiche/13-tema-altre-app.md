@@ -41,6 +41,8 @@ Se `~/.config/gtk-4.0/gtk.css` esiste già non sovrascriverlo: importane uno nos
 
 Controlla i nomi nella documentazione della versione installata (1.9.1). Se l'utente sceglie un colore di accento, `--accent-bg-color` segue quello.
 
+Misure del testo in `rem`, mai in `px` o `pt`: seguono il carattere scelto. La famiglia si scrive solo per Allerta Stencil.
+
 Raggi: finestre 13, pulsanti e campi 8, schede 13. Pulsanti della finestra: 28×28, raggio 8, solo se non richiede di cambiare la struttura.
 
 Scritto in `frentani/tema/` (GTK 4, GTK 3, GtkSourceView, Ptyxis) e agganciato da `strumenti/profilo.py`, `metti_tema`. Prova: `prove/test_tema.py`.
@@ -49,9 +51,9 @@ Scritto in `frentani/tema/` (GTK 4, GTK 3, GtkSourceView, Ptyxis) e agganciato d
 
 | Parte | Impostazione |
 |---|---|
-| carattere dell'interfaccia | `org.gnome.desktop.interface font-name`: Inter 11 |
+| carattere dell'interfaccia | `org.gnome.desktop.interface font-name`: Inter 11, se la persona non ne ha già scelto uno |
 | documenti | `org.gnome.desktop.interface document-font-name`: Inter 11 |
-| a larghezza fissa | `org.gnome.desktop.interface monospace-font-name`: IBM Plex Mono 11 |
+| a larghezza fissa | `org.gnome.desktop.interface monospace-font-name`: IBM Plex Mono 11, se la persona non ne ha già scelto uno |
 | icone | `org.gnome.desktop.interface icon-theme`: Frentani |
 | GTK 3 | `org.gnome.desktop.interface gtk-theme`: Frentani |
 

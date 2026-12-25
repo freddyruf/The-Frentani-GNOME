@@ -112,6 +112,7 @@ def test_prima_volta_copia_le_scelte_ma_non_l_aspetto_di_ubuntu(casa):
     sorgente.mkdir()
     (sorgente / 'v').write_text(
         "[org/gnome/desktop/interface]\nicon-theme='Altro'\ngtk-theme='Altro'\ncolor-scheme='prefer-dark'\n"
+        "font-name='Ubuntu Sans 13'\nmonospace-font-name='Hack 12'\ntext-scaling-factor=1.25\n"
         "[org/gnome/desktop/input-sources]\nsources=[('xkb', 'it')]\n"
         "[org/gnome/shell]\nfavorite-apps=['org.gnome.Nautilus.desktop', 'steam.desktop']\n")
     vero = casa / 'casa/.config/dconf/user'
@@ -126,6 +127,9 @@ def test_prima_volta_copia_le_scelte_ma_non_l_aspetto_di_ubuntu(casa):
     nostro = dconf('dump', '/', profilo='frentani')
     assert 'Altro' not in nostro and "color-scheme='prefer-dark'" in nostro and "('xkb', 'it')" in nostro
     assert "favorite-apps=['org.frentani.File.desktop', 'steam.desktop']" in nostro
+    # Del carattere resta quello che ha scelto l'utente: la misura, e la famiglia se non è quella di Ubuntu.
+    assert "font-name='Inter Variable 13'" in nostro and "monospace-font-name='Hack 12'" in nostro
+    assert 'text-scaling-factor=1.25' in nostro
     assert vero.read_bytes() == prima
     # La seconda volta le scelte fatte in Frentani restano.
     fatto = vero.with_name('frentani').read_bytes()

@@ -61,9 +61,9 @@ class Finestra(Adw.ApplicationWindow):
         self.percorso = scatola(False, 0, hexpand=True)
         self.conto = testo('', 'conto')
         # In basso e non sopra i file: comparendo lì li sposterebbe sotto il puntatore.
-        self.b_scelti = scatola(False, 5, tasto(_('Annulla'), None, lambda: self.scheda().scegli_niente(), _('pezzo'),
+        self.b_scelti = scatola(False, 5, tasto(_('Annulla'), None, lambda: self.scheda().scegli_niente(), 'pezzo',
                                                 suggerimento=_('Annulla selezione')),
-                                tasto(_('Azioni…'), None, self._azioni_scelti, _('pezzo')), visible=False)
+                                tasto(_('Azioni…'), None, self._azioni_scelti, 'pezzo'), visible=False)
         sotto = scatola(False, 13, Gtk.ScrolledWindow(child=self.percorso, vscrollbar_policy=Gtk.PolicyType.NEVER,
                                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL, hexpand=True),
                         self.conto, self.b_scelti)
@@ -1438,7 +1438,7 @@ class Anteprima(Adw.Dialog):
         else:
             icona = Icona(233 if mime == 'application/pdf' else 144)
             icona.mostra(info)
-            dati = testo(f'{m.tipo_breve(mime)}', _('dato'), xalign=.5)
+            dati = testo(f'{m.tipo_breve(mime)}', 'dato', xalign=.5)
             self.posto.append(scatola(True, 13, icona, dati, hexpand=True, valign=Gtk.Align.CENTER))
 
             def pesa():

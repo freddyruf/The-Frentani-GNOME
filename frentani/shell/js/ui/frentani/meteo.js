@@ -11,6 +11,7 @@ import St from 'gi://St';
 import {ora} from './messaggi.js';
 import {descrizioneMeteo, riassunto} from './notifiche-logica.js';
 import {immagine, pulsante, testo} from './pezzi.js';
+import {q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const CENTRO = Clutter.ActorAlign.CENTER;
@@ -19,7 +20,7 @@ const UN_ORA = 3600;
 const LUOGO = 'calendar-weather-location', AUTOMATICO = 'calendar-weather-automatic';
 
 const segno = (nome, lato) => new St.Icon({
-    icon_size: lato, gicon: new Gio.FileIcon({file: immagine(`../segni/${nome}.svg`)})});
+    icon_size: qi(lato), gicon: new Gio.FileIcon({file: immagine(`../segni/${nome}.svg`)})});
 
 const gradi = previsione => previsione.get_value_temp(GWeather.TemperatureUnit.DEFAULT)[1];
 
@@ -152,7 +153,7 @@ class SchedaMeteo extends St.Bin {
         sinistra.add_child(titolo);
         const adesso = new St.BoxLayout({style_class: 'frentani-meteo-adesso'});
         const numero = testo('frentani-meteo-gradi', `${tempo.gradi}°`);
-        numero.width = 67;
+        numero.width = q(67);
         adesso.add_child(numero);
         const note = new St.BoxLayout({orientation: VERTICALE, y_align: CENTRO});
         note.add_child(testo('frentani-meteo-descrizione', descrizione));
@@ -197,7 +198,7 @@ class SchedaMeteo extends St.Bin {
         const scritta = testo('frentani-invito-testo', nome);
         scritta.x_expand = true;
         dentro.add_child(scritta);
-        dentro.add_child(new St.Icon({icon_name: 'go-next-symbolic', icon_size: 13, y_align: CENTRO}));
+        dentro.add_child(new St.Icon({icon_name: 'go-next-symbolic', icon_size: qi(13), y_align: CENTRO}));
         const tasto = new St.Button({style_class: 'frentani-invito frentani-scheda-calendario', child: dentro,
             can_focus: true, x_expand: true, accessible_name: nome});
         tasto.connect('clicked', () => this._scegli());

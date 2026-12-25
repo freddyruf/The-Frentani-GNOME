@@ -5,6 +5,7 @@ import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {immagine} from './pezzi.js';
+import {grande, q} from './scala.js';
 
 // Segue il puntatore fino al rilascio. muovi(dx, dy) e fine(dx, dy) in pixel.
 export function trascina(actor, evento, muovi, fine = () => {}) {
@@ -70,9 +71,8 @@ export function posizioneSuScala(evento, cx, cy) {
 // La cornice sta ferma, gira solo il disco.
 export function foto(nome, lato) {
     const sfondo = file => `background-image: url("${immagine(file).get_uri()}"); background-size: contain;`;
-    const actor = new St.Widget({name: nome, width: lato, height: lato, style: sfondo('rotella-anello.png')});
-    const disco = new St.Widget({
-        name: 'frentani-disco', width: lato, height: lato, style: sfondo('rotella.png')});
+    const actor = grande(new St.Widget({name: nome, style: sfondo('rotella-anello.png')}), lato, lato);
+    const disco = grande(new St.Widget({name: 'frentani-disco', style: sfondo('rotella.png')}), lato, lato);
     disco.set_pivot_point(0.5, 0.5);
     actor.add_child(disco);
     return {actor, disco};
@@ -96,9 +96,10 @@ export function manopola({nome, classe, lato, angolo, valore, cambia, passo = 0.
         const da = valore();
         actor.grab_key_focus();
         // La foto è tonda: fuori dal cerchio si clicca sulla scala.
-        const centro = actor.apply_transform_to_point(new Graphene.Point3D({x: lato / 2, y: lato / 2, z: 0}));
+        const raggio = q(lato) / 2;
+        const centro = actor.apply_transform_to_point(new Graphene.Point3D({x: raggio, y: raggio, z: 0}));
         const [x, y] = evento.get_coords();
-        if (scala && Math.hypot(x - centro.x, y - centro.y) > lato / 2) {
+        if (scala && Math.hypot(x - centro.x, y - centro.y) > raggio) {
             metti(posizioneSuScala(evento, centro.x, centro.y));
             return Clutter.EVENT_STOP;
         }

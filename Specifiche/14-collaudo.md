@@ -6,7 +6,7 @@ Per ogni parte:
 
 1. **Funziona davvero.** Ogni comando visibile fa qualcosa di verificabile dal sistema, non solo a schermo.
 2. **Assomiglia.** Cattura a 1920×1080, scala 100%, stessi dati della schermata Figma. Sovrapponi le due immagini: posizioni e misure entro 2 px, colori uguali. Le differenze volute vanno elencate.
-3. **Si adatta.** Scala 125%, 150%, 200%; testo al 200%; finestra alla larghezza minima; tedesco come lingua lunga; arabo per la direzione.
+3. **Si adatta.** Scala 125%, 150%, 200%; testo al 125% e 150%; un altro carattere (Ubuntu Sans 13); 1280×720, 1366×768, 3440×1440, 1080×1920 e 3840×2160; finestra alla larghezza minima; una lingua diversa dall'italiano. `prove/test_adatta.py` (Shell) e `prove/test_app_adatta.py` (app) cercano da soli scritte tagliate, sovrapposte o fuori posto, e il cambio a sessione aperta.
 4. **Si usa senza mouse.** Tutto il percorso con la sola tastiera, fuoco sempre visibile.
 5. **Si ascolta.** Con Orca ogni comando dice nome, tipo e stato.
 6. **Si muove poco.** Con animazioni spente niente si muove.

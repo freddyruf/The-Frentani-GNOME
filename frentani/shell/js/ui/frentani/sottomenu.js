@@ -14,6 +14,7 @@ import {Slider} from '../slider.js';
 import {comandoImporta, ordinaReti, passwordValida, sottotitoloRete} from './controllo-logica.js';
 import {pagina, riga} from './pagine.js';
 import {fondoMetallo, metti, pulsante, testo} from './pezzi.js';
+import {grande} from './scala.js';
 import {_, formato} from './testi.js';
 
 const LARGA = 400;
@@ -138,8 +139,8 @@ function paginaPassword(client, dati, collegaRete) {
         metti(contenitore, pulsante('frentani-azione frentani-basso', _('Annulla'), azioni.precedente), 20, y, 176, 40);
         const vai = metti(contenitore, pulsante('frentani-azione frentani-basso frentani-principale', _('Connetti'),
             () => prova()), 204, y, 176, 40);
-        fondo.set_size(LARGA, y + 63);
-        contenitore.set_size(LARGA, y + 63);
+        grande(fondo, LARGA, y + 63);
+        grande(contenitore, LARGA, y + 63);
 
         let occupato = false;
         const pronto = () => !occupato && (nascosta
@@ -195,8 +196,7 @@ function paginaDomanda(titolo, frase, azione, fai) {
             fai();
             azioni.precedente();
         }), 204, 96, 176, 40);
-        contenitore.set_size(LARGA, 159);
-        return contenitore;
+        return grande(contenitore, LARGA, 159);
     };
 }
 
@@ -399,12 +399,12 @@ export function paginaVpn(toggle, _cambia, importa = importaVpn) {
 // ---- Cursori: più schermi, tastiera
 
 function rigaCursore(nome, valore, scrivi) {
-    const scatola = new St.Widget({name: 'frentani-voce', style_class: 'frentani-riga', width: 376, height: 55});
-    metti(scatola, testo('frentani-nome', nome), 13, 19, 120, 17);
+    const scatola = grande(new St.Widget({name: 'frentani-voce', style_class: 'frentani-riga'}), 376, 55);
+    metti(scatola, testo('frentani-nome', nome), 13, 19, 134, 17);
     const cursore = new Slider(valore);
     cursore.add_style_class_name('frentani-cursore');
     cursore.accessible_name = nome;
-    metti(scatola, cursore, 133, 10, 184, 34);
+    metti(scatola, cursore, 150, 10, 167, 34);
     const numero = metti(scatola, testo('frentani-data'), 325, 19, 45, 17);
     const aggiorna = () => (numero.text = `${Math.round(cursore.value * 100)}%`);
     cursore.connect('notify::value', () => {

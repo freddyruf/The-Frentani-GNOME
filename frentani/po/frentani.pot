@@ -2527,6 +2527,10 @@ msgstr ""
 msgid "Creatura spaziale"
 msgstr ""
 
+#: apps/libreria/scaffale.py
+msgid "Robot"
+msgstr ""
+
 #: apps/impostazioni/pagine.py
 msgid "Cronologia e cestino"
 msgstr ""
@@ -3273,6 +3277,10 @@ msgstr ""
 
 #: apps/gestore_file/finestra.py
 msgid "Estrai in…"
+msgstr ""
+
+#: shell/js/ui/frentani/cavi.js
+msgid "Estrai la spina e portala qui"
 msgstr ""
 
 #: apps/gestore_file/finestra.py estensioni/ding@rastersoft.com/app/menuFrentani.js
@@ -4921,6 +4929,10 @@ msgstr ""
 
 #: apps/impostazioni/pagine.py
 msgid "Luminosità automatica"
+msgstr ""
+
+#: apps/libreria/scaffale.py
+msgid "Sfera di vetro"
 msgstr ""
 
 #: apps/impostazioni/sistema.py
@@ -7279,10 +7291,6 @@ msgstr ""
 msgid "Rilascia su un dispositivo"
 msgstr ""
 
-#: shell/js/ui/frentani/cavi.js
-msgid "Rilascia sul jack"
-msgstr ""
-
 #: apps/impostazioni/pagine.py
 msgid "Rileva i problemi di connessione"
 msgstr ""
@@ -7545,10 +7553,6 @@ msgstr ""
 
 #: apps/impostazioni/mobile.py
 msgid "Roaming dati"
-msgstr ""
-
-#: apps/libreria/scaffale.py
-msgid "Robot"
 msgstr ""
 
 #: apps/impostazioni/pagine.py
@@ -8185,10 +8189,6 @@ msgstr ""
 
 #: apps/impostazioni/pagine.py
 msgid "Settimana"
-msgstr ""
-
-#: apps/libreria/scaffale.py
-msgid "Sfera di vetro"
 msgstr ""
 
 #: apps/impostazioni/pagine.py
@@ -9571,7 +9571,7 @@ msgstr ""
 msgid "Zoom"
 msgstr ""
 
-#: apps/risorse/finestra.py shell/js/ui/frentani/notifiche-logica.js
+#: shell/js/ui/frentani/notifiche-logica.js
 msgid "adesso"
 msgstr ""
 
@@ -9595,10 +9595,6 @@ msgstr ""
 msgid "alla fine"
 msgstr ""
 
-#: apps/impostazioni/reti.py
-msgid "alta"
-msgstr ""
-
 #: shell/js/ui/frentani/notifiche-logica.js
 msgid "aprile"
 msgstr ""
@@ -9615,20 +9611,16 @@ msgstr ""
 msgid "chiave non valida"
 msgstr ""
 
-#: apps/gestore_file/dialoghi.py
-msgid "collegamento"
-msgstr ""
-
 #: apps/libreria/dialoghi.py
 msgid "controlla a ogni avvio"
 msgstr ""
 
-#: apps/gestore_file/finestra.py
-msgid "dal "
+#: apps/libreria/scaffale.py
+msgid "coricato"
 msgstr ""
 
-#: apps/gestore_file/finestra.py apps/impostazioni/accessori.py apps/impostazioni/dispositivi.py apps/impostazioni/mobile.py apps/impostazioni/pagine.py apps/impostazioni/pezzi.py apps/impostazioni/programmi.py apps/impostazioni/sistema.py apps/impostazioni/tastiera.py apps/libreria/dettaglio.py
-msgid "dato"
+#: apps/gestore_file/finestra.py
+msgid "dal "
 msgstr ""
 
 #: shell/js/ui/frentani/dialoghi.js
@@ -9843,20 +9835,12 @@ msgstr ""
 msgid "novembre"
 msgstr ""
 
-#: apps/impostazioni/pagine.py
-msgid "oggi"
-msgstr ""
-
 #: shell/js/ui/frentani/notifiche-logica.js
 msgid "ottobre"
 msgstr ""
 
 #: apps/gestore_file/accesso.py
 msgid "per sempre"
-msgstr ""
-
-#: apps/gestore_file/finestra.py
-msgid "pezzo"
 msgstr ""
 
 #: apps/gestore_file/dialoghi.py
@@ -9881,10 +9865,6 @@ msgstr ""
 
 #: apps/impostazioni/sistema.py
 msgid "scegline una più lunga o diversa."
-msgstr ""
-
-#: apps/comune/__init__.py estensioni/ding@rastersoft.com/app/menuFrentani.js
-msgid "scorciatoia"
 msgstr ""
 
 #: apps/libreria/dialoghi.py
@@ -9959,16 +9939,8 @@ msgstr ""
 msgid "usare una fotocamera"
 msgstr ""
 
-#: apps/comune/__init__.py apps/gestore_file/dialoghi.py apps/gestore_file/dischi.py apps/gestore_file/scheda.py apps/risorse/finestra.py apps/risorse/grafici.py
-msgid "valore"
-msgstr ""
-
 #: apps/impostazioni/pagine.py
 msgid "ven"
-msgstr ""
-
-#: apps/gestore_file/scheda.py
-msgid "vuota"
 msgstr ""
 
 #: apps/impostazioni/reti.py

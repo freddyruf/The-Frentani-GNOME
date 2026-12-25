@@ -13,7 +13,7 @@ from pathlib import Path
 APP_DI_PROVA = {
     'file': 'org.gnome.Nautilus', 'browser-web': 'app.zen_browser.zen',
     'posta': 'org.mozilla.thunderbird_esr', 'terminale': 'org.gnome.Ptyxis',
-    'editor-testo': 'org.gnome.TextEditor', 'musica': 'com.github.neithern.g4music',
+    'editor-testo': 'org.gnome.TextEditor', 'musica': str(Path(__file__).resolve().parents[2] / 'Icone/app/giradischi.svg'),
     'software': 'io.github.kolunmi.Bazaar', 'impostazioni': 'org.gnome.Settings',
 }
 

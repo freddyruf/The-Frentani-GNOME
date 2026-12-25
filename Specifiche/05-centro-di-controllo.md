@@ -119,6 +119,7 @@ Le azioni passano da `misc/systemActions.js`, che nasconde quelle vietate dal si
 
 ## È finito quando
 
+- Ogni levetta, anche nelle pagine interne, passa sempre dalla posizione centrale: quando la pagina viene rifatta la levetta nuova riparte da dov'era quella vecchia. Se la risposta tarda resta al centro, al massimo 5 s.
 - Ogni levetta cambia lo stato vero e lo segue anche se cambia da fuori (`nmcli`, `gsettings`, tasti del portatile).
 - Il pannello si apre senza scatti con il Wi‑Fi in ricerca.
 - Senza Bluetooth, senza batteria e senza Wi-Fi non ci sono errori né spazi vuoti strani.

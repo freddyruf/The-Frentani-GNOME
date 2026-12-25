@@ -30,7 +30,7 @@ def prepara(uscita):
             (base / nome).write_bytes(estrai(YARU, f'{TEMA}/{nome}'))
         with open(base / 'gdm.css', 'a') as foglio:
             foglio.write((costruisci.RADICE / 'sessione/accesso.css').read_text())
-        costruisci.riempi(costruisci.PROGETTO / 'Texture/Texture legno scuro bordo scrivania 1.png', 1920, 32,
+        costruisci.riempi(costruisci.PROGETTO / 'Texture/Texture legno scuro bordo scrivania 1.png', 3840, 64,
                           base / 'frentani-barra.png')
         file = ''.join(f'<file>{n}</file>' for n in [*nomi, 'frentani-barra.png'])
         (base / 'tema.xml').write_text(f'<gresources><gresource prefix="{TEMA}">{file}</gresource></gresources>')

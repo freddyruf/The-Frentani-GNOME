@@ -12,6 +12,7 @@ import {Agenda} from './calendario.js';
 import {aggiornaTempi, sistemaMessaggi} from './messaggi.js';
 import {immagine, Levetta, testo} from './pezzi.js';
 import {abilitaRisposte} from './risposte.js';
+import {disegno, q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const data = (giorno, formato) => GLib.DateTime
@@ -63,7 +64,7 @@ function comandi(lista) {
 
     const vuoto = lista._placeholder;
     vuoto._icon.gicon = new Gio.FileIcon({file: immagine('../segni/campana.svg')});
-    vuoto._icon.icon_size = 134;
+    vuoto._icon.icon_size = qi(134);
     vuoto._label.text = _('Nessuna notifica');
     const spiega = testo('frentani-vuoto-spiega');
     spiega.clutter_text.line_wrap = true;
@@ -111,9 +112,9 @@ function calendarioComeInFigma(calendario, agenda) {
             const dentro = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
             dentro.add_child(new St.Label({text: numero, x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER}));
-            dentro.add_child(new St.Widget({name: 'frentani-segno-evento', width: 7, height: 4, y_expand: true,
+            dentro.add_child(new St.Widget({name: 'frentani-segno-evento', width: q(7), height: q(4), y_expand: true,
                 x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END,
-                translation_y: -4,
+                translation_y: -q(4),
                 style: `background-color: ${colore};`}));
             giorno.set_child(dentro);
             // Senza questo la riga si prende lo spazio libero del pannello.
@@ -215,7 +216,7 @@ export function sistemaNotifiche() {
         nuove.text = !quante ? '' : quante === 1 ? _('1 nuova') : formato(_('{} nuove'), quante);
         // Sugli schermi bassi il pannello finisce prima del bordo e le colonne scorrono.
         const {height: libera} = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
-        menu.box.style = `height: ${Math.min(782, libera - 26 - 21)}px;`;
+        menu.box.style = `height: ${qi(Math.min(782, disegno(libera) - 26 - 21))}px;`;
         aggiornaTempi(lista._messageView);
         apri(animazione);
     };

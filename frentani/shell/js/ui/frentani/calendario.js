@@ -12,6 +12,7 @@ import {ora} from './messaggi.js';
 import {SchedaMeteo} from './meteo.js';
 import {datiEvento, datiFonte, differenzaOre, orarioEvento, titoloGiorno} from './notifiche-logica.js';
 import {pulsante, testo} from './pezzi.js';
+import {q, qi} from './scala.js';
 import {_, formato} from './testi.js';
 
 const CENTRO = Clutter.ActorAlign.CENTER;
@@ -31,7 +32,7 @@ export function rigaInvito(nome, azione) {
     scritta.x_expand = true;
     scritta.y_align = CENTRO;
     dentro.add_child(scritta);
-    dentro.add_child(new St.Icon({icon_name: 'go-next-symbolic', icon_size: 13, y_align: CENTRO}));
+    dentro.add_child(new St.Icon({icon_name: 'go-next-symbolic', icon_size: qi(13), y_align: CENTRO}));
     const tasto = new St.Button({
         style_class: 'frentani-invito', child: dentro, can_focus: true, x_expand: true, accessible_name: nome});
     tasto.connect('clicked', azione);
@@ -166,7 +167,7 @@ export class Agenda {
             const orario = orarioEvento(evento, inizio, fine, ora);
             const nome = evento.summary || _('Senza titolo');
             const riga = new St.BoxLayout({x_expand: true, style_class: 'frentani-evento-dentro'});
-            riga.add_child(new St.Widget({width: 4, height: 26, y_align: CENTRO,
+            riga.add_child(new St.Widget({width: q(4), height: q(26), y_align: CENTRO,
                 style: `background-color: ${this.fonteDi(evento).colore ?? COLORE}; border-radius: 1px;`}));
             const scritta = testo('frentani-evento-nome', nome);
             scritta.x_expand = true;
@@ -186,7 +187,7 @@ export class Agenda {
         // Più di due: l'elenco scorre e la scheda resta alta uguale.
         const scorri = new St.ScrollView({child: elenco, hscrollbar_policy: St.PolicyType.NEVER,
             overlay_scrollbars: true, x_expand: true,
-            style_class: eventi.length > 2 ? 'frentani-eventi-scorre' : '', height: Math.min(eventi.length, 2) * 42 - 4});
+            style_class: eventi.length > 2 ? 'frentani-eventi-scorre' : '', height: Math.min(eventi.length, 2) * q(42) - q(4)});
         this.eventi.add_child(scorri);
     }
 
@@ -205,7 +206,7 @@ export class Agenda {
                 return;
             const scatola = new St.BoxLayout();
             const sinistra = testo('frentani-dettaglio-chiave', chiave);
-            sinistra.width = 110;
+            sinistra.width = q(110);
             scatola.add_child(sinistra);
             const destra = testo('frentani-evento-nome', valore);
             destra.x_expand = true;
@@ -271,7 +272,7 @@ export class Agenda {
             for (const {location} of citta.slice(i, i + 3)) {
                 const la = GLib.DateTime.new_now(location.get_timezone());
                 const nome = location.get_city_name() || location.get_name();
-                const casa = new St.BoxLayout({orientation: VERTICALE, width: 128});
+                const casa = new St.BoxLayout({orientation: VERTICALE, width: q(128)});
                 casa.add_child(testo('frentani-evento-nome', nome));
                 const sotto = new St.BoxLayout({style_class: 'frentani-orologio-ora'});
                 sotto.add_child(testo('frentani-orologio-cifre', ora(la)));

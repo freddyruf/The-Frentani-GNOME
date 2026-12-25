@@ -312,7 +312,7 @@ def una_app(p, d):
                 else:
                     f.unlink(missing_ok=True)
         in_fondo(via, lambda _: p.aggiorna(20))
-    p.riga(_('Dati e cache'), fine=[testo(misura(d['cache']), 'valore-riga', _('dato')), tasto(
+    p.riga(_('Dati e cache'), fine=[testo(misura(d['cache']), 'valore-riga', 'dato'), tasto(
         _('Cancella cache'), None, lambda: p.conferma(
             _('Cancellare la cache?'), _('I file temporanei verranno eliminati. Impostazioni e account restano. Meglio chiudere prima {}.').format(a.get_display_name()), _('Cancella {}').format(misura(d['cache'])), cancella),
         'tasto-frentani', valign=Gtk.Align.CENTER, sensitive=bool(d['cache']))])

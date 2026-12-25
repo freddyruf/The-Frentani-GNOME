@@ -86,6 +86,9 @@ APP = {
     "meteo": tile(U, d(81, 47, 34, O), d(47, 78, 34, B), d(70, 68, 55, B), q(47, 78, 23, 17, B), d(102, 26, 13, R)),
     "mappe": tile(V, p("M20 37L49.5 24V92L20 105Z", B), p("M49.5 24L79.5 37V105L49.5 92Z", C), p("M79.5 37L109 24V92L79.5 105Z", B), p("M79.5 81L70 55.6A10.5 10.5 0 1 1 89 55.6Z", R)),
     "musica": tile(T, d(40, 89, 21, N), d(84, 81, 21, N), p("M42 89V34L95 21V81H87V37L50 46V89Z", N)),
+    # il piatto visto dall'alto; il rosso è la testina, dove la musica si legge
+    "giradischi": tile(T, d(64.5, 64.5, 89, N), d(64.5, 64.5, 34, B), d(64.5, 64.5, 8, N), d(103, 26, 21, B), s("M103 26V62L89 79", B, 8),
+                       q(78, 74, 13, 21, R, t=' transform="rotate(39.5 84.5 84.5)"')),
     "immagini": tile(B, q(20, 20, 89, 89, U), d(84, 44, 21, R), p("M20 109L54 54L88 109Z", N), p("M54 109L82 75L109 109Z", V)),
     "documenti": tile(R, q(20, 20, 34, 89, B), q(75, 20, 34, 89, B), q(62, 20, 5, 89, N), q(27, 34, 21, 5, N), q(82, 34, 21, 5, N)),
     "fotocamera": tile(G, q(33, 26, 34, 13, N), q(20, 39, 89, 55, N, 8), d(64, 66, 34, B), d(64, 66, 13, U), d(96, 52, 8, R)),

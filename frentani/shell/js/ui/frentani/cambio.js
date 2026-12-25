@@ -5,19 +5,19 @@ import St from 'gi://St';
 
 import * as Main from '../main.js';
 import {SwitcherPopup} from '../switcherPopup.js';
+import {q} from './scala.js';
 
 const LARGA = 129, ALTA = 98;
 
 // Chiamata da altTab.js per ogni finestra dell'elenco di Alt+Tab.
 export function vestiFinestra(voce, finestra) {
-    const scala = St.ThemeContext.get_for_stage(global.stage).scale_factor;
     const copia = voce._icon.get_first_child();
     if (copia instanceof Clutter.Clone) {
         const [larga, alta] = finestra.get_size();
-        const quanto = Math.min(1, LARGA * scala / larga, ALTA * scala / alta);
+        const quanto = Math.min(1, q(LARGA) / larga, q(ALTA) / alta);
         copia.set_size(larga * quanto, alta * quanto);
     }
-    voce._icon.set_size(LARGA * scala, ALTA * scala);
+    voce._icon.set_size(q(LARGA), q(ALTA));
     voce.label.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END, y_expand: true});
     voce.label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     voce.add_child(voce.label);

@@ -158,7 +158,7 @@ def elenco_con_ricerca(p, titolo, suggerimento, voci, scelta, prima=''):
         trovate = [x for x in piane if all(q in x[0] for q in parole)]
         for _p, n, s, v in trovate[:60]:
             b = tasto(None, None, lambda v=v: (d.close(), scelta(v)), 'riga-scelta')
-            b.set_child(scatola(False, 13, testo(n, hexpand=True), testo(s, 'valore-riga', _('dato'))))
+            b.set_child(scatola(False, 13, testo(n, hexpand=True), testo(s, 'valore-riga', 'dato')))
             lista.append(b)
         if len(trovate) > 60:
             lista.append(testo(_('Altre {}: scrivi per restringere.').format(len(trovate) - 60), 'secondario'))

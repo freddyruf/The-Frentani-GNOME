@@ -622,7 +622,7 @@ def dati_rdp(p, chi, salva, porta, impronta, mostra=None):
         a_capo = '\n'.join(scritta[i:i + 48].strip(':') for i in range(0, len(scritta), 48))
         p.dialogo(_('Impronta di cifratura'), _('L’impronta mostrata sul computer che si collega deve essere identica.') if scritta
                   else _('Il certificato si crea quando accendi l’accesso.'),
-                  [testo(a_capo, _('dato'), selectable=True, wrap=True)] if scritta else [])
+                  [testo(a_capo, 'dato', selectable=True, wrap=True)] if scritta else [])
     p.pulsanti((_('Genera nuova password…'), nuova), (_('Verifica impronta'), lambda: in_fondo(impronta, verifica)))
 
 

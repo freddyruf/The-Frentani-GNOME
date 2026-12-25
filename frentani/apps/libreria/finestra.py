@@ -47,6 +47,8 @@ class Finestra(Adw.ApplicationWindow):
         self.archivio = Archivio(self.dati / 'libreria.db')
         posti = self.archivio.posti()
         self.disposizione = Disposizione(posti.values() if posti else None)
+        if self.disposizione.rinnova(caso=self.regole['posto-a-caso'], appoggia=self.regole['appoggia']):
+            self.archivio.salva_posti(self.disposizione)
         if not self.archivio['targa']:
             self.archivio['targa'] = nome_sulla_targa()
         self.esiti, self.vivi, self.partenze, self.note = {}, {}, {}, {}

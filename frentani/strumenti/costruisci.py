@@ -63,8 +63,8 @@ RITOCCHI = {
         ("this._authPrompt.connect('failed', this._fail.bind(this));",
          "this._authPrompt.connect('failed', this._fail.bind(this));\n"
          '            // Il tasto Indietro non deve spostare il campo dal centro.\n'
-         '            this._authPrompt._mainBox.translation_x = -62;'),
-        ("import * as AuthPrompt", "import {postoAvvisi, quantiAvvisi, vestiBlocco, vestiSblocco} from './frentani/blocco.js';\nimport * as AuthPrompt"),
+         '            this._authPrompt._mainBox.translation_x = -q(62);'),
+        ("import * as AuthPrompt", "import {postoAvvisi, quantiAvvisi, vestiBlocco, vestiSblocco} from './frentani/blocco.js';\nimport {q} from './frentani/scala.js';\nimport * as AuthPrompt"),
         ("this._authPrompt.connect('cancelled', this._fail.bind(this));",
          "this._authPrompt.connect('cancelled', this._fail.bind(this));\n            vestiSblocco(this._authPrompt);"),
         ('        this.add_child(mainBox);\n', '        this.add_child(mainBox);\n        vestiBlocco(this);\n'),
@@ -79,13 +79,13 @@ RITOCCHI = {
         ('            x_expand: true,\n            y_expand: true,\n            y_align: Clutter.ActorAlign.CENTER,\n        });\n        box.add_child(textBox);',
          '            orientation: Clutter.Orientation.VERTICAL,\n            x_expand: true,\n            y_expand: true,\n            y_align: Clutter.ActorAlign.CENTER,\n        });\n        box.add_child(textBox);'),
         ("style_class: 'unlock-dialog-clock',",
-         "style_class: 'unlock-dialog-clock', translation_y: -170,"),
+         "style_class: 'unlock-dialog-clock', translation_y: -q(170),"),
         ("style_class: 'unlock-dialog-clock-date',",
-         "style_class: 'unlock-dialog-clock-date', translation_y: -34,"),
+         "style_class: 'unlock-dialog-clock-date', translation_y: -q(34),"),
         ('translation_y: FADE_OUT_TRANSLATION * (1 - progress) * scaleFactor,',
-         'translation_y: (FADE_OUT_TRANSLATION * (1 - progress) - 35) * scaleFactor,'),
+         'translation_y: FADE_OUT_TRANSLATION * (1 - progress) * scaleFactor - q(35),'),
         ('translation_y: -FADE_OUT_TRANSLATION * progress * scaleFactor,',
-         'translation_y: (-FADE_OUT_TRANSLATION * progress - 170) * scaleFactor,'),
+         'translation_y: -FADE_OUT_TRANSLATION * progress * scaleFactor - q(170),'),
     ],
     # Ctrl+. apre le nostre emoji quando c'è un campo di testo attivo.
     'misc/inputMethod.js': [
@@ -156,23 +156,26 @@ RITOCCHI = {
     ],
     # Cambio finestra: icone da 74, miniature con il nome sotto; se sono troppe si scorre.
     'ui/altTab.js': [
-        ("import * as SwitcherPopup", "import {vestiFinestra} from './frentani/cambio.js';\nimport * as SwitcherPopup"),
-        ('let iconSize = Main.defaultIconSize;', 'let iconSize = 74;'),
-        ('iconSize = Main.iconSizes[i];', 'iconSize = 74;'),
+        ("import * as SwitcherPopup", "import {vestiFinestra} from './frentani/cambio.js';\nimport {qi} from './frentani/scala.js';\nimport * as SwitcherPopup"),
+        ('let iconSize = Main.defaultIconSize;', 'let iconSize = qi(74);'),
+        ('iconSize = Main.iconSizes[i];', 'iconSize = qi(74);'),
         ('this._icon.set_size(size * scaleFactor, size * scaleFactor);', 'vestiFinestra(this, mutterWindow);'),
         ('minHeight += labelMin + spacing;\n        natHeight += labelNat + spacing;\n', ''),
         ('labelHeight + themeNode.get_padding(St.Side.BOTTOM);', '0;'),
         ("this._label.set_text(index === -1 ? '' : this.icons[index].label.text);", ''),
     ],
-    # Cartella della griglia (42:1832): 720×600, quattro colonne.
+    # Cartella della griglia (42:1832): quattro colonne; le misure in frentani/attivita.js.
     'ui/appDisplay.js': [
         ('columns_per_page: 3,\n            rows_per_page: 3,', 'columns_per_page: 4,\n            rows_per_page: 3,'),
-        ('this._viewBox.width = this._viewBox.height = sensibleAppFolderSize;', 'this._viewBox.set_size(720, 600);'),
         ('        this._addFolderNameEntry();\n', '        this._addFolderNameEntry();\n        vestiCartella(this);\n'),
         # Dietro la cartella resta il velo chiaro della griglia.
         ('({red: 0, green: 0, blue: 0, alpha: 204})', '({red: 239, green: 234, blue: 220, alpha: 235})'),
         ('({red: 0, green: 0, blue: 0, alpha: 85})', '({red: 239, green: 234, blue: 220, alpha: 128})'),
-        ("import * as AppFavorites", "import {vestiCartella} from './frentani/attivita.js';\nimport * as AppFavorites"),
+        ("import * as AppFavorites", "import {vestiCartella} from './frentani/attivita.js';\nimport {qi} from './frentani/scala.js';\nimport * as AppFavorites"),
+        # Nei risultati della ricerca l'icona cresce con il nome.
+        ("            return new AppIcon(this._appSys.lookup_app(resultMeta['id']), {\n                expandTitleOnHover: false,\n            });",
+         "            const trovata = new AppIcon(this._appSys.lookup_app(resultMeta['id']), {\n                expandTitleOnHover: false,\n            });\n"
+         "            trovata.icon.setIconSize(qi(64));\n            return trovata;"),
     ],
     # Password errata (42:2192): spostamento di 8 px.
     'misc/animationUtils.js': [('const WIGGLE_OFFSET = 6;', 'const WIGGLE_OFFSET = 8;')],
@@ -297,13 +300,16 @@ RITOCCHI_ESTENSIONI = {
     'ding@rastersoft.com': {
         # Griglia di Figma: celle da 116, prima icona a x 40 e y 56.
         'app/desktopGrid.js': [
-            ('var elementSpacing = 2;', 'var elementSpacing = 6;\nconst CELLA = 116;'),
+            ('var elementSpacing = 2;',
+             'var elementSpacing = 6;\nconst CELLA = 116;\n'
+             '// Quanto è più grande del nostro il carattere scelto dall’utente: le celle crescono con le etichette.\n'
+             'const cresciuto = () => imports.menuFrentani.testo() - 1;'),
             ('        this._maxColumns = Math.floor(this._width / '
              '(Prefs.get_desired_width() + 4 * elementSpacing));\n'
              '        this._maxRows =  Math.floor(this._height / '
              '(Prefs.get_desired_height() + 4 * elementSpacing));\n',
-             '        const cella = CELLA + Prefs.get_desired_width() - 120;\n'
-             '        const altezza = CELLA + Prefs.get_desired_height() - 106;\n'
+             '        const cella = CELLA + Prefs.get_desired_width() - 120 + Math.round(88 * cresciuto());\n'
+             '        const altezza = CELLA + Prefs.get_desired_height() - 106 + Math.round(30 * cresciuto());\n'
              '        this._marginLeft += 34;\n'
              '        this._marginTop += 16;\n'
              '        this._maxColumns = Math.floor((this._width - 34) / cella);\n'
@@ -341,7 +347,11 @@ RITOCCHI_ESTENSIONI = {
              '            this._newDocumentItem.set_submenu(templates);'),
             # Il nostro stile deve vincere sul colore di selezione del tema.
             ('Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);\n        cssProvider = undefined;',
-             'Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1);\n        cssProvider = undefined;'),
+             'Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1);\n        cssProvider = undefined;\n'
+             '        // Carattere nuovo: la griglia si rifà come quando cambia la grandezza delle icone.\n'
+             "        for (const nome of ['gtk-font-name', 'gtk-xft-dpi'])\n"
+             "            Gtk.Settings.get_default().connect(`notify::${nome}`,\n"
+             "                () => Prefs.desktopSettings.emit('changed::icon-size', 'icon-size'));"),
             ('        this._menu.show_all();\n    }\n\n    _selectAll() {',
              '        this._menu.show_all();\n'
              '        imports.menuFrentani.riordina(this);\n    }\n\n    _selectAll() {'),
@@ -432,9 +442,9 @@ def riempi(sorgente, larghezza, altezza, destinazione):
 def immagini(cartella):
     cartella.mkdir(parents=True)
     texture = PROGETTO / 'Texture'
-    riempi(texture / 'Texture legno scuro bordo scrivania 1.png', 1920, 32,
+    riempi(texture / 'Texture legno scuro bordo scrivania 1.png', 3840, 64,
            cartella / 'barra.png')
-    riempi(texture / 'Texture scrivania arancione.jpg', 1920, 1080,
+    riempi(texture / 'Texture scrivania arancione.jpg', 3840, 2160,
            cartella / 'sfondo.jpg')
     shutil.copytree(PROGETTO / 'Icone/app', cartella / 'app')
     riempi(texture / 'Texture metallo nero opaco.png', 557, 900, cartella / 'metallo.png')
@@ -549,18 +559,16 @@ def N_(testo):
 
 
 def tradotta(voce):
-    """Accanto a Name e Comment, le righe Name[en] e Comment[en] prese dai cataloghi."""
-    for file in traduzioni.PO.glob('*.po'):
-        catalogo = traduzioni.leggi_po(file)
-        voce = re.sub(r'(?m)^(Name|Comment)=(.*)$', lambda m: m[0] + (
-            f'\n{m[1]}[{file.stem}]={catalogo[m[2]]}' if m[2] in catalogo else ''), voce)
-    return voce
+    """Name e Comment in inglese, che vale per tutti, e accanto quelli in italiano."""
+    inglese = traduzioni.leggi_po(traduzioni.PO / 'en.po')
+    return re.sub(r'(?m)^(Name|Comment)=(.*)$', lambda m: (
+        f'{m[1]}={inglese[m[2]]}\n{m[1]}[it]={m[2]}' if inglese.get(m[2]) else m[0]), voce)
 
 
 # modulo: (ident, nome, spiegazione, icona, argomenti, categorie, altre righe)
 APP = {
     'giradischi': ('org.frentani.Giradischi', N_('Giradischi'), N_('Comanda la musica e i video in riproduzione'),
-                   str(PROGETTO / 'Icone/app/musica.svg'), '', 'AudioVideo;Audio;', ''),
+                   str(PROGETTO / 'Icone/app/giradischi.svg'), '', 'AudioVideo;Audio;', ''),
     'gestore_file': ('org.frentani.File', N_('File'), N_('Apri e metti in ordine file e cartelle'), 'org.frentani.File', ' %U',
                      'GNOME;GTK;Utility;Core;FileManager;',
                      # Dal bus: se File è già acceso si apre subito, senza far partire un altro Python.

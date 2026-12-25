@@ -1,5 +1,4 @@
 """La Libreria, l'app vera, in un desktop senza schermo e con una casa finta."""
-import re
 from pathlib import Path
 
 import banco
@@ -105,6 +104,5 @@ def test_volo_e_poi_fermo(tmp_path):
 def test_oggetti_come_gli_originali_e_nessun_nome_nel_codice():
     originali = {f.name: f.read_text() for f in (QUI.parent / 'Libreria/oggetti').glob('*.svg')}
     nostri = {f.name: f.read_text() for f in (QUI / 'apps/libreria/oggetti').glob('*.svg')}
-    originali['targa.svg'] = re.sub(r'<text.*?</text>', '', originali['targa.svg'])
     assert nostri == originali
     assert '<text' not in ''.join(nostri.values())

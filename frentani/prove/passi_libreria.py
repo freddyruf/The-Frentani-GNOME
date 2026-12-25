@@ -200,7 +200,6 @@ def prova(app, b):
     f.apri(mio.id)
     yield lambda: d.t == 1
     b.premi('Gioca', d)
-    yield .05
     e['06 avvio'] = d.riga.get_text()
     yield lambda: d.b_gioca.get_label() == 'Interrompi'
     e['06'] = d.riga.get_text()

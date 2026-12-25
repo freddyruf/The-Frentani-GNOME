@@ -1,10 +1,12 @@
 // Un dock per schermo, secondo le opzioni di "Ubuntu Desktop" in Impostazioni
 // (chiavi di dash-to-dock, lette anche se l'estensione è spenta).
 import Gio from 'gi://Gio';
+import St from 'gi://St';
 
 import * as Main from '../main.js';
 import {Avvisi} from './avvisi.js';
 import {Dock} from './dock.js';
+import {alCambio} from './scala.js';
 
 const SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
@@ -48,12 +50,14 @@ export function avviaDock(layoutManager) {
     };
     settings?.connect('changed', rifai);
     layoutManager.connect('monitors-changed', rifai);
+    alCambio(rifai);
     Main.sessionMode.connect('updated', () => bloccato !== Main.sessionMode.isLocked && rifai());
     rifai();
 
     // Quanto Attività deve lasciare libero sotto per il dock.
     return () => {
         const dock = docks[0]?._opzioni;
-        return dock?.posizione === 'BOTTOM' ? dock.icona + 60 : 0;
+        const {scale_factor: scala} = St.ThemeContext.get_for_stage(global.stage);
+        return dock?.posizione === 'BOTTOM' ? (dock.icona + 60) * scala : 0;
     };
 }

@@ -451,7 +451,7 @@ class Scheda(Gtk.Box):
                 self._stato_errore(errore)
             elif carica:
                 self.stato.append(Gtk.Spinner(spinning=True, width_request=34, height_request=34))
-                self.stato.append(testo(_('Caricamento…'), _('vuota'), xalign=.5))
+                self.stato.append(testo(_('Caricamento…'), 'vuota', xalign=.5))
                 self.stato.append(tasto(_('Interrompi'), None, self.interrompi, 'tasto-frentani', halign=Gtk.Align.CENTER))
             else:
                 cestino = isinstance(self.luogo, Gio.File) and self.luogo.has_uri_scheme('trash')
@@ -459,7 +459,7 @@ class Scheda(Gtk.Box):
                 self.stato.append(testo(_('Il cestino è vuoto') if cestino else _('Nessun risultato') if cerca
                                         else _('Nessun computer trovato nella rete') if self._e('network')
                                         else _('La cartella è vuota') if isinstance(self.luogo, Gio.File)
-                                        else _('Non c’è ancora niente'), _('vuota'), xalign=.5))
+                                        else _('Non c’è ancora niente'), 'vuota', xalign=.5))
                 if cerca and self.luogo[2] is not None:
                     self.stato.append(tasto(_('Cerca in tutto il computer'), None,
                                             lambda: self.finestra.cerca_ovunque(), 'tasto-frentani'))
@@ -478,7 +478,7 @@ class Scheda(Gtk.Box):
         self.apri()
 
     def _stato_staccata(self):
-        self.stato.append(testo(_('Il disco è stato scollegato'), _('vuota'), xalign=.5))
+        self.stato.append(testo(_('Il disco è stato scollegato'), 'vuota', xalign=.5))
         self.stato.append(testo(_('Se stava scrivendo, controlla gli ultimi file.'), 'secondario', xalign=.5))
         self.stato.append(scatola(False, 8, tasto(_('Riprova'), None, lambda: self.vai(self.luogo, False), 'tasto-frentani'),
                                   tasto(_('Cartella personale'), None, lambda: self.vai(CASA), 'tasto-frentani'),
@@ -491,10 +491,10 @@ class Scheda(Gtk.Box):
         if smontato and not self.collegata:  # Una volta sola: se non basta si dice l'errore.
             self.collegata = True
             self.finestra.collega(self.luogo, self)
-            self.stato.append(testo(_('Collegamento…'), _('vuota'), xalign=.5))
+            self.stato.append(testo(_('Collegamento…'), 'vuota', xalign=.5))
             return
         self.stato.append(testo(_('Permesso negato') if negato else _('La cartella è stata spostata o eliminata')
-                                if manca else _('Non si riesce ad aprire'), _('vuota'), xalign=.5))
+                                if manca else _('Non si riesce ad aprire'), 'vuota', xalign=.5))
         self.stato.append(testo(_('Non hai i permessi per vedere questa cartella.') if negato else
                                 errore.message, 'secondario', xalign=.5))
         fila = scatola(False, 8, tasto(_('Riprova'), None, lambda: self.vai(self.luogo, False), 'tasto-frentani'),
@@ -805,7 +805,7 @@ class Scheda(Gtk.Box):
             titolo, larga = altre[chiave]
 
             def monta(_f, voce):
-                scritta = testo('', _('valore'))
+                scritta = testo('', 'valore')
                 voce.set_child(scritta)
                 self._cella(voce, scritta)
 

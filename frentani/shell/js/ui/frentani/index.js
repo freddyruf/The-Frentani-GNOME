@@ -8,9 +8,6 @@ import {ascoltaMessaggi} from './messaggio.js';
 import {sistemaDialoghi} from './dialoghi.js';
 import {sostituisciFinestrella} from './finestrella.js';
 // Punto di ingresso: chiamato una volta da main.js dopo la Shell di base.
-import Gio from 'gi://Gio';
-import St from 'gi://St';
-
 import {creaBarra} from './barra.js';
 import {avviaDock} from './docks.js';
 import {sistemaFileTrascinati} from './file-trascinati.js';
@@ -25,10 +22,10 @@ import {sistemaAccessibilita, sistemaSegnoAvvisi, sistemaSottomenu, sistemaVolum
 import {sistemaMenuApp} from './menu-app.js';
 import {sistemaTastiera} from './tastiera.js';
 import {ordinaStato} from './stato.js';
+import {seguiMisure} from './scala.js';
 
 export function enable({panel, layoutManager, sessionMode, overview}) {
-    const stile = Gio.File.new_for_uri(import.meta.url).get_parent().get_child('stile.css');
-    St.ThemeContext.get_for_stage(global.stage).get_theme().load_stylesheet(stile);
+    seguiMisure();
 
     sistemaDispositivi();
     sistemaConferme();

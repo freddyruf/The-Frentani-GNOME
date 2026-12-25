@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 import accesso
 import costruisci
@@ -34,12 +34,14 @@ def copia(da, a):
 
 
 def immagini(casa, codice):
-    """Solo le immagini nominate nel codice: gli originali sono fino a 5376 px, qui bastano 1920."""
+    """Solo le immagini nominate nel codice: gli originali sono fino a 5376 px, qui bastano i 3840 di uno schermo 4K."""
     for nome in set(re.findall(r'Texture [\w ]+\.(?:png|jpg)', codice)):
         uscita = casa / 'Texture' / nome
         uscita.parent.mkdir(exist_ok=True)
         with Image.open(PROGETTO / 'Texture' / nome) as immagine:
-            immagine.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
+            if 'legno' in nome:  # Della tavola si vede solo la striscia della barra.
+                immagine = ImageOps.fit(immagine, (3840, 64), Image.Resampling.LANCZOS)
+            immagine.thumbnail((3840, 3840), Image.Resampling.LANCZOS)
             immagine.convert('RGB').save(uscita, quality=95)
     for file in (PROGETTO / 'Specifiche/risorse').glob('*.png'):
         if file.stem in codice and file.stem != 'accensione-originale':

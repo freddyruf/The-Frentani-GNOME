@@ -84,7 +84,7 @@ class Finestra(Adw.ApplicationWindow):
         barra.add_css_class('barra')
         self.titolo = testo('', 'titolo-pagina', accessible_role=Gtk.AccessibleRole.HEADING)
         self.sotto = testo('', 'sotto')
-        self.adesso = testo('', _('adesso'), xalign=1, valign=Gtk.Align.END)
+        self.adesso = testo('', 'adesso', xalign=1, valign=Gtk.Align.END)
         self.casella = Gtk.SearchEntry(placeholder_text=_('Cerca'), visible=False, valign=Gtk.Align.START, width_request=220)
         self.casella.connect('search-changed', lambda *_: self._cercato())
         self.casella.connect('stop-search', lambda *_: self.fine_ricerca())
@@ -234,7 +234,7 @@ class Finestra(Adw.ApplicationWindow):
                     self.lista.append(Gtk.Separator())
                     continue
                 chiave, nome, segno, _v = voce
-                valore = testo('', _('valore'))
+                valore = testo('', 'valore')
                 quadro = Gtk.Box(valign=Gtk.Align.CENTER)
                 quadro.add_css_class('segno')
                 quadro.add_css_class(segno)

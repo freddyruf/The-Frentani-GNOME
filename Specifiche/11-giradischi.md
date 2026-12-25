@@ -8,7 +8,7 @@ Esiste già un'app Linux chiamata "Turntable": non usare quel nome. Il giradisch
 
 ## Finestra
 
-576×660, metallo, raggio 21, ombra 0 21 55 `#000` 50%. Non ridimensionabile. Si trascina da ogni punto vuoto.
+576×660, metallo, raggio 21, ombra 0 21 55 `#000` 50%. Non ridimensionabile a mano: all'apertura prende l'ingrandimento del carattere dell'utente e si restringe se lo schermo è basso (da 60%), sempre tutta intera come una fotografia. Si trascina da ogni punto vuoto.
 
 | Elemento | Posizione | Funzione |
 |---|---|---|
@@ -118,7 +118,9 @@ Spazio pausa, ← precedente, → successivo, ↑ ↓ volume ±5%, Ctrl+W chiude
 
 ## Icona nel dock
 
-L'icona Musica del dock in Figma apre la vecchia app Musica. Deciso dall'utente: nel dock sta Giradischi, con il disegno della nota musicale; l'app Musica resta nella griglia.
+L'icona Musica del dock in Figma apre la vecchia app Musica. Deciso dall'utente: nel dock sta Giradischi; l'app Musica resta nella griglia e tiene la nota.
+
+L'icona di Giradischi è `Icone/app/giradischi.svg` (25/12/2026): disco visto dall'alto su terra di Siena, braccio bianco, testina rossa. La genera `Icone/genera.py`.
 
 ## È finito quando
 

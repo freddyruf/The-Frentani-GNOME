@@ -822,7 +822,7 @@ def aggiungi_vpn(p, c):
     voci.append((_('Importa da file…'), '.ovpn, .conf', lambda: importa(p, c)))
     corpo = []
     for nome, sotto, fai in voci:
-        b = tasto(None, None, lambda fai=fai: (d.close(), fai()), 'riga-scelta', _('alta'))
+        b = tasto(None, None, lambda fai=fai: (d.close(), fai()), 'riga-scelta', 'alta')
         b.set_child(scatola(False, 8, scatola(True, 0, testo(nome, 'nome-riga'), testo(sotto, 'sotto-riga'), hexpand=True),
                             testo('›', 'valore-riga')))
         corpo.append(b)
