@@ -100,7 +100,7 @@ def test_le_pose_sono_tante_e_strane():
     primi = [Disposizione(seme=n).metti('g') for n in range(400)]
     parte = {posa: sum(p.posa == posa for p in primi) / 400 for posa in ('fronte', 'appoggiata', 'coricata', 'costa', 'piatto')}
     assert min(parte.values()) > .08 and max(parte.values()) < .36, parte
-    assert .08 < sum(p.verso == 180 for p in primi) / 400 < .25, 'qualcuno è a testa in giù'
+    assert not any(p.verso == 180 for p in primi), 'nessuno sta a testa in giù'
     assert all(p.giro for p in primi), 'nessuno sta perfettamente dritto davanti'
     pendenze = [p.angolo for p in primi if p.angolo]
     assert min(pendenze) < -24 and max(pendenze) > 24 and min(map(abs, pendenze)) < 12
@@ -120,6 +120,11 @@ def test_i_posti_salvati_prima_del_3d_si_leggono_ancora():
     vecchio = Posto(id='g', genere='gioco', posa='fronte', larga=139, alta=208.5, angolo=0, libreria=0, mensola=0, x=116, su=0,
                     sostegno=None, assente=False)
     assert (vecchio.giro, vecchio.verso) == (0, 0) and Disposizione([vecchio]).libero(vecchio)
+
+
+def test_chi_era_salvato_a_testa_in_giu_torna_dritto():
+    assert Posto('g', 'gioco', 'fronte', 139, 208.5, giro=20, verso=180).verso == 0
+    assert Posto('g', 'gioco', 'coricata', 208.5, 139, giro=20, verso=-90).verso == -90
 
 
 def test_chi_c_era_prima_del_3d_prende_una_posa_nuova_una_volta_sola():
@@ -177,7 +182,7 @@ def test_misure_delle_pose_e_sostegni(seme):
     d = piena(seme, 40)
     for p in (p for p in d.posti.values() if p.genere == 'gioco'):
         if p.posa in ('fronte', 'appoggiata'):
-            assert 128 <= p.larga <= 150 and p.alta == pytest.approx(p.larga * 1.5) and p.verso in (0, 180)
+            assert 128 <= p.larga <= 150 and p.alta == pytest.approx(p.larga * 1.5) and p.verso == 0
             assert p.angolo == 0 if p.posa == 'fronte' else 8 <= abs(p.angolo) <= 38
         elif p.posa == 'coricata':
             assert 128 <= p.alta <= 150 and p.larga == pytest.approx(p.alta * 1.5) and abs(p.verso) == 90

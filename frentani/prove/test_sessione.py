@@ -68,6 +68,15 @@ def test_se_non_si_aggancia_piu_parte_la_shell_di_ubuntu_con_le_nostre_app(casa)
     assert s['FRENTANI_DATI'] == str(fatta / 'riserva')
     assert (fatta / 'riserva/applications').is_dir() and not (fatta / 'riserva/gnome-shell').exists()
     assert sessione.motivo() == 'cambiata'
+    # L'avviso dice che cosa non ha più trovato, per chi deve correggere.
+    avvisi = []
+    sessione.avvisa, vero = avvisi.append, sessione.avvisa
+    try:
+        sessione.spiega()
+    finally:
+        sessione.avvisa = vero
+    assert 'non è ancora compatibile' in avvisi[0] and 'Dettaglio: ' in avvisi[0]
+    assert 'punto di aggancio non trovato' in avvisi[0]
 
 
 def test_dopo_due_avvii_falliti_si_va_sul_sicuro_fino_alla_prossima_costruzione(casa):

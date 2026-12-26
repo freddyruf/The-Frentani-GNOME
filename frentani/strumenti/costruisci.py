@@ -270,6 +270,31 @@ def ritocca(sorgente, vecchio, nuovo):
     return sorgente.replace(vecchio, nuovo)
 
 
+# Solo testi, misure e colori: se un aggiornamento li cambia resta quello di GNOME, il desktop parte lo stesso.
+# La verifica settimanale li segnala comunque.
+ESTETICI = {
+    'const BLUR_BRIGHTNESS = 0.65;', 'const BLUR_RADIUS = 90;', 'const WIGGLE_OFFSET = 6;', 'const KEY_SIZE = 2;',
+    'this._ratio = relWidth / relHeight;', 'this.height = monitor.height / 3;',
+    "key = new Key({iconName: 'osk-hide-symbolic', hasAction: true});",
+    "            _('Screenshots'),", "_('Screencasts'),", "_('Sign in to Network')",
+    '({red: 0, green: 0, blue: 0, alpha: 204})', '({red: 0, green: 0, blue: 0, alpha: 85})',
+    "_('Allow location access')", "_('The app %s wants to access your location')",
+    "_('Location access can be changed at any time from the privacy settings')",
+    "_('Deny Access')", "_('Grant Access')", "const title = _('Authentication Required');",
+}
+
+
+def applica(sorgente, cambi):
+    for vecchio, nuovo in cambi:
+        try:
+            sorgente = ritocca(sorgente, vecchio, nuovo)
+        except ShellCambiata as errore:
+            if vecchio not in ESTETICI:
+                raise
+            print(repr(errore), file=sys.stderr)
+    return sorgente
+
+
 # Ritocchi alle estensioni di Ubuntu: si lavora su una copia in share/.
 POPUP = "await import('./tilingPopup.js')"
 NOSTRO = "await import('./frentani.js')"
@@ -526,9 +551,7 @@ def costruisci(uscita):
     shutil.copytree(RADICE / 'shell/js', overlay)
     (overlay / 'ui/main.js').write_text(aggancia(originale('ui/main.js')))
     for nome, cambi in RITOCCHI.items():
-        sorgente = originale(nome)
-        for vecchio, nuovo in cambi:
-            sorgente = ritocca(sorgente, vecchio, nuovo)
+        sorgente = applica(originale(nome), cambi)
         (overlay / nome).parent.mkdir(parents=True, exist_ok=True)
         if 'T_(' in sorgente:
             su = '../' * (len(Path(nome).parts) - 2)
@@ -628,5 +651,30 @@ def applicazioni(uscita):
                 (voci / originale.name).write_text(testo + resto)
 
 
+def verifica():
+    """I punti di GNOME e delle estensioni che non si trovano più, tutti, senza costruire nulla."""
+    saltati = []
+
+    def prova(dove, passo, *argomenti):
+        try:
+            return passo(*argomenti)
+        except (ShellCambiata, OSError, subprocess.CalledProcessError) as errore:
+            saltati.append(f'{dove}: {errore}')
+
+    prova('ui/main.js', lambda: aggancia(originale('ui/main.js')))
+    da_leggere = [(nome, originale, nome, cambi) for nome, cambi in RITOCCHI.items()]
+    da_leggere += [(f'{nome}/{file}', lambda f: (ESTENSIONI / f).read_text(), f'{nome}/{file}', cambi)
+                   for nome, ritocchi in RITOCCHI_ESTENSIONI.items() for file, cambi in ritocchi.items()]
+    for dove, leggi, nome, cambi in da_leggere:
+        sorgente = prova(dove, leggi, nome)
+        for vecchio, nuovo in cambi if sorgente is not None else []:
+            prova(dove, ritocca, sorgente, vecchio, nuovo)
+    return saltati
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--verifica']:
+        saltati = verifica()
+        print('\n'.join(saltati) or 'ok')
+        sys.exit(bool(saltati))
     costruisci(sys.argv[1] if len(sys.argv) > 1 else RADICE / 'build')

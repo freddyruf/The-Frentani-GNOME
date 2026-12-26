@@ -52,7 +52,7 @@ export function sistemaAttivita() {
     miniature.notify('should-show');
     cerca.hint_text = _('Scrivi per cercare…');
 
-    // Pagina attuale: quadrato rosso inclinato; le altre vuote.
+    // Pagina attuale: quadrato rosso inclinato (disegnato: ruotare un elemento lascia i bordi a scalini); le altre vuote.
     const pagine = app._pageIndicators;
     pagine._updateIndicator = (segno, pagina) => {
         const attuale = Math.round(pagine._currentPosition) === pagina;
@@ -60,7 +60,6 @@ export function sistemaAttivita() {
             segno.add_style_class_name('frentani-attuale');
         else
             segno.remove_style_class_name('frentani-attuale');
-        segno.child.rotation_angle_z = attuale ? 6 : 0;
     };
 
     const griglia = app._grid.layout_manager;

@@ -22,14 +22,13 @@ function segnoInclinato(attivita) {
     attivita.insert_child_at_index(segno, 0);
 }
 
-// "inizio": la y del disegno da cui parte l'area; ciò che ne resta fuori viene tagliato.
-function disegnaGiunzione(area, inizio) {
+function disegnaGiunzione(area) {
     const cr = area.get_context();
     const larghezza = disegno(area.get_surface_size()[0]);
     ingrandisci(cr);
     const Cairo = imports.cairo;
     for (const {y, altezza, colori} of GIUNZIONE.strati) {
-        const alto = y - inizio;
+        const alto = y - GIUNZIONE.y;
         const sfumatura = new Cairo.LinearGradient(0, alto, 0, alto + altezza);
         for (const [posizione, r, g, b, a] of colori)
             sfumatura.addColorStopRGBA(posizione, r / 255, g / 255, b / 255, a);
@@ -43,31 +42,22 @@ function disegnaGiunzione(area, inizio) {
 export function creaBarra({panel, layoutManager}) {
     segnoInclinato(panel.statusArea.activities);
 
-    // La barra è alta 32, ma le finestre cominciano a y 34.
+    // La barra è alta 32, ma le finestre cominciano a y 34: il legno arriva fin lì, con un taglio netto.
     layoutManager.panelBox.orientation = Clutter.Orientation.VERTICAL;
-    layoutManager.panelBox.add_child(
-        grande(new St.Widget({reactive: false}), 1, BARRA_LIBERA - 32));
+    layoutManager.panelBox.add_child(grande(
+        new St.Widget({style_class: 'frentani-barra-orlo', reactive: false}), 1, BARRA_LIBERA - 32));
 
-    // La giunzione è in due pezzi. Fino a y 34 è il sotto della barra (smusso e fessura) e sta davanti
-    // a tutto; da lì in giù è la luce che cade sulla scrivania: sta sullo sfondo, dietro alle finestre.
-    const striscia = (nome, da) => {
-        const area = new St.DrawingArea({name: nome, reactive: false});
-        area.connect('repaint', () => disegnaGiunzione(area, da));
-        return area;
-    };
-    const fessura = striscia('frentani-giunzione', GIUNZIONE.y);
-    const luce = striscia('frentani-giunzione-luce', BARRA_LIBERA);
-    layoutManager.addTopChrome(fessura, {trackFullscreen: true});
-    layoutManager._backgroundGroup.add_child(luce);
+    // La giunzione sta sullo sfondo: si vede sulla scrivania, finestre e schermate la coprono.
+    const giunzione = new St.DrawingArea({name: 'frentani-giunzione', reactive: false});
+    giunzione.connect('repaint', () => disegnaGiunzione(giunzione));
+    layoutManager._backgroundGroup.add_child(giunzione);
 
     const colloca = () => {
         const schermo = layoutManager.primaryMonitor;
         if (!schermo)
             return;
-        fessura.set_position(schermo.x, schermo.y + q(GIUNZIONE.y));
-        fessura.set_size(schermo.width, q(BARRA_LIBERA) - q(GIUNZIONE.y));
-        luce.set_position(schermo.x, schermo.y + q(BARRA_LIBERA));
-        luce.set_size(schermo.width, q(GIUNZIONE.y + GIUNZIONE.altezza) - q(BARRA_LIBERA));
+        giunzione.set_position(schermo.x, schermo.y + q(GIUNZIONE.y));
+        giunzione.set_size(schermo.width, q(GIUNZIONE.altezza));
     };
     layoutManager.connect('monitors-changed', colloca);
     alCambio(colloca);

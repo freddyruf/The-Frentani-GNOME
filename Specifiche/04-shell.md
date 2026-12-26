@@ -28,21 +28,17 @@ Comportamento:
 
 ### Giunzione
 
-Sotto la barra c'è uno stacco che fa sembrare la scrivania infilata sotto il legno:
+Sulla scrivania c'è uno stacco che la fa sembrare infilata sotto il legno:
 
 | Strato | y | Altezza | Riempimento |
 |---|---|---|---|
-| smusso | 27 | 3 | `#0F0503` da 0% a 70%, dall'alto in basso |
-| fessura | 30 | 4 | `#170603` pieno |
-| filo di luce | 34 | 1,5 | `#FFD1B2` 95% → `#FFAD7A` 70% → `#FF8C4D` 35% |
-| ombra | 35,5 | 6 | `#0F0503` da 18% a 0% |
+| fessura | 34 | 4 | `#170603` pieno |
+| filo di luce | 38 | 1,5 | `#FFD1B2` 95% → `#FFAD7A` 70% → `#FF8C4D` 35% |
+| ombra | 39,5 | 6 | `#0F0503` da 18% a 0% |
 
-La giunzione non riceve clic. L'area libera per le finestre inizia a y 34.
+Il legno della barra scende pieno fino a y 34, dove inizia l'area libera per le finestre. La giunzione non riceve clic.
 
-**È un effetto della scrivania, non delle finestre** (deciso dall'utente il 25/12/2026):
-
-- smusso e fessura (fino a y 34) sono il sotto della barra e stanno davanti a tutto: coprono anche i 2 px fra la barra e una finestra ingrandita;
-- filo di luce e ombra (da y 34) cadono sulla scrivania: stanno sullo sfondo, dietro a finestre, Libreria e Applicazioni, dove non si vedono mai.
+**È un effetto della sola scrivania** (deciso dall'utente il 26/12/2026): sta tutta sullo sfondo. Con una finestra, la Libreria o Applicazioni davanti si vede il legno finire netto.
 
 Le testate di legno delle finestre (File) non imitano la giunzione: niente fessura né filo arancione.
 
@@ -51,7 +47,7 @@ Le testate di legno delle finestre (File) non imitano la giunzione: niente fessu
 Componente `13:9` (nelle schermate occupa `557,964 806×104`). Tre blocchi piatti, senza texture:
 
 - campo delle app: `#EFEADC`, raggio 13, alto quanto l'icona più 34 (82 con le icone da 48), margine interno 21 ai due capi;
-- riquadro della Libreria, fra il campo e Mostra applicazioni: `#EFEADC` come il campo, quadrato, raggio 13, a 21 dall'uno e dall'altro. Dentro, le custodie senza il fondo bordato dell'icona (`org.frentani.Libreria-riquadro`): niente contorno nero (deciso dall'utente il 25/12/2026). La Libreria non entra mai nel campo, né aperta né tra i preferiti, e non ha trattino; il clic fa quello che fa sulle altre app, il menu non offre "Aggiungi ai preferiti" e l'icona non si trascina;
+- riquadro della Libreria, fra il campo e Mostra applicazioni: `#EFEADC` come il campo, quadrato, raggio 13, a 8 dall'uno e dall'altro (deciso dall'utente il 26/12/2026). Dentro, le custodie senza il fondo bordato dell'icona (`org.frentani.Libreria-riquadro`): niente contorno nero (deciso dall'utente il 25/12/2026). La Libreria non entra mai nel campo, né aperta né tra i preferiti, e non ha trattino; il clic fa quello che fa sulle altre app, il menu non offre "Aggiungi ai preferiti" e l'icona non si trascina;
 - blocco nero di Mostra applicazioni: `#1D1D1B`, quadrato, alto uguale, raggio 13, per ultimo;
 - ombra dei tre blocchi: nero 30%, 0 8 21;
 - icone 48×48 (scelta dell'utente; 34, 56, 64 e 89 dalle Impostazioni) al centro del campo: 17 sopra e 17 sotto, a ogni grandezza e su ogni lato dello schermo (deciso dall'utente il 25/12/2026); passo 61;
@@ -117,7 +113,7 @@ Prima pagina `42:1636`, seconda `60:83793`. Si apre dal dock (Mostra applicazion
 - Col Tema scuro (`color-scheme = prefer-dark`) il velo è `#2A2824`, i nomi `#EFEADC`, ricerca e cartelle `#3D3A34`, i quadrati delle pagine vuote bordati `#EFEADC` (deciso dall'utente il 25/12/2026). Il dock resta com'è.
 - Ricerca `339,89 1243×55`, `#1D1D1B`, raggio 13, con segno verticale rosso 2 px a sinistra.
 - Celle 144×144, raggio 13, icona 89, nome Inter Medium 13 `#1D1D1B`. Prima a 339,178; passo 157 in orizzontale e 178 in verticale; 8 colonne, 3 righe.
-- Indicatori di pagina: area 34×34 a y 735. Pagina attuale: quadrato rosso 13×13 inclinato. Altre: quadrato vuoto.
+- Indicatori di pagina: area 34×34 a y 735. Pagina attuale: quadrato rosso 17×17 inclinato di 5,6°, da un disegno vettoriale (un elemento ruotato ha i bordi a scalini). Altre: quadrato vuoto 17×17.
 - Cartella (`42:1832`): cella con quattro miniature 34 su fondo `#E3DDCB`. Aperta: `600,260 720×600`, con nome modificabile.
 
 Comportamento: rotella o due dita per cambiare pagina; trascinamento per riordinare, creare cartelle (un'app sopra un'altra) e aggiungere al dock; tasto destro per lo stesso menu del dock; frecce, Invio e lettere da tastiera. L'ordine si salva in `org.gnome.shell app-picker-layout`. Le app nuove hanno un puntino blu fino al primo avvio.

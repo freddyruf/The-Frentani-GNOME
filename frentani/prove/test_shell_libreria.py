@@ -23,8 +23,8 @@ def test_riquadro_suo_fuori_dal_campo(libreria):
     prima = libreria['prima']
     campo, riquadro = prima['campo'], prima['riquadro']
     # Fra il campo e Mostra applicazioni; il gruppo intero è al centro.
-    assert circa(riquadro, [campo[0] + campo[2] + 21, campo[1], 90, 90], 1), prima
-    assert abs((campo[0] + riquadro[0] + 90 + 21 + 90) / 2 - 960) <= 1, prima
+    assert circa(riquadro, [campo[0] + campo[2] + 8, campo[1], 90, 90], 1), prima
+    assert abs((campo[0] + riquadro[0] + 90 + 8 + 90) / 2 - 960) <= 1, prima
     assert 'Libreria' not in prima['nelCampo']
 
 
@@ -66,14 +66,17 @@ def test_niente_striscia_sotto_la_barra(libreria):
 
 def test_la_giunzione_resta_sulla_scrivania(libreria):
     foto = Image.open(libreria['cartella'] / 'scrivania.png').convert('RGB')
-    r, _g, b = foto.getpixel((500, 34))
-    assert r > 200 and r - b > 60, (r, b)
-    assert foto.getpixel((500, 31))[0] < 40    # la fessura scura
+    assert foto.getpixel((500, 35))[0] < 40    # la fessura scura, appena sotto il legno
+    r, _g, b = foto.getpixel((500, 38))
+    assert r > 200 and r - b > 60, (r, b)      # il filo di luce
 
 
 @pytest.mark.parametrize('nome', ['ingrandita', 'griglia-chiara', 'griglia-scura'])
-def test_il_filo_non_passa_sopra_finestre_e_applicazioni(libreria, nome):
+def test_fuori_dalla_scrivania_il_legno_finisce_netto(libreria, nome):
     senza_filo(libreria['cartella'] / f'{nome}.png')
+    if nome == 'ingrandita':    # niente fessura: fino a dove comincia la finestra è legno
+        foto = Image.open(libreria['cartella'] / f'{nome}.png').convert('RGB')
+        assert all(foto.getpixel((x, 33))[0] > 20 for x in (500, 960, 1400))
 
 
 def test_applicazioni_segue_il_tema_scuro(libreria):

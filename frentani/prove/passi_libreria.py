@@ -260,7 +260,10 @@ def prova(app, b):
     p = pezzo.posto
     s._prende(_Gesto(), *s.dove(pezzo.posto)[:2])
     meta = s.dove(pezzo.posto)
-    s._porta(None, -400, -330 if p.mensola else 330)
+    # Si trascina su un posto libero di un altro ripiano: dove capiti dipende dalla disposizione a caso.
+    libero = next(q for mensola in (2, 1, 0) if mensola != p.mensola for centro in range(200, 1800, 100)
+                  if (q := s.disposizione.vicino(p, s.libreria, mensola, centro)) and q.mensola == mensola)
+    s._porta(None, s.dove(libero)[0] - meta[0], s.dove(libero)[1] - meta[1])
     yield .1
     e['trascina'] = s.segno is not None and pezzo.preso is not None
     yield .15

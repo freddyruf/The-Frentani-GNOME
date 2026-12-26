@@ -54,6 +54,7 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
     const bordo = 13;
     const riservato = spesso + 2 * bordo;
     const passo = icona + 13;
+    const stacco = 8;    // fra il campo, la Libreria e Mostra applicazioni
     const dove = (lungo, traverso, l, a) =>
         lato ? [traverso, lungo, a, l] : [lungo, traverso, l, a];
 
@@ -61,10 +62,10 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
     const inizio = i => 21 - scarto + i * passo + (conLinea && i >= preferite ? 14 : 0);
     const contenuto = voci ? inizio(voci - 1) + scarto + icona + 21 : 42;
     const libero = lato ? schermo.height - schermo.sotto : schermo.width;
-    const accanto = libreria ? spesso + 21 : 0;
-    const massimo = libero - 26 - 21 - spesso - accanto;
+    const accanto = libreria ? spesso + stacco : 0;
+    const massimo = libero - 26 - stacco - spesso - accanto;
     const campo = pannello ? massimo : Math.min(contenuto, massimo);
-    const tutto = campo + accanto + 21 + spesso;
+    const tutto = campo + accanto + stacco + spesso;
 
     let contenitore;
     if (lato) {
@@ -85,9 +86,9 @@ export function disposizione(posizione, icona, preferite, voci, schermo, pannell
         lato,
         scorre: Math.max(0, contenuto - campo),
         contenitore,
-        libreria: libreria ? dove(campo + 21, bordo, spesso, spesso) : null,
+        libreria: libreria ? dove(campo + stacco, bordo, spesso, spesso) : null,
         campo: dove(0, bordo, campo, spesso),
-        blocco: dove(campo + accanto + 21, bordo, spesso, spesso),
+        blocco: dove(campo + accanto + stacco, bordo, spesso, spesso),
         icone,
         linea: conLinea
             ? dove(inizio(preferite) - 14, (spesso - 34) / 2, 1, 34) : null,

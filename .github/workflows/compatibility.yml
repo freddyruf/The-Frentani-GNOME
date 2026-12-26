@@ -1,0 +1,41 @@
+# Once a week: are the places we patch in GNOME Shell still there in the newest Ubuntu packages?
+# GitHub emails the repository owner when a scheduled run fails.
+name: compatibility
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  push:
+    paths: [frentani/strumenti/**, .github/workflows/compatibility.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: next updates of 26.04, image: 'ubuntu:26.04', pocket: resolute-proposed}
+          - {name: development release, image: 'ubuntu:devel', pocket: ''}
+    name: ${{ matrix.name }}
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Newest GNOME Shell
+        run: |
+          if [ -n "${{ matrix.pocket }}" ]; then
+            echo "deb http://archive.ubuntu.com/ubuntu ${{ matrix.pocket }} main universe" > /etc/apt/sources.list.d/proposed.list
+          fi
+          apt-get update
+          apt-get install -y --no-install-recommends ${{ matrix.pocket && format('-t {0}', matrix.pocket) || '' }} \
+            gnome-shell gnome-shell-ubuntu-extensions libglib2.0-bin python3 python3-pil python3-gi
+      - uses: actions/checkout@v4
+      - name: Patch points
+        run: |
+          dpkg-query -W gnome-shell
+          python3 -B frentani/strumenti/costruisci.py --verifica

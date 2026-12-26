@@ -560,7 +560,7 @@ def test_dialogo_esegui_largo_500_al_centro(scrivania):
 
 def test_dock_modalita_pannello(scrivania):
     pannello = passo(scrivania, 'pannello')
-    assert circa(pannello['campo'], [13, 977, 1672, 90]), pannello
+    assert circa(pannello['campo'], [13, 977, 1698, 90]), pannello
 
 
 @pytest.mark.parametrize('nome, atteso', [
@@ -663,12 +663,12 @@ def test_dock_come_in_figma(scrivania):
     (nero,) = geometrie(scrivania, 'frentani-dock-blocco')
     icone = geometrie(scrivania, 'frentani-dock-app')
     (libreria,) = geometrie(scrivania, 'frentani-dock-libreria')
-    assert circa(campo, [559, 977, 581, 90]), campo
+    assert circa(campo, [572, 977, 581, 90]), campo
     assert circa(libreria, [1161, 977, 90, 90]), libreria
-    assert circa(nero, [1272, 977, 90, 90]), nero
+    assert circa(nero, [1259, 977, 90, 90]), nero
     assert len(icone) == 9    # otto nel campo, poi quella della Libreria nel suo riquadro
     for i, icona in enumerate(icone[:8]):
-        assert circa(icona, [580 + 69 * i, 994, 56, 56]), (i, icona)
+        assert circa(icona, [593 + 69 * i, 994, 56, 56]), (i, icona)
     assert circa(icone[8], [1178, 994, 56, 56]), icone[8]
 
 
@@ -680,8 +680,10 @@ def test_dock_come_in_figma(scrivania):
                                  (645, 1000)])
 def test_colore_come_in_figma(scrivania, x, y):
     from PIL import Image
-    # Nel dock il campo è più a sinistra di 55 px e il blocco più a destra di 56, per far posto alla Libreria.
-    spostato = x + {630: -55, 645: -55, 1225: 56}.get(x, 0) if y > 900 else x
-    nostro = Image.open(scrivania['cartella'] / 'schermo.png').convert('RGB').getpixel((spostato, y))
+    # Nel dock il campo è più a sinistra di 42 px e il blocco più a destra di 43: in mezzo c'è la Libreria.
+    spostato = x + {630: -42, 645: -42, 1225: 43}.get(x, 0) if y > 900 else x
+    # La fessura sta 4 px più in basso che in Figma: comincia dove finisce il legno.
+    giu = y + 4 if (x, y) in ((300, 31), (300, 36)) else y
+    nostro = Image.open(scrivania['cartella'] / 'schermo.png').convert('RGB').getpixel((spostato, giu))
     figma = Image.open(costruisci.RADICE / 'prove/riferimenti/30-406.png').convert('RGB').getpixel((x, y))
     assert circa(nostro, figma, 12), (nostro, figma)

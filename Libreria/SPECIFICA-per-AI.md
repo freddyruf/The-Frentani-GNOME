@@ -114,8 +114,8 @@ Ogni gioco è una **scatola in 3D** (deciso dall'utente il 25/12/2026): copertin
 
 | Posa | Misure | Regole |
 |---|---|---|
-| Di fronte | girato di 8–34° a destra o a sinistra | mai perfettamente di faccia; uno su quattro è a testa in giù |
-| Appoggiata | inclinata di 8–38°, girata di 4–21° | solo se il lato verso cui pende tocca un oggetto o un altro gioco; uno su quattro è a testa in giù |
+| Di fronte | girato di 8–34° a destra o a sinistra | mai perfettamente di faccia e mai a testa in giù |
+| Appoggiata | inclinata di 8–38°, girata di 4–21° | solo se il lato verso cui pende tocca un oggetto o un altro gioco; mai a testa in giù |
 | Coricata | sul lato lungo, girata di 6–30° | titolo della copertina di traverso; anche in cima a una pila |
 | Di costa | girata di 8–34°: si vedono costa e copertina di scorcio | in gruppi fino a 5, contro un oggetto o un'altra costa; titolo verticale, dall'alto in basso, su copertina scurita |
 | Di piatto | girata di 3–30°, ognuna a modo suo | pile storte fino a 4, titolo orizzontale; in cima può starci un piccolo oggetto o un altro gioco in piedi o coricato |

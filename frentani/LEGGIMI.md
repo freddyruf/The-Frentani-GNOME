@@ -57,7 +57,7 @@ journalctl --user -b -u org.gnome.Shell@frentani.service
 
 ## Aggiornamenti
 
-Quando Ubuntu aggiorna il desktop, Frentani si prepara di nuovo da solo. Per aggiornare Frentani crea il pacchetto nuovo e installalo con gli stessi due comandi.
+Quando Ubuntu aggiorna il desktop, Frentani si prepara di nuovo da solo. Se cambia solo un testo o una misura resta quella di GNOME; se cambia un pezzo necessario accedi con l'aspetto di Ubuntu e un avviso dice che cosa non ha trovato. Per controllare quello installato: `python3 -B /usr/share/frentani/frentani/strumenti/costruisci.py --verifica`. Per aggiornare Frentani crea il pacchetto nuovo e installalo con gli stessi due comandi.
 
 ## Disinstallare
 

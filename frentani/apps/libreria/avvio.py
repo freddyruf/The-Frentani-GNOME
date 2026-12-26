@@ -142,6 +142,11 @@ def in_corso(proc=Path('/proc')):
     return esito
 
 
+def ancora_vivi(vivi, proc=Path('/proc')):
+    """Ogni gioco già visto ha ancora un processo: basta guardare quelli, senza rileggerli tutti."""
+    return all(any((proc / str(p)).exists() for p in v.pid) for v in vivi.values())
+
+
 def ferma(nome, forza=False):
     """Chiede di chiudersi ai processi del gioco, letti in questo momento. Mai al launcher."""
     vivo = in_corso().get(nome)

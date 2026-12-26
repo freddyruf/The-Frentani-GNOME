@@ -618,7 +618,8 @@ class Finestra(Adw.ApplicationWindow):
         in_fondo(lavora, dopo)
 
     def _guarda_giochi(self):
-        if not self.partenze and not self.vivi and self.is_suspended():
+        # Nascosta (di solito dietro un gioco): si rilegge tutto solo se aspetta un avvio o un gioco è finito.
+        if not self.partenze and self.is_suspended() and avvio.ancora_vivi(self.vivi):
             return
         in_fondo(avvio.in_corso, self._visti)
 

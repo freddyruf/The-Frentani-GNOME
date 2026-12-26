@@ -17,7 +17,6 @@ MARGINE = 8
 SPESSA = 36                # la scatola di un gioco
 VISTA = .25                # quanto scende sullo schermo ciò che viene avanti di 1: lo scaffale si guarda un po' dall'alto
 PESI = {'fronte': 14, 'appoggiata': 32, 'coricata': 20, 'costa': 14, 'piatto': 20}
-CAPOVOLTI = .25            # quanti stanno a testa in giù
 SOSTEGNO_MINIMO = 90       # più basso di così non regge una copertina
 CORSA = 90                 # quanto l'ingombro inclinato può entrare in quello del sostegno
 PILA, GRUPPO = 4, 5
@@ -36,11 +35,6 @@ def involucro(punti):
             esito.append(p)
         return esito[:-1]
     return meta(punti) + meta(punti[::-1])
-
-
-def _cerchio(cx, cy, r):
-    # Appena fuori dal cerchio: il poligono lo contiene.
-    return [(cx + r * 1.03 * math.cos(n * math.pi / 8), cy + r * 1.03 * math.sin(n * math.pi / 8)) for n in range(16)]
 
 
 def _quadro(x, y, w, h):
@@ -131,7 +125,11 @@ class Posto:
     sostegno: str | None = None
     assente: bool = False  # disinstallato o su un disco staccato: il posto resta suo
     giro: float = 0        # gradi sul piano della mensola: positivo guarda verso destra e mostra la costa
-    verso: int = 0         # come sta la copertina: 180 a testa in giù, 90 o -90 coricata
+    verso: int = 0         # come sta la copertina: 90 o -90 coricata, mai a testa in giù
+
+    def __post_init__(self):
+        if self.verso == 180:    # salvato da una versione che capovolgeva
+            self.verso = 0
 
     @property
     def nome(self):
@@ -343,18 +341,18 @@ class Disposizione:
         """Una scatola messa in quella posa, girata a caso. `larga` è la copertina di chi una misura ce l'ha già."""
         caso = self.caso
         w = larga or caso.randint(128, 150)
-        h, verso = w * 1.5, 180 if caso.random() < CAPOVOLTI else 0
+        h = w * 1.5
         # Due volte su tre si vede la costa, altrimenti il lato che si apre.
         segno = 1 if caso.random() < .67 else -1
         if posa == 'costa':
-            return Posto(id_, 'gioco', posa, SPESSA, h, giro=-caso.uniform(8, 34), verso=verso)
+            return Posto(id_, 'gioco', posa, SPESSA, h, giro=-caso.uniform(8, 34))
         if posa == 'piatto':
             return Posto(id_, 'gioco', posa, h, SPESSA, giro=segno * caso.uniform(3, 30))
         if posa == 'coricata':
             return Posto(id_, 'gioco', posa, h, w, giro=segno * caso.uniform(6, 30), verso=caso.choice((90, -90)))
         if posa == 'appoggiata':
-            return Posto(id_, 'gioco', posa, w, h, lato * caso.uniform(8, 38), giro=segno * caso.uniform(4, 21), verso=verso)
-        return Posto(id_, 'gioco', posa, w, h, giro=segno * caso.uniform(8, 34), verso=verso)
+            return Posto(id_, 'gioco', posa, w, h, lato * caso.uniform(8, 38), giro=segno * caso.uniform(4, 21))
+        return Posto(id_, 'gioco', posa, w, h, giro=segno * caso.uniform(8, 34))
 
     def _candidati(self, id_, posa, libreria):
         """[(posto, peso)] per una posa in una libreria."""

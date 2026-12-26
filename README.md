@@ -85,11 +85,31 @@ Your Frentani preferences stay in `~/.config/dconf/frentani`, `~/.local/state/fr
 
 The package also ships a theme for the login screen. It is **off** unless you turn it on, it applies to every user, and a fault there can stop you from logging in. The steps and the way back are in [`frentani/LEGGIMI.md`](frentani/LEGGIMI.md) and in the wiki.
 
+## Updates
+
+**Ubuntu updates.** You do nothing. When `apt` updates GNOME Shell, the package rebuilds its Shell files from the new one.
+
+| What changed in GNOME | What you get |
+|---|---|
+| Nothing Frentani patches | Frentani, as before |
+| Only a text, a size or a colour | Frentani, with GNOME's version of that detail |
+| Something Frentani needs | The Ubuntu look, and a notice naming what was not found |
+
+To check the Shell installed on your machine:
+
+```bash
+python3 -B /usr/share/frentani/frentani/strumenti/costruisci.py --verifica
+```
+
+A weekly GitHub workflow runs the same check against the next Ubuntu packages, so a breakage can be seen and fixed before the update reaches you. It cannot fix it by itself: a new GNOME version may need the patches rewritten.
+
+**Frentani updates.** For now, build the new package and install it as above. A signed apt repository, published by tagging a release, is prepared but **not active yet**; setting it up and following it are described in [`docs/updates.md`](docs/updates.md).
+
 ## How it works
 
 Nothing in `/usr/share/gnome-shell` is modified and nothing is compiled. A build script reads the JavaScript of the installed Shell, adds one hook and a small set of exact text replacements, copies our modules beside it, and writes the result to an overlay directory. The Frentani session points GNOME Shell at that directory with `G_RESOURCE_OVERLAYS`.
 
-If an Ubuntu update changes a line the build expects, the build fails on purpose and the session falls back to the Ubuntu look.
+If an Ubuntu update changes a line the build needs, the build fails on purpose and the session falls back to the Ubuntu look. See [Updates](#updates).
 
 ## Tests
 

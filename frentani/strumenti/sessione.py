@@ -124,13 +124,15 @@ def completa(uscita):
 
 def scegli():
     corrente = cartella_corrente()
-    (corrente / 'motivo').unlink(missing_ok=True)
+    for nome in ('motivo', 'dettaglio'):
+        (corrente / nome).unlink(missing_ok=True)
     sistema, scelta, perche = SISTEMA / 'attuale', None, ''
     try:
         scelta = sistema.resolve() if leggi(sistema / 'impronta') == impronta_shell() else crea(nella_casa())
     except (Exception, SystemExit) as errore:
         print(f'Frentani: la Shell installata non va bene: {errore!r}', file=sys.stderr)
         perche = 'cambiata'
+        (corrente / 'dettaglio').write_text(str(errore)[:200])
     if scelta:
         nome, _, volte = leggi(stato('avvii')).partition(' ')
         volte = int(volte) if nome == scelta.name and volte.isdigit() else 0
@@ -213,9 +215,14 @@ def pronta():
     # systemd considera avviata la Shell quando finiamo: l'avviso, che può aspettare, va in un figlio.
     if os.fork() == 0:
         try:
-            avvisa(AVVISI.get(motivo(), AVVISI['non-parte']))
+            spiega()
         finally:
             os._exit(0)
+
+
+def spiega():
+    dettaglio = leggi(cartella_corrente() / 'dettaglio')
+    avvisa(AVVISI.get(motivo(), AVVISI['non-parte']) + (f'\nDettaglio: {dettaglio}' if dettaglio else ''))
 
 
 def avvisa(testo):

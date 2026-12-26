@@ -37,9 +37,9 @@ uguale(posizioneRilascio(2000, 4, -1), 4);
 // Disposizione: in basso, a 56 px, coincide con Figma.
 const schermo = {x: 0, y: 0, width: 1920, height: 1080, sotto: 34};
 let d = disposizione('BOTTOM', 56, 8, 8, schermo);
-uguale(d.contenitore, [614, 964, 692, 116]);
+uguale(d.contenitore, [621, 964, 679, 116]);
 uguale(d.campo, [0, 13, 581, 90]);
-uguale(d.blocco, [602, 13, 90, 90]);
+uguale(d.blocco, [589, 13, 90, 90]);
 uguale(d.icone[1], [90, 17]);
 uguale(d.linea, null);
 uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 1), [107.5, 79, 21, 5]);
@@ -52,13 +52,13 @@ uguale(d.icone[8], [587, 17]);
 
 // A sinistra e a destra: stessa cosa in verticale, i segni verso il bordo.
 d = disposizione('LEFT', 56, 8, 8, schermo);
-uguale(d.contenitore, [0, 211, 116, 692]);
+uguale(d.contenitore, [0, 218, 116, 679]);
 uguale(d.campo, [13, 0, 90, 581]);
-uguale(d.blocco, [13, 602, 90, 90]);
+uguale(d.blocco, [13, 589, 90, 90]);
 uguale(d.icone[1], [17, 90]);
 uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [6, 38.5, 5, 21]);
 d = disposizione('RIGHT', 56, 8, 8, schermo);
-uguale(d.contenitore, [1804, 211, 116, 692]);
+uguale(d.contenitore, [1804, 218, 116, 679]);
 uguale(d.campo, [13, 0, 90, 581]);
 uguale(d.icone[0], [17, 21]);
 uguale(d.segno({x: 17.5, larghezza: 21, altezza: 5}, 0), [79, 38.5, 5, 21]);
@@ -69,7 +69,7 @@ uguale(disposizione('BOTTOM', 48, 8, 8, schermo).campo, [0, 13, 517, 82]);
 // Modalità pannello: il campo arriva ai bordi, le icone restano grandi uguali.
 d = disposizione('BOTTOM', 56, 8, 8, schermo, true);
 uguale(d.contenitore, [13, 964, 1894, 116]);
-uguale(d.campo, [0, 13, 1783, 90]);
+uguale(d.campo, [0, 13, 1796, 90]);
 uguale(d.blocco, [1804, 13, 90, 90]);
 uguale(d.icone[1], [90, 17]);
 d = disposizione('LEFT', 56, 8, 8, schermo, true);
@@ -78,14 +78,14 @@ uguale(d.contenitore, [0, 47, 116, 1020]);
 // La Libreria ha un riquadro suo fra il campo e Mostra applicazioni, e il gruppo resta al centro.
 d = disposizione('BOTTOM', 56, 8, 8, schermo, false, 0, true);
 uguale(d.campo, [0, 13, 581, 90]);
-uguale(d.libreria, [602, 13, 90, 90]);
-uguale(d.blocco, [713, 13, 90, 90]);
+uguale(d.libreria, [589, 13, 90, 90]);
+uguale(d.blocco, [687, 13, 90, 90]);
 uguale(Math.abs(d.contenitore[0] + d.contenitore[2] / 2 - schermo.width / 2) <= 1, true);
 uguale(d.icone[0], [21, 17]);
 d = disposizione('LEFT', 56, 8, 8, schermo, false, 0, true);
-uguale([d.campo, d.libreria, d.blocco], [[13, 0, 90, 581], [13, 602, 90, 90], [13, 713, 90, 90]]);
+uguale([d.campo, d.libreria, d.blocco], [[13, 0, 90, 581], [13, 589, 90, 90], [13, 687, 90, 90]]);
 d = disposizione('BOTTOM', 56, 8, 8, schermo, true, 0, true);
-uguale([d.campo[2], d.libreria[0], d.blocco[0]], [1672, 1693, 1804]);
+uguale([d.campo[2], d.libreria[0], d.blocco[0]], [1698, 1706, 1804]);
 uguale(disposizione('BOTTOM', 56, 8, 8, schermo).libreria, null);
 
 // Le icone stanno al centro del campo, a ogni grandezza e su ogni lato.
@@ -109,8 +109,8 @@ uguale(indicatoriInVista(otto), [true, true, true, true, false, false, true, tru
 // Troppe app: il campo si ferma ai bordi e le icone scorrono, senza uscire dallo schermo.
 d = disposizione('BOTTOM', 56, 8, 40, schermo);
 uguale(d.contenitore, [13, 964, 1894, 116]);
-uguale(d.campo, [0, 13, 1783, 90]);
-uguale(d.scorre, 21 + 39 * 69 + 14 + 56 + 21 - 1783);
+uguale(d.campo, [0, 13, 1796, 90]);
+uguale(d.scorre, 21 + 39 * 69 + 14 + 56 + 21 - 1796);
 uguale(d.icone[0], [21, 17]);
 d = disposizione('BOTTOM', 56, 8, 40, schermo, false, 100);
 uguale(d.icone[0], [-79, 17]);

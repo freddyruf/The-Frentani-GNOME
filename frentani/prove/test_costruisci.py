@@ -147,3 +147,21 @@ def test_il_profilo_di_prova_non_eredita_la_sessione_frentani(tmp_path, monkeypa
     monkeypatch.setenv('FRENTANI_DATI', '/var/lib/frentani/attuale/share')
     env, _ = profilo.prepara(tmp_path, tmp_path / 'build')
     assert not [k for k in ('DCONF_PROFILE', 'FRENTANI_BUILD', 'FRENTANI_DATI') if k in env]
+
+
+def test_la_verifica_elenca_tutti_i_punti_saltati(monkeypatch):
+    assert costruisci.verifica() == []
+    monkeypatch.setitem(costruisci.RITOCCHI, 'ui/panel.js', [('riga che non c’è 1', ''), ('riga che non c’è 2', '')])
+    monkeypatch.setattr(costruisci, 'AGGANCIO', '    nonCePiu();\n')
+    saltati = costruisci.verifica()
+    assert len(saltati) == 3 and all('panel.js' in s or 'main.js' in s for s in saltati), saltati
+
+
+def test_un_ritocco_solo_estetico_che_salta_non_ferma_la_costruzione():
+    vecchio = 'const WIGGLE_OFFSET = 6;'
+    assert costruisci.applica('const WIGGLE_OFFSET = 7;', [(vecchio, 'x')]) == 'const WIGGLE_OFFSET = 7;'
+    assert costruisci.applica(vecchio, [(vecchio, 'x')]) == 'x'
+    with pytest.raises(costruisci.ShellCambiata):
+        costruisci.applica('altro', [('una riga che serve', 'x')])
+    tutti = {v for cambi in costruisci.RITOCCHI.values() for v, _ in cambi}
+    assert costruisci.ESTETICI <= tutti, costruisci.ESTETICI - tutti
