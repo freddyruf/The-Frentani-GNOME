@@ -6,6 +6,6 @@
 .accesso-rete stack { margin-right: 21px; }
 .accesso-rete frame { border: 0; border-radius: 8px; background: #FFFFFF; }
 .accesso-rete button { background: var(--pulsante); color: var(--testo); border-radius: 8px; min-height: 34px; min-width: 34px; padding: 0 13px; box-shadow: none; }
-.accesso-rete button.chiudi { padding: 0; }
+.accesso-rete button.chiudi-finestra { padding: 0; }
 .accesso-rete button.primario { background: var(--primario); color: var(--su-primario); }
 .accesso-rete button:focus-visible { outline: 2px solid var(--fuoco, #24427A); outline-offset: -2px; }

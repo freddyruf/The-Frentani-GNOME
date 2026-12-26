@@ -152,7 +152,7 @@ class Finestra(Gtk.ApplicationWindow):
         menu = bottone('tondo', _('Menu'), self._menu, 'open-menu-symbolic')
         self.tasto_menu = metti(fisso, menu, 15, 8, 30, 30)
         metti(fisso, bottone('tondo', _('Finestra piccola'), self.rimpicciolisci, segno='segno-piccola'), 493, 8, 30, 30)
-        metti(fisso, bottone('tondo', _('Chiudi'), self.close, 'window-close-symbolic'), 531, 8, 30, 30)
+        metti(fisso, bottone('chiudi-finestra', _('Chiudi'), self.close, 'window-close-symbolic'), 531, 8, 30, 30)
         self.nome = bottone('nome', _('Apri l’app'), self._alza_app, testo='')
         metti(fisso, self.nome, 188, 8, 200, 30)
 
@@ -198,7 +198,7 @@ class Finestra(Gtk.ApplicationWindow):
                                      126, 34, 160, 16)
         metti(fisso, bottone('tondo', _('Ingrandisci'), self.ingrandisci, segno='segno-grande'),
               296, 8, 26, 26)
-        metti(fisso, bottone('tondo', _('Chiudi'), self.close, 'window-close-symbolic'), 326, 8, 26, 26)
+        metti(fisso, bottone('chiudi-finestra', _('Chiudi'), self.close, 'window-close-symbolic'), 326, 8, 26, 26)
         self.tasti_piccoli = []
         for x, larga, nome, metodo, icona in (
                 (126, 55, _('Brano precedente'), 'Previous', 'media-skip-backward-symbolic'),

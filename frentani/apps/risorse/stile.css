@@ -17,12 +17,8 @@ window.risorse .testata { padding: 13px 10px 0 21px; }
 window.risorse .titolo-pagina { font-family: "Allerta Stencil"; font-size: 25.5pt; margin-top: 4px; }
 window.risorse .sotto { color: var(--testo-secondario); }
 window.risorse .adesso { font-family: "IBM Plex Mono"; font-size: 25.5pt; margin-right: 11px; }
-window.risorse .testata .tondo-no, window.risorse .testata windowcontrols button > image {
+window.risorse .testata .tondo-no {
   background: var(--pulsante); color: var(--testo); min-width: 34px; min-height: 34px; padding: 0; border-radius: 8px; }
-window.risorse .testata windowcontrols, window.risorse .testata windowcontrols > box { border-spacing: 8px; }
-window.risorse .testata windowcontrols button { padding: 0; margin: 0; min-width: 34px; min-height: 34px; background: none; border: 0; box-shadow: none; }
-window.risorse .testata windowcontrols button:hover > image { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
-window.risorse .testata windowcontrols button.close:hover > image { background: #C0352B; color: #FFFFFF; }
 window.risorse .testata entry { background: var(--riga); color: var(--testo); border-radius: 8px; min-height: 34px; border: 0; box-shadow: none; outline-color: var(--fuoco); }
 
 .scheda-grafico { background: var(--riga); border-radius: 13px; padding: 13px 13px 8px 13px; }

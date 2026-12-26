@@ -43,7 +43,7 @@ Controlla i nomi nella documentazione della versione installata (1.9.1). Se l'ut
 
 Misure del testo in `rem`, mai in `px` o `pt`: seguono il carattere scelto. La famiglia si scrive solo per Allerta Stencil.
 
-Raggi: finestre 13, pulsanti e campi 8, schede 13. Pulsanti della finestra: 28×28, raggio 8, solo se non richiede di cambiare la struttura.
+Raggi: finestre 13, pulsanti e campi 8, schede 13. Pulsanti della finestra: cerchio ocra, triangolo ceruleo, quadrato rosso, senza fondo (vedi 02-componenti), anche in GTK 3.
 
 Scritto in `frentani/tema/` (GTK 4, GTK 3, GtkSourceView, Ptyxis) e agganciato da `strumenti/profilo.py`, `metti_tema`. Prova: `prove/test_tema.py`.
 

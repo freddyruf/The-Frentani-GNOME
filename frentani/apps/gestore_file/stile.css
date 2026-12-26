@@ -14,9 +14,6 @@ window.file .testata-legno .viste button { min-width: 35px; min-height: 22px; bo
 window.file .testata-legno .viste button:checked { background: #EFEADC; color: #1D1D1B; }
 .testata-legno entry { background: rgb(255 255 255 / 14%); color: #ECEBE7; border-radius: 8px; min-height: 28px; margin: 13px 0; border: 0; box-shadow: none; outline-color: #EFEADC; caret-color: #EFEADC; }
 .testata-legno entry > text > placeholder { color: #ECEBE7; opacity: .85; }
-.testata-legno windowcontrols button > image { background: none; padding: 6px; border-radius: 8px; }
-.testata-legno windowcontrols button:hover > image { background: rgb(255 255 255 / 20%); }
-.testata-legno windowcontrols button.close:hover > image { background: #C0352B; }
 .testata-legno button:focus-visible { outline: 2px solid #EFEADC; outline-offset: 0; }
 
 .laterale { background: var(--laterale); }

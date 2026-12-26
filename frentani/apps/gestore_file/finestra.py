@@ -1371,7 +1371,7 @@ class Anteprima(Adw.Dialog):
         self.posto = Gtk.Box(vexpand=True, hexpand=True)
         self.posto.add_css_class('foglio')
         self.film = None
-        chiudi = tasto(None, 'window-close-symbolic', self.close, 'legno', suggerimento=_('Chiudi'))
+        chiudi = tasto(None, 'window-close-symbolic', self.close, 'chiudi-finestra', suggerimento=_('Chiudi'))
         corpo = scatola(True, 13, scatola(False, 13, chiudi, self.titolo), self.posto,
                         testo(_('Spazio per chiudere'), 'piede'))
         corpo.add_css_class('corpo-anteprima')

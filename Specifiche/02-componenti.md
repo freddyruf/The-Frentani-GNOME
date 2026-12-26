@@ -110,7 +110,7 @@ Figma `48:4674`, voce `48:4666`, azione rapida `48:4671`.
 
 ## Finestra delle app
 
-Raggio 13 (Impostazioni e pannelli: 21). Ombra 0 13 34 `#000` 30–34%. Barra del titolo alta 44, fondo `laterale`: icona 24, titolo Inter Semi Bold 13 a 45,14; pulsanti 28×28 raggio 8 nell'ordine **riduci, ingrandisci, chiudi**. File ha una barra propria di 55.
+Raggio 13 (Impostazioni e pannelli: 21). Ombra 0 13 34 `#000` 30–34%. Barra del titolo alta 44, fondo `laterale`: icona 24, titolo Inter Semi Bold 13 a 45,14; pulsanti senza fondo nell'ordine **riduci** (cerchio ocra 15), **ingrandisci** (triangolo ceruleo 16×14), **chiudi** (quadrato rosso 13), area 24, gli stessi del Browser. File ha una barra propria di 55.
 
 - Doppio clic sulla barra e trascinamento seguono le impostazioni di GNOME.
 - Rispetta `org.gnome.desktop.wm.preferences button-layout` se l'utente sposta i pulsanti.

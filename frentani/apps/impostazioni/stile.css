@@ -14,11 +14,6 @@ window.impostazioni .laterale .casella { margin: 0 8px 8px 8px; }
 
 window.impostazioni .testata { padding: 13px 13px 0 34px; min-height: 51px; }
 window.impostazioni .titolo-pagina { font-family: "Allerta Stencil"; font-size: 18pt; margin-top: 2px; }
-window.impostazioni .testata windowcontrols, window.impostazioni .testata windowcontrols > box { border-spacing: 8px; }
-window.impostazioni .testata windowcontrols button { padding: 0; margin: 0; min-width: 34px; min-height: 34px; background: none; border: 0; box-shadow: none; }
-window.impostazioni .testata windowcontrols button > image { background: var(--pulsante); color: var(--testo); min-width: 34px; min-height: 34px; padding: 0; border-radius: 8px; }
-window.impostazioni .testata windowcontrols button:hover > image { background: linear-gradient(var(--sopra), var(--sopra)), var(--pulsante); }
-window.impostazioni .testata windowcontrols button.close:hover > image { background: #C0352B; color: #FFFFFF; }
 
 .colonna-pagina { padding: 0 34px 21px 34px; }
 .gruppo { font-weight: 600; color: var(--testo-secondario); margin: 8px 0 5px 0; }

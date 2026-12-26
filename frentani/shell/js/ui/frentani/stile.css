@@ -527,7 +527,7 @@
 }
 #overviewGroup.frentani-griglia .overview-tile { color: #1d1d1b; }
 #overviewGroup.frentani-griglia .overview-tile:hover,
-#overviewGroup.frentani-griglia .overview-tile:focus { background-color: #e3ddcb; }
+#overviewGroup.frentani-griglia .overview-tile:focus { background-color: #e3ddcb; color: #1d1d1b; }
 #overviewGroup .overview-tile.app-folder { background-color: #e3ddcb; color: #1d1d1b; }
 #overviewGroup .page-indicator { width: 34px; height: 34px; padding: 0; }
 #overviewGroup .page-indicator .page-indicator-icon {

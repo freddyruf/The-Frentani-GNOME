@@ -43,7 +43,7 @@ class Finestra(Adw.ApplicationWindow):
                             and self.vista.set_visible_child_name('pagina'))
 
         testata = scatola(False, 8, testo(_('Accesso alla rete'), 'titolo-dialogo', hexpand=True),
-                          tasto(None, 'window-close-symbolic', self.close, 'chiudi', suggerimento=_('Chiudi'),
+                          tasto(None, 'window-close-symbolic', self.close, 'chiudi-finestra', suggerimento=_('Chiudi'),
                                 valign=Gtk.Align.START))
         corpo = scatola(True, 8, Gtk.WindowHandle(child=testata), barra, self.vista)
         corpo.add_css_class('corpo')
