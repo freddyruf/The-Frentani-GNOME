@@ -46,20 +46,27 @@ window.libreria button.pagina:disabled { opacity: 0; }
 .dialogo-frentani button.variante { background: var(--pulsante); color: var(--testo-secondario); padding: 0; border: 0; border-radius: 5px; box-shadow: none; font-weight: 400; }
 .dialogo-frentani button.variante:checked { outline: 5px solid var(--primario); outline-offset: 0; }
 
-.davanti { color: #EFEADC; }
-.davanti .titolo-gioco { font-family: "Allerta Stencil"; font-size: 54pt; }
-.davanti .titolo-gioco.medio { font-size: 36pt; }
-.davanti .titolo-gioco.lungo { font-size: 25.5pt; }
-.davanti .riga-gioco { font-size: 13.5pt; color: #C9C4B8; margin-left: 4px; }
+/* La pagina è chiara anche in stile scuro. */
+.davanti { color: #1D1D1B; }
+.davanti .titolo-gioco { font-family: "Allerta Stencil"; font-size: 90pt; }
+.davanti .titolo-gioco.medio { font-size: 54pt; }
+.davanti .titolo-gioco.lungo { font-size: 34pt; }
+.davanti .riga-gioco { font-size: 13.5pt; color: #55534F; }
+.davanti > viewport > box > label:nth-child(2) { border-bottom: 5px solid #1D1D1B; padding-bottom: 21px; }
 .davanti .riga-gioco.nota-gioco { font-size: 10.5pt; }
-.davanti .info { background: var(--finestra); color: var(--testo); border-radius: 13px; padding: 18px 20px; box-shadow: 0 13px 21px rgb(0 0 0 / 30%); font-size: 13.5pt; }
-.davanti .info .secondario { font-size: 9.75pt; }
-.davanti .info .dato { font-size: 21pt; font-weight: 700; }
-.davanti .tasto-frentani { min-height: 44px; }
-.davanti .tasto-frentani:focus-visible { outline-color: #EFEADC; }
+.davanti box { font-size: 18pt; }
+.davanti .dati { border-top: 2px solid #1D1D1B; border-bottom: 2px solid #1D1D1B; padding: 21px 0; }
+.davanti .dati .secondario { font-size: 9.75pt; color: #55534F; }
+.davanti .dati .dato { font-size: 21pt; font-weight: 700; }
+.davanti button { border: 0; box-shadow: none; outline-color: #1D1D1B; }
+.davanti button.gioca { background: radial-gradient(circle at 44px 50%, #C0352B 10px, transparent 11px) #1D1D1B; color: #EFEADC; min-height: 89px; padding: 0 21px 0 72px; border-radius: 0; font-size: 19.5pt; font-weight: 600; }
+.davanti button.gioca:hover { background-color: #3A3A36; }
+.davanti button.a-parole { background: none; color: #1D1D1B; min-height: 44px; padding: 0 8px; font-size: 13.5pt; font-weight: 500; }
+.davanti button.a-parole:hover { background: rgb(29 29 27 / 10%); }
+.davanti button:focus-visible { outline: 2px solid #1D1D1B; outline-offset: 2px; }
 
 window.libreria toast { background: #1D1D1B; color: #EFEADC; border-radius: 21px; box-shadow: 0 8px 21px rgb(0 0 0 / 34%); }
 @media (prefers-contrast: more) {
-  .scheda, .davanti .info, window.libreria .in-cima button.comando { outline: 2px solid currentColor; }
+  .scheda, .davanti button, window.libreria .in-cima button.comando { outline: 2px solid currentColor; }
   pezzo { color: var(--testo); }
 }

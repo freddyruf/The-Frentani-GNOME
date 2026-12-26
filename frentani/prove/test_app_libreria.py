@@ -92,6 +92,7 @@ def test_foto(tmp_path_factory, aspetto, monitor):
     e = banco.esegui('libreria', PASSI, tmp_path_factory.mktemp(f'foto-{aspetto}-{monitor}'), 'foto', aspetto, monitor)
     larga, alta = e['dentro']
     assert larga <= int(monitor.split('x')[0]) and alta <= int(monitor.split('x')[1])
+    assert e['pulsanti in vista'] is True
 
 
 def test_come_una_schermata_di_sistema(tmp_path):

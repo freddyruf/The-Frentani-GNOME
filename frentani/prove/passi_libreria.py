@@ -427,6 +427,9 @@ def foto(app, b):
     e['dentro'] = f.get_width(), f.get_height()
     f.apri('mano:8')
     yield lambda: f.dettaglio.t == 1
+    yield .2
+    ok, r = f.dettaglio.b_posto.compute_bounds(f.dettaglio)
+    e['pulsanti in vista'] = ok and 0 < r.get_width() and r.get_x() + r.get_width() <= f.dettaglio.get_width()
     f._sappi('mano:8', descrizione='Un’isola piccola, una barca e un faro da riaccendere. Si esplora con calma, senza nemici né fretta.',
              spazio=12762096851, sviluppatore='Studio Uno')
     yield .3

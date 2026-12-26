@@ -1,7 +1,8 @@
-"""Il gioco viene davanti: la scatola vola dal suo posto girandosi, poi tutto resta fermo."""
+"""Il gioco viene davanti: la scatola vola dal suo posto girandosi e si ferma a cavallo di una pagina
+chiara, dove stanno le info; poi tutto resta fermo."""
 import time
 
-from gi.repository import Adw, GLib, Graphene, Gtk, Pango
+from gi.repository import Adw, GLib, Graphene, Gsk, Gtk, Pango
 
 from comune import scatola, tasto, testo
 
@@ -11,8 +12,9 @@ from .scaffale import BARRA, arrotondato, colore, disegna_copertina, disegna_sca
 from .sorgenti import NOMI
 from testi import _
 
-DAVANTI = (650, 595.7, 660, .12, 0, 0, 24, -4)      # centro, altezza, quanto si vede da sopra, angoli: si vede anche la costa
+DAVANTI = (760, 595.7, 820, .12, 0, 0, 24, -4)      # centro, altezza, quanto si vede da sopra, angoli: si vede anche la costa
 VOLO = 700
+TESTI, LARGHI = 406, 610     # quanto a destra della custodia cominciano le info, e quanto sono larghe
 
 
 def quando(secondi, ora=None):
@@ -57,23 +59,21 @@ class Dettaglio(Gtk.Widget):
                             accessible_role=Gtk.AccessibleRole.HEADING)
         self.riga = testo('', 'riga-gioco', wrap=True)
         self.frase = testo('', wrap=True, lines=6, wrap_mode=Pango.WrapMode.WORD_CHAR)
-        self.riquadro = scatola(True, 0, self.frase, margin_start=28, margin_top=34)
-        self.riquadro.add_css_class('info')
+        self.riquadro = scatola(True, 0, self.frase, margin_top=34, margin_bottom=34)
         self.schede = {}
-        fila = scatola(False, 20, margin_top=34)
-        for nome, giu in ((_('Ore giocate'), 8), (_('Ultima partita'), 32), (_('Spazio su disco'), 0)):
-            valore = self.schede[nome] = testo('', 'dato', ellipsize=Pango.EllipsizeMode.NONE)
-            pezzo = scatola(True, 4, testo(nome, 'secondario', ellipsize=Pango.EllipsizeMode.NONE), valore,
-                            margin_top=giu, valign=Gtk.Align.START, width_request=126)
-            pezzo.add_css_class('info')
-            fila.append(pezzo)
-        self.b_gioca = tasto(_('Gioca'), None, gioca, 'tasto-frentani', 'primario', width_request=180)
-        self.b_altro = tasto(_('Altro…'), None, lambda: altro(self.b_altro), 'tasto-frentani', width_request=100)
-        self.b_posto = tasto(_('Rimetti a posto'), None, self.chiudi, 'tasto-frentani')
+        fila = scatola(False, 21)
+        fila.set_homogeneous(True)
+        fila.add_css_class('dati')
+        for nome in (_('Ore giocate'), _('Ultima partita'), _('Spazio su disco')):
+            valore = self.schede[nome] = testo('', 'dato')
+            fila.append(scatola(True, 4, testo(nome, 'secondario'), valore))
+        self.b_gioca = tasto(_('Gioca'), None, gioca, 'gioca', width_request=240, hexpand=True)
+        self.b_altro = tasto(_('Altro…'), None, lambda: altro(self.b_altro), 'a-parole')
+        self.b_posto = tasto(_('Rimetti a posto'), None, self.chiudi, 'a-parole')
         self.nota = testo('', 'riga-gioco', 'nota-gioco', wrap=True, visible=False, margin_top=21)
         dentro = scatola(True, 0, self.titolo, self.riga, self.riquadro, fila,
-                         scatola(False, 13, self.b_gioca, self.b_altro, self.b_posto, margin_start=12, margin_top=44), self.nota,
-                         margin_end=21, margin_bottom=34, valign=Gtk.Align.CENTER)
+                         scatola(False, 13, self.b_gioca, self.b_altro, self.b_posto, margin_top=55), self.nota,
+                         margin_start=5, margin_end=5, margin_top=21, margin_bottom=34, valign=Gtk.Align.CENTER)
         self.info = Gtk.ScrolledWindow(child=dentro, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.info.add_css_class('davanti')
         self.info.set_parent(self)
@@ -81,9 +81,12 @@ class Dettaglio(Gtk.Widget):
         # Un clic sulle info non rimette a posto il gioco. Si guarda dove cade: un gesto che
         # «prende» il clic sulle info lo toglierebbe anche ai loro pulsanti.
         def fuori(_gesto, _n, x, y):
-            sotto = self.pick(x, y, Gtk.PickFlags.DEFAULT)
-            if not (sotto and (sotto == dentro or sotto.is_ancestor(dentro))):
-                self.chiudi()
+            # Si rimette a posto dal buio e dalla custodia: la pagina non chiude.
+            cx, _y, scala = self._davanti()
+            if x < cx + self.pezzo.posto.misure[0] * DAVANTI[2] / self.pezzo.posto.misure[1] * scala / 2:
+                sotto = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+                if not (sotto and (sotto == dentro or sotto.is_ancestor(dentro))):
+                    self.chiudi()
 
         clic.connect('released', fuori)
         self.add_controller(clic)
@@ -172,7 +175,7 @@ class Dettaglio(Gtk.Widget):
         self.gioco = gioco
         lungo = len(gioco.titolo)
         self.titolo.set_text(gioco.titolo)
-        for classe, vale in (('medio', 12 < lungo <= 24), ('lungo', lungo > 24)):
+        for classe, vale in (('medio', 7 < lungo <= 14), ('lungo', lungo > 14)):
             (self.titolo.add_css_class if vale else self.titolo.remove_css_class)(classe)
         self.riga.set_text(' · '.join(x for x in (NOMI[gioco.sorgente], stato, gioco.sviluppatore) if x))
         self.frase.set_text(gioco.descrizione)
@@ -181,6 +184,7 @@ class Dettaglio(Gtk.Widget):
         self.schede[_('Ultima partita')].set_text(quando(gioco.ultima))
         self.schede[_('Spazio su disco')].set_text(GLib.format_size(gioco.spazio) if gioco.spazio else '—')
         self.b_gioca.set_label(_('Interrompi') if acceso else _('Gioca'))
+        self.b_gioca.get_child().set_xalign(0)      # la scritta sta accanto al punto rosso
         self.nota.set_text(nota)
         self.nota.set_visible(bool(nota))
         self.update_property([Gtk.AccessibleProperty.LABEL], [_('Dettagli di {}').format(gioco.titolo)])
@@ -190,11 +194,16 @@ class Dettaglio(Gtk.Widget):
     def do_measure(self, _verso, _altro):
         return 0, 0, -1, -1
 
+    def _davanti(self):
+        """Dove si ferma la custodia (il centro) e la scala dello scaffale."""
+        k = self.scaffale
+        return DAVANTI[0] * k.scala + k.ox, (DAVANTI[1] - BARRA) * k.scala + k.oy, k.scala
+
     def do_size_allocate(self, w, h, _base):
-        s, ox = self.scaffale.scala, self.scaffale.ox
-        x = max(892 * s + ox + 34, min(1024 * s + ox, w - 580))
+        cx, _y, s = self._davanti()
+        x = cx + TESTI * s
         self.info.measure(Gtk.Orientation.HORIZONTAL, -1)
-        self.info.size_allocate(_quadro(x, 0, max(1, min(w - x, 569)), h), -1)
+        self.info.size_allocate(_quadro(x, 0, max(1, min(w - x - 21, LARGHI)), h), -1)
 
     def do_snapshot(self, s):
         if not self.pezzo:
@@ -204,7 +213,10 @@ class Dettaglio(Gtk.Widget):
         k = self.scaffale
         posto = self.pezzo.posto
         larga, alta, _spessa = misure = posto.misure
-        fine = (DAVANTI[0] * k.scala + k.ox, (DAVANTI[1] - BARRA) * k.scala + k.oy, DAVANTI[2] / alta * k.scala, *DAVANTI[3:])
+        cx0, cy0, scala0 = self._davanti()
+        # La pagina chiara comincia a metà della custodia, che le sta a cavallo.
+        s.append_color(colore('#EFEADC', t), rettangolo(cx0, 0, w - cx0, h))
+        fine = (cx0, cy0, DAVANTI[2] / alta * scala0, *DAVANTI[3:])
         inizio = (*k.dove(posto), k.scala, VISTA, *posto.angoli) if self.vola else fine
         x, y, scala, vista, *angoli = (a + (b - a) * t for a, b in zip(inizio, fine))
         self.snapshot_child(self.info, s)     # sotto il disco, che le passa davanti
@@ -218,12 +230,12 @@ class Dettaglio(Gtk.Widget):
         if not self.vola:
             s.push_opacity(t)
         s.translate(Graphene.Point().init(x, y))
-        s.save()
-        s.rotate(angoli[-1])
-        r = rettangolo(-larga * scala / 2, -alta * scala / 2, larga * scala, alta * scala)
-        s.append_outset_shadow(arrotondato(r, 3), colore('#000000', .5 * t), 0, 21 * t, 0, 34 * t)
-        s.restore()
+        # L'ombra segue la sagoma vera della custodia: sulla pagina chiara un rettangolo si vede.
+        ombra = Gsk.Shadow()
+        ombra.color, ombra.dx, ombra.dy, ombra.radius = colore('#000000', .4 * t), 0, 21 * t, 34 * t
+        s.push_shadow([ombra])
         disegna_scatola(s, self, self.gioco, self.file, misure, assi(*angoli), scala, vista)
+        s.pop()
         if not self.vola:
             s.pop()
         s.restore()
@@ -234,7 +246,7 @@ class Dettaglio(Gtk.Widget):
             r = rettangolo(w - 13, y - d * .55, 13, d * 1.1)
             s.push_rounded_clip(arrotondato(r, 6))
             s.append_color(colore('#0B0B0A', fessura), r)
-            s.append_color(colore('#EFEADC', .5 * fessura), rettangolo(w - 13, y - d * .55, 2, d * 1.1))
+            s.append_color(colore('#8D8A83', fessura), rettangolo(w - 13, y - d * .55, 2, d * 1.1))
             s.pop()
 
     def _disco(self, s, cx, cy, d, bordo):
@@ -256,7 +268,7 @@ class Dettaglio(Gtk.Widget):
         cerchio(d * .96, lambda: disegna_copertina(s, self, self.gioco, self.file, d, d))
         tinta('#D8D7D0', d * .30)
         tinta('#8D8A83', d * .17)
-        tinta('#1D1D1B', d * .125)         # il foro, sul nero del pannello
+        tinta('#EFEADC', d * .125)         # il foro, sul chiaro della pagina
         s.restore()
         s.pop()
 

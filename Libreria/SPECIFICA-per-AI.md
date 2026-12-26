@@ -84,10 +84,10 @@ Schermo di riferimento 1920×1080; scala tutto in proporzione (minimo consigliat
 
 È la scatola stessa a staccarsi dallo scaffale.
 
-1. **Volo** (0,7 s, ease-out): la scatola parte dal suo posto, nella posa che ha, si gira in volo e arriva davanti, a sinistra del centro, con la copertina alta 660, girata di 24° (si vede la costa) e inclinata di 4°. Il posto sullo scaffale resta vuoto. Il resto si scurisce (`#1D1D1B` all'85%).
+1. **Volo** (0,7 s, ease-out): la scatola parte dal suo posto, nella posa che ha, si gira in volo e arriva davanti, con il centro a 760 su 1920 e la copertina alta 820, girata di 24° (si vede la costa) e inclinata di 4°. Il posto sullo scaffale resta vuoto. A sinistra il resto si scurisce (`#1D1D1B` all'85%); dal centro della scatola al bordo destro compare una **pagina** chiara `#EFEADC`, anche in stile scuro. La scatola sta a cavallo dei due, con un'ombra che ne segue la sagoma.
 2. **Poi tutto resta fermo.** Nessun galleggiamento né oscillazione, né della copertina né delle info.
-3. **Info accanto**, senza riquadro unico: titolo e riga dei dati sul fondo scuro, poi descrizione, tre schedine (ore, ultima partita, spazio) e pulsanti. Sono ferme.
-4. **Rimetti a posto** (o Esc): volo al contrario, fino alla stessa posizione e posa di prima.
+3. **Info sulla pagina** (versione «4 · Pagina», scelta dall'utente il 26/12/2026), 406 a destra del centro della scatola, larghe fino a 610: titolo in Allerta Stencil (90 pt fino a 7 lettere, 54 fino a 14, poi 34), riga dei dati, filo nero di 5, descrizione, ore, ultima partita e spazio in tre colonne fra due fili di 2, poi **Gioca** (nero, alto 89, con un punto rosso) e, a parole, **Altro…** e **Rimetti a posto**. Se non ci stanno in altezza, la colonna scorre.
+4. **Rimetti a posto** (o Esc, o un clic sul buio o sulla scatola): volo al contrario, fino alla stessa posizione e posa di prima. Un clic sulla pagina non chiude.
 
 Con le animazioni ridotte di sistema (`gtk-enable-animations` spento) niente volo: una semplice dissolvenza.
 
